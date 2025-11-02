@@ -1,0 +1,537 @@
+# Design Document
+
+## Overview
+
+The Frankenstein Soul Collector: Data-Mancy Bridge is architected as a dual-mode system monitoring application. The core is a Rust-based system metrics collector that can operate both as a standalone CLI tool and as a WebAssembly module integrated into a React web application. The design emphasizes performance, modularity, and a distinctive retro-CRT aesthetic.
+
+## Architecture
+
+### High-Level Architecture
+
+```mermaid
+graph TB
+    subgraph "Rust Core (soul-core-rs)"
+        CLI[CLI Interface]
+        CORE[System Metrics Engine]
+        LOG[Logging System]
+        WASM[WASM Exports]
+    end
+    
+    subgraph "Web Layer"
+        BRIDGE[WASM Bridge (TypeScript)]
+        UI[React UI Components]
+        THEME[Theme System]
+    end
+    
+    subgraph "System APIs"
+        SYS[System APIs]
+        FS[File System]
+    end
+    
+    CLI --> CORE
+    WASM --> CORE
+    CORE --> SYS
+    CORE --> LOG
+    LOG --> FS
+    
+    BRIDGE --> WASM
+    UI --> BRIDGE
+    UI --> THEME
+    
+    classDef rust fill:#dea584
+    classDef web fill:#61dafb
+    classDef system fill:#90ee90
+    
+    class CLI,CORE,LOG,WASM rust
+    class BRIDGE,UI,THEME web
+    class SYS,FS system
+```
+
+### Data Flow Architecture
+
+```mermaid
+sequenceDiagram
+    participant CLI as CLI Mode
+    participant Core as Rust Core
+    participant WASM as WASM Module
+    participant Bridge as TS Bridge
+    participant UI as React UI
+    participant Log as Log Files
+    
+    Note over CLI,Log: CLI Mode Operation
+    CLI->>Core: Start monitoring
+    Core->>Core: Collect metrics
+    Core->>Log: Write JSON logs
+    Core->>CLI: Display metrics
+    
+    Note over WASM,UI: Web Mode Operation
+    UI->>Bridge: Request metrics
+    Bridge->>WASM: get_system_metrics()
+    WASM->>Core: Collect metrics
+    Core-->>WASM: Return metrics
+    WASM-->>Bridge: Serialized data
+    Bridge-->>UI: Typed metrics
+    UI->>UI: Update displays
+```
+
+## Components and Interfaces
+
+### 1. Rust Core (soul-core-rs)
+
+**Primary Responsibilities:**
+- System metrics collection using the `sysinfo` crate
+- Cross-platform compatibility (Windows, macOS, Linux)
+- Efficient memory management and minimal overhead
+- Structured logging with rotation support
+
+**Key Modules:**
+
+```rust
+// Core metrics collection
+pub struct SystemMetrics {
+    pub timestamp: u64,
+    pub cpu_usage: Vec<f32>,        // Per-core CPU usage
+    pub memory: MemoryMetrics,
+    pub disk: Vec<DiskMetrics>,
+    pub network: Vec<NetworkMetrics>,
+    pub gpu: Option<GpuMetrics>,
+    pub system_info: SystemInfo,
+    pub processes: Vec<ProcessMetrics>,
+    pub high_usage_alerts: Vec<HighUsageAlert>,
+}
+
+// Process-level metrics
+pub struct ProcessMetrics {
+    pub pid: u32,
+    pub name: String,
+    pub cpu_usage: f32,
+    pub memory_usage: u64,
+    pub disk_usage: DiskUsage,
+    pub start_time: u64,
+    pub status: ProcessStatus,
+}
+
+// High resource usage alerts
+pub struct HighUsageAlert {
+    pub process_name: String,
+    pub pid: u32,
+    pub resource_type: ResourceType,
+    pub usage_percentage: f32,
+    pub threshold: f32,
+    pub timestamp: u64,
+}
+
+pub enum ResourceType {
+    CPU,
+    Memory,
+    Disk,
+}
+
+// Memory information
+pub struct MemoryMetrics {
+    pub total: u64,
+    pub used: u64,
+    pub available: u64,
+    pub swap_total: u64,
+    pub swap_used: u64,
+}
+
+// Network interface metrics
+pub struct NetworkMetrics {
+    pub interface_name: String,
+    pub bytes_received: u64,
+    pub bytes_transmitted: u64,
+    pub packets_received: u64,
+    pub packets_transmitted: u64,
+}
+```
+
+**CLI Interface Design:**
+```bash
+# Basic monitoring
+soul-collector monitor
+
+# Specify interval and output
+soul-collector monitor --interval 5s --format json --output metrics.log
+
+# Monitor with process tracking and thresholds
+soul-collector monitor --processes --cpu-threshold 80 --memory-threshold 90
+
+# One-time snapshot
+soul-collector snapshot --format table
+
+# Help and version
+soul-collector --help
+soul-collector --version
+```
+
+### 2. WASM Bridge (wasm-bridge-ts)
+
+**Primary Responsibilities:**
+- Initialize and manage WASM module lifecycle
+- Provide type-safe interfaces for React components
+- Handle data serialization/deserialization
+- Manage error states and fallbacks
+
+**TypeScript Interface Design:**
+
+```typescript
+// Main bridge interface
+export interface WasmBridge {
+  initialize(): Promise<void>;
+  getSystemMetrics(): Promise<SystemMetrics>;
+  startMonitoring(intervalMs: number): Promise<void>;
+  stopMonitoring(): Promise<void>;
+  isSupported(): boolean;
+}
+
+// Metrics data structures
+export interface SystemMetrics {
+  timestamp: number;
+  cpuUsage: number[];
+  memory: MemoryMetrics;
+  disk: DiskMetrics[];
+  network: NetworkMetrics[];
+  gpu?: GpuMetrics;
+  systemInfo: SystemInfo;
+  processes: ProcessMetrics[];
+  highUsageAlerts: HighUsageAlert[];
+}
+
+export interface ProcessMetrics {
+  pid: number;
+  name: string;
+  cpuUsage: number;
+  memoryUsage: number;
+  diskUsage: DiskUsage;
+  startTime: number;
+  status: ProcessStatus;
+}
+
+export interface HighUsageAlert {
+  processName: string;
+  pid: number;
+  resourceType: 'CPU' | 'Memory' | 'Disk';
+  usagePercentage: number;
+  threshold: number;
+  timestamp: number;
+}
+
+// Error handling
+export class WasmBridgeError extends Error {
+  constructor(
+    message: string,
+    public readonly code: WasmErrorCode,
+    public readonly cause?: Error
+  ) {
+    super(message);
+  }
+}
+```
+
+### 3. React UI Components (soul-collector-ui)
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    APP[App Component]
+    THEME[Theme Provider]
+    MONITOR[Monitor Dashboard]
+    METRICS[Metrics Display]
+    LOGS[Log Viewer]
+    SETTINGS[Settings Panel]
+    
+    APP --> THEME
+    THEME --> MONITOR
+    MONITOR --> METRICS
+    MONITOR --> LOGS
+    MONITOR --> SETTINGS
+    
+    subgraph "Metrics Components"
+        CPU[CPU Monitor]
+        MEM[Memory Monitor]
+        DISK[Disk Monitor]
+        NET[Network Monitor]
+        GPU[GPU Monitor]
+        PROC[Process Monitor]
+        ALERTS[Alert Panel]
+    end
+    
+    METRICS --> CPU
+    METRICS --> MEM
+    METRICS --> DISK
+    METRICS --> NET
+    METRICS --> GPU
+    METRICS --> PROC
+    METRICS --> ALERTS
+```
+
+**Theme System Design:**
+
+The theme system implements the Necro-CRT aesthetic with two variants:
+
+```typescript
+// Theme configuration
+export interface CRTTheme {
+  name: 'retro-green' | 'kiro-purple-ghost';
+  colors: {
+    primary: string;
+    secondary: string;
+    background: string;
+    text: string;
+    accent: string;
+    warning: string;
+    error: string;
+  };
+  effects: {
+    scanlines: boolean;
+    flicker: boolean;
+    glow: boolean;
+    glitch: boolean;
+  };
+}
+
+// Retro Green Theme
+const retroGreenTheme: CRTTheme = {
+  name: 'retro-green',
+  colors: {
+    primary: '#00ff00',
+    secondary: '#008800',
+    background: '#000000',
+    text: '#00cc00',
+    accent: '#00ff88',
+    warning: '#ffff00',
+    error: '#ff4444',
+  },
+  effects: {
+    scanlines: true,
+    flicker: true,
+    glow: true,
+    glitch: false,
+  },
+};
+
+// Kiro Purple Ghost Theme
+const kiroPurpleTheme: CRTTheme = {
+  name: 'kiro-purple-ghost',
+  colors: {
+    primary: '#bb88ff',
+    secondary: '#8844cc',
+    background: '#0a0a0a',
+    text: '#cc99ff',
+    accent: '#ff88cc',
+    warning: '#ffaa44',
+    error: '#ff6666',
+  },
+  effects: {
+    scanlines: true,
+    flicker: false,
+    glow: true,
+    glitch: true,
+  },
+};
+```
+
+## Data Models
+
+### Core Data Structures
+
+**System Metrics Schema:**
+```json
+{
+  "timestamp": 1699123456789,
+  "cpu_usage": [45.2, 38.7, 52.1, 41.9],
+  "memory": {
+    "total": 17179869184,
+    "used": 8589934592,
+    "available": 8589934592,
+    "swap_total": 2147483648,
+    "swap_used": 0
+  },
+  "disk": [
+    {
+      "name": "/dev/disk1s1",
+      "mount_point": "/",
+      "total_space": 1000204886016,
+      "available_space": 500102443008,
+      "file_system": "APFS"
+    }
+  ],
+  "network": [
+    {
+      "interface_name": "en0",
+      "bytes_received": 1048576000,
+      "bytes_transmitted": 524288000,
+      "packets_received": 1000000,
+      "packets_transmitted": 800000
+    }
+  ],
+  "gpu": {
+    "name": "Apple M1 Pro",
+    "memory_used": 2147483648,
+    "memory_total": 8589934592,
+    "utilization": 25.5
+  },
+  "system_info": {
+    "os_name": "macOS",
+    "os_version": "14.1",
+    "kernel_version": "23.1.0",
+    "hostname": "MacBook-Pro",
+    "uptime": 86400
+  },
+  "processes": [
+    {
+      "pid": 1234,
+      "name": "Chrome",
+      "cpu_usage": 85.2,
+      "memory_usage": 2147483648,
+      "disk_usage": {
+        "read_bytes": 1048576,
+        "write_bytes": 524288
+      },
+      "start_time": 1699120000000,
+      "status": "Running"
+    }
+  ],
+  "high_usage_alerts": [
+    {
+      "process_name": "Chrome",
+      "pid": 1234,
+      "resource_type": "CPU",
+      "usage_percentage": 85.2,
+      "threshold": 80.0,
+      "timestamp": 1699123456789
+    }
+  ]
+}
+```
+
+### Log File Format
+
+**Metric Log Entry:**
+```json
+{
+  "log_level": "INFO",
+  "timestamp": "2024-11-02T15:30:45.123Z",
+  "event_type": "METRIC_COLLECTION",
+  "source": "soul-core-rs",
+  "data": {
+    "collection_time_ms": 12.5,
+    "metrics_count": 6,
+    "system_metrics": { /* full metrics object */ }
+  }
+}
+```
+
+## Error Handling
+
+### Error Categories and Responses
+
+1. **System Access Errors**
+   - Insufficient permissions for system metrics
+   - Unsupported platform features
+   - Hardware access failures
+
+2. **WASM Integration Errors**
+   - Module initialization failures
+   - Memory allocation issues
+   - JavaScript interop problems
+
+3. **UI State Errors**
+   - Theme loading failures
+   - Component rendering issues
+   - Data visualization errors
+
+### Error Recovery Strategies
+
+```typescript
+// Graceful degradation for missing metrics
+export class MetricsCollector {
+  async collectMetrics(): Promise<Partial<SystemMetrics>> {
+    const metrics: Partial<SystemMetrics> = {};
+    
+    try {
+      metrics.cpuUsage = await this.getCpuMetrics();
+    } catch (error) {
+      console.warn('CPU metrics unavailable:', error);
+      metrics.cpuUsage = [];
+    }
+    
+    try {
+      metrics.memory = await this.getMemoryMetrics();
+    } catch (error) {
+      console.warn('Memory metrics unavailable:', error);
+    }
+    
+    return metrics;
+  }
+}
+```
+
+## Testing Strategy
+
+### Unit Testing Approach
+
+1. **Rust Core Testing**
+   - Mock system APIs for consistent test environments
+   - Test metric collection accuracy and performance
+   - Validate CLI argument parsing and output formatting
+   - Test WASM export functions
+
+2. **TypeScript Bridge Testing**
+   - Mock WASM module for isolated testing
+   - Test error handling and recovery scenarios
+   - Validate data serialization/deserialization
+   - Test async operation handling
+
+3. **React Component Testing**
+   - Test theme switching and visual effects
+   - Validate metric display accuracy
+   - Test responsive behavior and performance
+   - Test accessibility compliance
+
+### Integration Testing
+
+1. **End-to-End Workflows**
+   - CLI tool operation across platforms
+   - Web application metric collection and display
+   - Theme switching and persistence
+   - Log file generation and rotation
+
+2. **Performance Testing**
+   - Metric collection overhead measurement
+   - WASM module memory usage
+   - UI rendering performance with real-time data
+   - Large dataset handling
+
+### Browser Compatibility Testing
+
+- Modern browsers with WASM support (Chrome 57+, Firefox 52+, Safari 11+)
+- Mobile browser compatibility for responsive design
+- Performance testing across different hardware configurations
+
+## Performance Considerations
+
+### Rust Core Optimization
+
+- Use `sysinfo` crate's efficient system API bindings
+- Implement configurable collection intervals to balance accuracy and performance
+- Minimize memory allocations in hot paths
+- Use `wasm-pack` optimization flags for smaller WASM bundles
+
+### Web Performance
+
+- Implement virtual scrolling for large log displays
+- Use React.memo and useMemo for expensive calculations
+- Debounce rapid metric updates to prevent UI thrashing
+- Lazy load theme assets and effects
+
+### Memory Management
+
+- Implement circular buffers for metric history
+- Set reasonable limits on log retention
+- Use WASM linear memory efficiently
+- Implement proper cleanup for React components
+
+This design provides a solid foundation for implementing the Frankenstein Soul Collector with clear separation of concerns, robust error handling, and performance optimization strategies.

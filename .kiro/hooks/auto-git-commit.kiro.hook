@@ -4,7 +4,7 @@
   "description": "Automatically analyzes git diff changes, generates a meaningful commit message, commits the changes locally, and pushes to GitHub",
   "version": "1",
   "when": {
-    "type": "fileEdited",
+    "type": "userTriggered",
     "patterns": [
       "**/*"
     ]

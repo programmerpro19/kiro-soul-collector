@@ -18,6 +18,9 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is a system monitoring applic
 - **Retro_Green_Theme**: Green-on-black color scheme with classic terminal aesthetics
 - **Kiro_Purple_Ghost_Theme**: Purple-on-dark color scheme with ghostly visual effects
 - **FFI_Channel**: Foreign Function Interface mechanism for Rust-to-JavaScript communication
+- **Process_Metrics**: Resource usage data for individual applications and processes
+- **Resource_Threshold**: Configurable limits for CPU, memory, or disk usage that trigger alerts
+- **High_Usage_Alert**: Notification when an application exceeds defined resource thresholds
 
 ## Requirements
 
@@ -95,3 +98,16 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is a system monitoring applic
 3. THE Soul_Core_RS SHALL support configurable log rotation based on file size or time intervals
 4. THE Soul_Collector_UI SHALL display recent Metric_Log entries in a scrollable log viewer
 5. THE Soul_Collector_UI SHALL allow users to export log data in standard formats for external analysis
+
+### Requirement 7
+
+**User Story:** As a system administrator, I want to monitor individual application resource usage, so that I can identify which processes are consuming excessive system resources.
+
+#### Acceptance Criteria
+
+1. THE Soul_Core_RS SHALL collect Process_Metrics including CPU usage, memory consumption, and disk I/O for all running processes
+2. THE Soul_Core_RS SHALL identify processes exceeding configurable Resource_Threshold values for CPU, memory, or disk usage
+3. WHEN a process exceeds Resource_Threshold limits, THE Soul_Core_RS SHALL generate High_Usage_Alert events
+4. THE Soul_Collector_UI SHALL display a list of top resource-consuming applications ranked by usage percentage
+5. THE Soul_Collector_UI SHALL show High_Usage_Alert notifications with process name, resource type, and usage percentage
+6. THE Soul_Core_RS SHALL log Process_Metrics data to Metric_Log files with process identification and resource usage details
