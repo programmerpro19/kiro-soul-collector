@@ -15,7 +15,7 @@
 ### Planned Structure (Implementation Phase)
 
 ```
-├── soul-core-rs/           # Rust system monitoring core
+├── soul-core-cli/          # Independent Rust CLI project
 │   ├── src/
 │   │   ├── lib.rs          # Library entry point and WASM exports
 │   │   ├── main.rs         # CLI application entry point
@@ -24,28 +24,37 @@
 │   │   ├── logging/        # Structured logging system
 │   │   └── cli/            # Command-line interface implementation
 │   ├── Cargo.toml         # Rust dependencies and build configuration
-│   └── tests/             # Rust unit and integration tests
-├── wasm-bridge-ts/         # TypeScript WASM bridge layer
-│   ├── src/
-│   │   ├── index.ts        # Main bridge interface
-│   │   ├── types.ts        # TypeScript type definitions
-│   │   └── wasm-loader.ts  # WASM module initialization
-│   ├── package.json       # TypeScript dependencies
-│   └── tsconfig.json      # TypeScript configuration
-├── soul-collector-ui/      # React frontend application
-│   ├── src/
-│   │   ├── components/     # React UI components
-│   │   │   ├── metrics/    # System metrics display components
-│   │   │   ├── process/    # Process monitoring components
-│   │   │   ├── themes/     # CRT theme system components
-│   │   │   └── common/     # Shared UI components
-│   │   ├── hooks/          # Custom React hooks for WASM integration
-│   │   ├── styles/         # Theme definitions and CRT effects
-│   │   ├── utils/          # Utility functions and helpers
-│   │   └── App.tsx         # Main application component
-│   ├── package.json       # React dependencies
-│   └── vite.config.ts     # Vite build configuration
-└── docs/                  # Additional documentation
+│   ├── rust-toolchain.toml # Rust version pinning
+│   ├── .cargo/
+│   │   └── config.toml    # Project-local Cargo configuration
+│   ├── tests/             # Rust unit and integration tests
+│   └── README.md          # CLI-specific documentation
+├── soul-collector-web/     # Web interface project
+│   ├── wasm-bridge/       # TypeScript WASM bridge layer
+│   │   ├── src/
+│   │   │   ├── index.ts    # Main bridge interface
+│   │   │   ├── types.ts    # TypeScript type definitions
+│   │   │   └── wasm-loader.ts # WASM module initialization
+│   │   ├── package.json   # Bridge dependencies
+│   │   └── tsconfig.json  # TypeScript configuration
+│   ├── ui/                # React frontend application
+│   │   ├── src/
+│   │   │   ├── components/ # React UI components
+│   │   │   │   ├── metrics/ # System metrics display components
+│   │   │   │   ├── process/ # Process monitoring components
+│   │   │   │   ├── themes/  # CRT theme system components
+│   │   │   │   └── common/  # Shared UI components
+│   │   │   ├── hooks/      # Custom React hooks for WASM integration
+│   │   │   ├── styles/     # Theme definitions and CRT effects
+│   │   │   ├── utils/      # Utility functions and helpers
+│   │   │   └── App.tsx     # Main application component
+│   │   ├── package.json   # React dependencies
+│   │   ├── vite.config.ts # Vite build configuration
+│   │   └── .nvmrc         # Node.js version pinning
+│   ├── package.json       # Root web project configuration
+│   └── README.md          # Web interface documentation
+├── docs/                  # Shared documentation
+└── README.md              # Overall project documentation
 ```
 
 ## Naming Conventions

@@ -8,19 +8,23 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is architected as a dual-mode
 
 ### High-Level Architecture
 
+The system is designed as two independent projects that can be used separately or together:
+
 ```mermaid
 graph TB
-    subgraph "Rust Core - soul-core-rs"
-        CLI[CLI Interface]
+    subgraph "Independent CLI Project - soul-core-cli/"
+        CLI[CLI Binary]
         CORE[System Metrics Engine]
         LOG[Logging System]
+        LIB[Library Interface]
         WASM[WASM Exports]
     end
     
-    subgraph "Web Layer"
+    subgraph "Web Interface Project - soul-collector-web/"
         BRIDGE[WASM Bridge - TypeScript]
         UI[React UI Components]
         THEME[Theme System]
+        BUILD[Build System]
     end
     
     subgraph "System APIs"
@@ -28,43 +32,105 @@ graph TB
         FS[File System]
     end
     
+    subgraph "Distribution"
+        CRATES[crates.io]
+        NPM[npm registry]
+        BINARY[Standalone Binary]
+    end
+    
     CLI --> CORE
-    WASM --> CORE
+    LIB --> CORE
+    WASM --> LIB
     CORE --> SYS
     CORE --> LOG
     LOG --> FS
     
+    BUILD --> WASM
     BRIDGE --> WASM
     UI --> BRIDGE
     UI --> THEME
     
+    CLI --> BINARY
+    CLI --> CRATES
+    UI --> NPM
+    
     classDef rust fill:#dea584
     classDef web fill:#61dafb
     classDef system fill:#90ee90
+    classDef dist fill:#ffd700
     
-    class CLI,CORE,LOG,WASM rust
-    class BRIDGE,UI,THEME web
+    class CLI,CORE,LOG,LIB,WASM rust
+    class BRIDGE,UI,THEME,BUILD web
     class SYS,FS system
+    class CRATES,NPM,BINARY dist
+```
+
+### Project Structure
+
+```
+frankenstein-soul-collector/
+├── soul-core-cli/              # Independent Rust CLI project
+│   ├── Cargo.toml             # CLI-specific dependencies and WASM target
+│   ├── rust-toolchain.toml    # Rust version pinning
+│   ├── .cargo/
+│   │   └── config.toml        # Project-local Cargo configuration
+│   ├── src/
+│   │   ├── main.rs            # CLI binary entry point
+│   │   ├── lib.rs             # Library interface for WASM compilation
+│   │   ├── metrics/           # System metrics collection modules
+│   │   ├── process/           # Process monitoring and alerting
+│   │   ├── logging/           # Structured logging system
+│   │   └── cli/               # Command-line interface implementation
+│   ├── tests/                 # Rust unit and integration tests
+│   └── README.md              # CLI-specific documentation
+├── soul-collector-web/         # Web interface project
+│   ├── wasm-bridge/           # TypeScript WASM bridge layer
+│   │   ├── src/
+│   │   │   ├── index.ts       # Main bridge interface
+│   │   │   ├── types.ts       # TypeScript type definitions
+│   │   │   └── wasm-loader.ts # WASM module initialization
+│   │   ├── package.json       # Bridge-specific dependencies
+│   │   └── tsconfig.json      # TypeScript configuration
+│   ├── ui/                    # React frontend application
+│   │   ├── src/
+│   │   │   ├── components/    # React UI components
+│   │   │   ├── hooks/         # Custom React hooks for WASM integration
+│   │   │   ├── styles/        # Theme definitions and CRT effects
+│   │   │   └── App.tsx        # Main application component
+│   │   ├── package.json       # React dependencies
+│   │   └── vite.config.ts     # Vite build configuration
+│   ├── package.json           # Root web project dependencies
+│   └── README.md              # Web interface documentation
+├── docs/                      # Shared documentation
+└── README.md                  # Overall project documentation
 ```
 
 ### Data Flow Architecture
 
 ```mermaid
 sequenceDiagram
-    participant CLI as CLI Mode
+    participant User as User
+    participant CLI as CLI Binary
     participant Core as Rust Core
     participant WASM as WASM Module
     participant Bridge as TS Bridge
     participant UI as React UI
     participant Log as Log Files
+    participant Build as Build System
     
-    Note over CLI,Log: CLI Mode Operation
+    Note over User,Log: Independent CLI Usage
+    User->>CLI: soul-collector monitor
     CLI->>Core: Start monitoring
     Core->>Core: Collect metrics
     Core->>Log: Write JSON logs
     Core->>CLI: Display metrics
+    CLI->>User: Terminal output
     
-    Note over WASM,UI: Web Mode Operation
+    Note over Build,UI: Web Development Workflow
+    Build->>WASM: Compile CLI to WASM
+    WASM->>Bridge: Load WASM module
+    
+    Note over Bridge,UI: Web Runtime Operation
     UI->>Bridge: Request metrics
     Bridge->>WASM: get_system_metrics()
     WASM->>Core: Collect metrics
@@ -74,15 +140,80 @@ sequenceDiagram
     UI->>UI: Update displays
 ```
 
+### Independent Distribution Model
+
+The architecture supports multiple distribution and usage patterns:
+
+1. **Standalone CLI Tool**
+   - Distributed via `cargo install soul-core-cli`
+   - No web dependencies required
+   - Full system monitoring capabilities
+   - JSON log output for integration with other tools
+
+2. **Web Interface**
+   - Depends on CLI project for WASM compilation
+   - Distributed as web application or npm package
+   - Includes TypeScript bridge and React UI
+   - Can be deployed to static hosting
+
+3. **Library Integration**
+   - CLI project exports library interface
+   - Other Rust projects can depend on it as a crate
+   - WASM compilation available for web integration
+   - Clean API for custom implementations
+
 ## Components and Interfaces
 
-### 1. Rust Core (soul-core-rs)
+### 1. Independent CLI Project (soul-core-cli)
 
 **Primary Responsibilities:**
+- Standalone CLI tool for system monitoring
+- Library interface for WASM compilation
 - System metrics collection using the `sysinfo` crate
 - Cross-platform compatibility (Windows, macOS, Linux)
 - Efficient memory management and minimal overhead
 - Structured logging with rotation support
+- Independent distribution via crates.io
+
+**Project Configuration:**
+```toml
+# Cargo.toml - Dual compilation targets
+[package]
+name = "soul-core-cli"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "soul_core"
+crate-type = ["cdylib", "rlib"]  # Support both WASM and native compilation
+
+[[bin]]
+name = "soul-collector"
+path = "src/main.rs"
+
+[dependencies]
+sysinfo = "0.29"
+clap = { version = "4.0", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.0", features = ["full"] }
+console = "0.15"
+
+# WASM-specific dependencies
+wasm-bindgen = { version = "0.2", optional = true }
+serde-wasm-bindgen = { version = "0.4", optional = true }
+js-sys = { version = "0.3", optional = true }
+web-sys = { version = "0.3", optional = true }
+
+[features]
+default = []
+wasm = ["wasm-bindgen", "serde-wasm-bindgen", "js-sys", "web-sys"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+serde-wasm-bindgen = "0.4"
+js-sys = "0.3"
+web-sys = "0.3"
+```
 
 **Key Modules:**
 
@@ -165,13 +296,34 @@ soul-collector --help
 soul-collector --version
 ```
 
-### 2. WASM Bridge (wasm-bridge-ts)
+### 2. Web Interface Project (soul-collector-web)
+
+#### WASM Bridge Layer (wasm-bridge/)
 
 **Primary Responsibilities:**
-- Initialize and manage WASM module lifecycle
+- Initialize and manage WASM module compiled from CLI project
 - Provide type-safe interfaces for React components
 - Handle data serialization/deserialization
 - Manage error states and fallbacks
+- Bridge between independent CLI library and web UI
+
+**Build Integration:**
+```json
+// package.json - Build scripts for WASM integration
+{
+  "name": "soul-collector-wasm-bridge",
+  "scripts": {
+    "build:wasm": "cd ../../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "dev": "npm run build:wasm && tsc --watch",
+    "build": "npm run build:wasm && tsc",
+    "clean": "rm -rf pkg/ dist/"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^18.0.0"
+  }
+}
+```
 
 **TypeScript Interface Design:**
 
@@ -229,7 +381,7 @@ export class WasmBridgeError extends Error {
 }
 ```
 
-### 3. React UI Components (soul-collector-ui)
+#### React UI Layer (ui/)
 
 **Component Architecture:**
 
