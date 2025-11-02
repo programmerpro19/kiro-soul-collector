@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Auto Git Commit & Push",
+  "description": "Automatically analyzes git diff changes, generates a meaningful commit message, commits the changes locally, and pushes to GitHub",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Please analyze the current git diff using `git --no-pager diff` to understand what changes have been made. Based on the diff analysis, create a meaningful and descriptive commit message that follows conventional commit format. Then execute the following commands in sequence: 1) `git --no-pager add .` to stage all changes, 2) `git --no-pager commit -m \"[your generated commit message]\"` to commit with your generated message, and 3) `git --no-pager push` to push the commit to GitHub. Ensure all git commands use the --no-pager flag to avoid interactive mode."
+  }
+}
