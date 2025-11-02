@@ -4,7 +4,6 @@ target-dir = "target"
 [target.wasm32-unknown-unknown]
 rustflags = [
   "-C", "opt-level=s",           # Optimize for size
-  "-C", "lto=fat",               # Enable link-time optimization
   "-C", "codegen-units=1",       # Single codegen unit for better optimization
 ]
 
@@ -12,8 +11,7 @@ rustflags = [
 RUSTFLAGS = "-D warnings"        # Treat warnings as errors
 
 # WASM-specific build settings
-[target.wasm32-unknown-unknown.runner]
-runner = "wasm-pack"
+# Note: wasm-pack handles WASM builds, no custom runner needed
 
 # Project-local settings
 [alias]

@@ -14,6 +14,7 @@ crate-type = ["cdylib", "rlib"]  # Support both WASM and native compilation
 [[bin]]
 name = "soul-collector"
 path = "src/main.rs"
+required-features = ["cli"]
 
 [dependencies]
 # Core CLI dependencies
@@ -21,7 +22,6 @@ sysinfo = "0.29"
 clap = { version = "4.0", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-tokio = { version = "1.0", features = ["full"] }
 console = "0.15"
 thiserror = "1.0"
 chrono = { version = "0.4", features = ["serde"] }
@@ -32,11 +32,16 @@ serde-wasm-bindgen = { version = "0.4", optional = true }
 js-sys = { version = "0.3", optional = true }
 web-sys = { version = "0.3", optional = true }
 wee_alloc = { version = "0.4", optional = true }
-console-error-panic-hook = { version = "0.1", optional = true }
+console_error_panic_hook = { version = "0.1", optional = true }
 
 [features]
-default = []
-wasm = ["wasm-bindgen", "serde-wasm-bindgen", "js-sys", "web-sys", "wee_alloc", "console-error-panic-hook"]
+default = ["cli"]
+cli = []
+wasm = ["wasm-bindgen", "serde-wasm-bindgen", "js-sys", "web-sys", "wee_alloc", "console_error_panic_hook"]
+
+# Native (non-WASM) dependencies
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread", "time", "sync"] }
 
 # WASM-specific dependencies for target
 [target.'cfg(target_arch = "wasm32")'.dependencies]
@@ -45,7 +50,8 @@ serde-wasm-bindgen = "0.4"
 js-sys = "0.3"
 web-sys = "0.3"
 wee_alloc = "0.4"
-console-error-panic-hook = "0.1"
+console_error_panic_hook = "0.1"
+tokio = { version = "1.0", features = ["macros", "rt", "time", "sync"] }
 
 [profile.release]
 # Optimize for size and performance
