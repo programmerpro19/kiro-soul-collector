@@ -10,7 +10,7 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is architected as a dual-mode
 
 ```mermaid
 graph TB
-    subgraph "Rust Core (soul-core-rs)"
+    subgraph "Rust Core - soul-core-rs"
         CLI[CLI Interface]
         CORE[System Metrics Engine]
         LOG[Logging System]
@@ -18,7 +18,7 @@ graph TB
     end
     
     subgraph "Web Layer"
-        BRIDGE[WASM Bridge (TypeScript)]
+        BRIDGE[WASM Bridge - TypeScript]
         UI[React UI Components]
         THEME[Theme System]
     end
