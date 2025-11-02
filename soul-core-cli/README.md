@@ -328,16 +328,28 @@ match metrics::collect_system_metrics() {
 
 This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
 
-## Changelog
+## Development Progress
 
-### v0.1.0 (Upcoming)
+### Current Version: 0.1.0-dev
 
-- Initial release
-- Basic system metrics collection
-- CLI interface with monitoring and snapshot commands
-- WebAssembly compilation support
-- Process monitoring with configurable alerts
-- Structured JSON logging with rotation
+**Completed:**
+- ✅ Project structure and build configuration
+- ✅ CLI argument parsing and command interface
+- ✅ Complete type definitions for all metrics
+- ✅ WASM compilation setup and FFI bindings
+- ✅ Error handling with WASM compatibility
+- ✅ Generated WASM package with TypeScript definitions
+
+**In Progress:**
+- 🔄 System metrics collection implementation
+- 🔄 CLI display and formatting
+- 🔄 Process monitoring functionality
+
+**Next Steps:**
+- 📋 Complete metrics collection for all system resources
+- 📋 Implement real-time monitoring and alerts
+- 📋 Add structured logging with rotation
+- 📋 Cross-platform testing and optimization
 
 ## Support
 
@@ -347,5 +359,5 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 
 ## Related Projects
 
-- [Soul Collector Web Interface](../soul-collector-web/) - React/TypeScript web interface
-- [Frankenstein Soul Collector](../) - Complete project documentation
+- **Soul Collector Web Interface** (Planned) - React/TypeScript web interface using this WASM module
+- **Frankenstein Soul Collector** - Complete project with retro-CRT themed monitoring interface
