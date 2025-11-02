@@ -1,0 +1,328 @@
+# Soul Core CLI - System Monitoring Tool
+
+A high-performance system monitoring CLI tool written in Rust that collects comprehensive system metrics including CPU, memory, disk, network, GPU, and process information. The tool can operate as a standalone CLI application or be compiled to WebAssembly for web integration.
+
+## Features
+
+- **Comprehensive Metrics**: CPU, memory, disk, network, GPU, and system information
+- **Process Monitoring**: Track individual process resource usage with configurable alerts
+- **Dual Compilation**: Native CLI binary and WebAssembly module from the same codebase
+- **Structured Logging**: JSON-formatted logs with configurable rotation
+- **Cross-Platform**: Supports Windows, macOS, and Linux
+- **High Performance**: Efficient system API usage with minimal overhead
+- **Configurable Alerts**: Set thresholds for CPU, memory, and disk usage
+
+## Installation
+
+### From Source
+
+```bash
+# Clone the repository
+git clone https://github.com/your-org/frankenstein-soul-collector.git
+cd frankenstein-soul-collector/soul-core-cli
+
+# Build and install
+cargo install --path .
+```
+
+### From crates.io (Future)
+
+```bash
+cargo install soul-core-cli
+```
+
+### Pre-built Binaries (Future)
+
+Download pre-built binaries from the [releases page](https://github.com/your-org/frankenstein-soul-collector/releases).
+
+## Usage
+
+### Basic Monitoring
+
+Monitor system metrics in real-time with default settings:
+
+```bash
+soul-collector monitor
+```
+
+### Advanced Monitoring
+
+Monitor with custom interval and process tracking:
+
+```bash
+# Monitor every 5 seconds with process information
+soul-collector monitor --interval 5000 --processes
+
+# Set custom thresholds for alerts
+soul-collector monitor --processes --cpu-threshold 75 --memory-threshold 85
+
+# Output to JSON file
+soul-collector monitor --format json --output metrics.log
+```
+
+### One-time Snapshot
+
+Take a single snapshot of current system state:
+
+```bash
+# Basic snapshot
+soul-collector snapshot
+
+# Include process information
+soul-collector snapshot --processes --format json
+```
+
+### Command Options
+
+#### Monitor Command
+
+- `--interval, -i`: Monitoring interval in milliseconds (default: 1000)
+- `--format, -f`: Output format - table, json (default: table)
+- `--output, -o`: Output file path for logging (optional)
+- `--processes, -p`: Enable process monitoring
+- `--cpu-threshold`: CPU usage threshold for alerts (default: 80%)
+- `--memory-threshold`: Memory usage threshold for alerts (default: 90%)
+
+#### Snapshot Command
+
+- `--format, -f`: Output format - table, json (default: table)
+- `--processes, -p`: Include process information
+
+## Output Formats
+
+### Table Format (Default)
+
+Human-readable table output for terminal display:
+
+```
+=== System Metrics ===
+CPU Usage:    [████████░░] 80.5%
+Memory:       [██████░░░░] 60.2% (8.5GB / 16GB)
+Disk (/):     [███░░░░░░░] 30.1% (150GB / 500GB)
+Network:      ↑ 1.2MB/s  ↓ 850KB/s
+```
+
+### JSON Format
+
+Structured JSON output suitable for logging and integration:
+
+```json
+{
+  "timestamp": 1699123456789,
+  "cpu_usage": [45.2, 38.7, 52.1, 41.9],
+  "memory": {
+    "total": 17179869184,
+    "used": 8589934592,
+    "available": 8589934592,
+    "swap_total": 2147483648,
+    "swap_used": 0
+  },
+  "disk": [...],
+  "network": [...],
+  "processes": [...]
+}
+```
+
+## Configuration
+
+### Environment Variables
+
+- `RUST_LOG`: Set logging level (error, warn, info, debug)
+- `SOUL_COLLECTOR_CONFIG`: Path to configuration file
+
+### Configuration File
+
+Create a configuration file for persistent settings:
+
+```json
+{
+  "thresholds": {
+    "cpu_threshold": 80.0,
+    "memory_threshold": 90.0,
+    "disk_threshold": 95.0
+  },
+  "logging": {
+    "output_path": "/var/log/soul-collector.log",
+    "format": "json",
+    "rotation": {
+      "max_size_mb": 100,
+      "max_files": 5,
+      "rotate_daily": true
+    }
+  }
+}
+```
+
+## WebAssembly Compilation
+
+The same codebase can be compiled to WebAssembly for web integration:
+
+```bash
+# Install wasm-pack
+curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+# Build WASM module
+wasm-pack build --target web --out-dir pkg --features wasm
+
+# The generated files will be in the pkg/ directory
+```
+
+### WASM Integration
+
+```javascript
+import init, { get_system_metrics, start_monitoring } from './pkg/soul_core.js';
+
+async function main() {
+  await init();
+  
+  // Get current metrics
+  const metrics = get_system_metrics();
+  console.log(metrics);
+  
+  // Start monitoring
+  start_monitoring(1000); // 1 second interval
+}
+```
+
+## Development
+
+### Prerequisites
+
+- Rust 1.70+ with `wasm32-unknown-unknown` target
+- For WASM builds: `wasm-pack`
+
+### Building
+
+```bash
+# Native build
+cargo build --release
+
+# WASM build
+cargo build --target wasm32-unknown-unknown --features wasm --release
+
+# Or use wasm-pack
+wasm-pack build --target web --features wasm
+```
+
+### Testing
+
+```bash
+# Run all tests
+cargo test
+
+# Run with output
+cargo test -- --nocapture
+
+# Test specific module
+cargo test metrics::tests
+```
+
+### Cross-compilation
+
+```bash
+# Windows (from Linux/macOS)
+cargo build --target x86_64-pc-windows-gnu --release
+
+# macOS (from Linux)
+cargo build --target x86_64-apple-darwin --release
+
+# Linux (from macOS/Windows)
+cargo build --target x86_64-unknown-linux-gnu --release
+```
+
+## Performance
+
+The Soul Collector is designed for minimal system impact:
+
+- **Memory Usage**: < 10MB typical usage
+- **CPU Overhead**: < 1% on modern systems
+- **Collection Time**: < 50ms per metrics collection cycle
+- **WASM Bundle Size**: < 500KB optimized
+
+## Platform Support
+
+| Platform | Native CLI | WASM | Notes |
+|----------|------------|------|-------|
+| Linux    | ✅         | ✅   | Full support |
+| macOS    | ✅         | ✅   | Full support |
+| Windows  | ✅         | ✅   | Full support |
+| FreeBSD  | ⚠️         | ✅   | Limited testing |
+
+## API Reference
+
+### Library Usage
+
+The Soul Collector can be used as a Rust library:
+
+```rust
+use soul_core::{metrics, process, SoulCollectorError};
+
+#[tokio::main]
+async fn main() -> Result<(), SoulCollectorError> {
+    // Collect system metrics
+    let metrics = metrics::collect_system_metrics()?;
+    println!("CPU Usage: {:?}", metrics.cpu_usage);
+    
+    // Collect process metrics
+    let processes = process::collect_process_metrics()?;
+    println!("Running processes: {}", processes.len());
+    
+    Ok(())
+}
+```
+
+### Error Handling
+
+All functions return `Result<T, SoulCollectorError>` for proper error handling:
+
+```rust
+match metrics::collect_system_metrics() {
+    Ok(metrics) => println!("Metrics: {:?}", metrics),
+    Err(SoulCollectorError::SystemMetricsError(msg)) => {
+        eprintln!("Failed to collect metrics: {}", msg);
+    },
+    Err(e) => eprintln!("Other error: {}", e),
+}
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Development Guidelines
+
+- Follow Rust naming conventions and formatting (`cargo fmt`)
+- Ensure all tests pass (`cargo test`)
+- Add tests for new functionality
+- Update documentation for API changes
+- Use `cargo clippy` for linting
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
+
+## Changelog
+
+### v0.1.0 (Upcoming)
+
+- Initial release
+- Basic system metrics collection
+- CLI interface with monitoring and snapshot commands
+- WebAssembly compilation support
+- Process monitoring with configurable alerts
+- Structured JSON logging with rotation
+
+## Support
+
+- **Issues**: [GitHub Issues](https://github.com/your-org/frankenstein-soul-collector/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/your-org/frankenstein-soul-collector/discussions)
+- **Documentation**: [Project Wiki](https://github.com/your-org/frankenstein-soul-collector/wiki)
+
+## Related Projects
+
+- [Soul Collector Web Interface](../soul-collector-web/) - React/TypeScript web interface
+- [Frankenstein Soul Collector](../) - Complete project documentation

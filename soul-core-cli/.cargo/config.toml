@@ -1,0 +1,21 @@
+[build]
+target-dir = "target"
+
+[target.wasm32-unknown-unknown]
+rustflags = [
+  "-C", "opt-level=s",           # Optimize for size
+  "-C", "lto=fat",               # Enable link-time optimization
+  "-C", "codegen-units=1",       # Single codegen unit for better optimization
+]
+
+[env]
+RUSTFLAGS = "-D warnings"        # Treat warnings as errors
+
+# WASM-specific build settings
+[target.wasm32-unknown-unknown.runner]
+runner = "wasm-pack"
+
+# Project-local settings
+[alias]
+wasm-build = "build --target wasm32-unknown-unknown --features wasm"
+wasm-release = "build --target wasm32-unknown-unknown --features wasm --release"
