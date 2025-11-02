@@ -60,24 +60,78 @@ pub struct MetricLogger {
 impl MetricLogger {
     /// Create a new metric logger
     pub fn new(config: LogConfig) -> Self {
+        // Validate configuration on creation
+        if let Err(e) = config::validate_config(&config) {
+            eprintln!("Warning: Invalid log configuration: {}", e);
+        }
         Self { config }
     }
     
     /// Log system metrics
     pub fn log_metrics(&self, metrics: &crate::metrics::SystemMetrics) -> Result<(), SoulCollectorError> {
-        // Implementation will be added in task 4.2
-        Ok(())
+        let entry = logger::create_metrics_log_entry(metrics)?;
+        logger::write_log_entry(
+            &entry,
+            &self.config.format,
+            self.config.output_path.as_deref(),
+        )
     }
     
     /// Log process metrics
     pub fn log_processes(&self, processes: &[crate::process::ProcessMetrics]) -> Result<(), SoulCollectorError> {
-        // Implementation will be added in task 4.2
-        Ok(())
+        if processes.is_empty() {
+            return Ok(());
+        }
+        
+        let entry = logger::create_process_log_entry(processes)?;
+        logger::write_log_entry(
+            &entry,
+            &self.config.format,
+            self.config.output_path.as_deref(),
+        )
     }
     
     /// Log high usage alert
     pub fn log_alert(&self, alert: &crate::process::HighUsageAlert) -> Result<(), SoulCollectorError> {
-        // Implementation will be added in task 4.2
+        let entry = logger::create_alert_log_entry(alert)?;
+        logger::write_log_entry(
+            &entry,
+            &self.config.format,
+            self.config.output_path.as_deref(),
+        )
+    }
+    
+    /// Log custom event
+    pub fn log_event(
+        &self,
+        level: LogLevel,
+        event_type: &str,
+        data: serde_json::Value,
+    ) -> Result<(), SoulCollectorError> {
+        let entry = LogEntry {
+            timestamp: chrono::Utc::now().to_rfc3339(),
+            level,
+            event_type: event_type.to_string(),
+            source: "soul-core-rs".to_string(),
+            data,
+        };
+        
+        logger::write_log_entry(
+            &entry,
+            &self.config.format,
+            self.config.output_path.as_deref(),
+        )
+    }
+    
+    /// Get current configuration
+    pub fn get_config(&self) -> &LogConfig {
+        &self.config
+    }
+    
+    /// Update configuration
+    pub fn update_config(&mut self, config: LogConfig) -> Result<(), SoulCollectorError> {
+        config::validate_config(&config)?;
+        self.config = config;
         Ok(())
     }
 }

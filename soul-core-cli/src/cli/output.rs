@@ -40,12 +40,55 @@ pub fn format_metrics(
                 .map_err(|e| SoulCollectorError::SerializationError(e.to_string()))
         },
         OutputFormat::Table => {
-            // Implementation will be added in task 4.1
-            Ok("Table format not yet implemented".to_string())
+            // For table format, we'll use the display module
+            // This is mainly used for string-based output needs
+            let mut output = String::new();
+            output.push_str("=== SYSTEM METRICS ===\n");
+            output.push_str(&format!("Timestamp: {}\n", metrics.timestamp));
+            output.push_str(&format!("CPU Usage: {:.1}%\n", 
+                metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32));
+            output.push_str(&format!("Memory Usage: {:.1}%\n", metrics.memory.usage_percentage));
+            output.push_str(&format!("Collection Time: {}ms\n", metrics.metadata.collection_time_ms));
+            Ok(output)
         },
         OutputFormat::Csv => {
-            // Implementation will be added in task 4.1
-            Ok("CSV format not yet implemented".to_string())
+            let mut csv = String::new();
+            csv.push_str("metric_type,name,value,unit,timestamp\n");
+            
+            // CPU metrics
+            let cpu_avg = metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32;
+            csv.push_str(&format!("cpu,overall_usage,{:.2},percent,{}\n", cpu_avg, metrics.timestamp));
+            
+            for (i, usage) in metrics.cpu_usage.iter().enumerate() {
+                csv.push_str(&format!("cpu,core_{}_usage,{:.2},percent,{}\n", i, usage, metrics.timestamp));
+            }
+            
+            // Memory metrics
+            csv.push_str(&format!("memory,total,{},bytes,{}\n", metrics.memory.total, metrics.timestamp));
+            csv.push_str(&format!("memory,used,{},bytes,{}\n", metrics.memory.used, metrics.timestamp));
+            csv.push_str(&format!("memory,usage_percentage,{:.2},percent,{}\n", 
+                metrics.memory.usage_percentage, metrics.timestamp));
+            
+            // Disk metrics
+            for disk in &metrics.disk {
+                let disk_name = disk.mount_point.replace("/", "root");
+                csv.push_str(&format!("disk,{}_total,{},bytes,{}\n", 
+                    disk_name, disk.total_space, metrics.timestamp));
+                csv.push_str(&format!("disk,{}_used,{},bytes,{}\n", 
+                    disk_name, disk.used_space, metrics.timestamp));
+                csv.push_str(&format!("disk,{}_usage_percentage,{:.2},percent,{}\n", 
+                    disk_name, disk.usage_percentage, metrics.timestamp));
+            }
+            
+            // Network metrics
+            for iface in &metrics.network {
+                csv.push_str(&format!("network,{}_rx,{},bytes,{}\n", 
+                    iface.interface_name, iface.bytes_received, metrics.timestamp));
+                csv.push_str(&format!("network,{}_tx,{},bytes,{}\n", 
+                    iface.interface_name, iface.bytes_transmitted, metrics.timestamp));
+            }
+            
+            Ok(csv)
         },
     }
 }
@@ -61,12 +104,43 @@ pub fn format_processes(
                 .map_err(|e| SoulCollectorError::SerializationError(e.to_string()))
         },
         OutputFormat::Table => {
-            // Implementation will be added in task 4.1
-            Ok("Table format not yet implemented".to_string())
+            let mut output = String::new();
+            output.push_str("=== PROCESS METRICS ===\n");
+            output.push_str(&format!("{:<8} {:<20} {:<8} {:<12} {:<10}\n", 
+                "PID", "NAME", "CPU%", "MEMORY", "STATUS"));
+            output.push_str(&"-".repeat(70));
+            output.push('\n');
+            
+            for process in processes {
+                let memory_mb = process.memory_usage as f64 / 1_048_576.0;
+                output.push_str(&format!("{:<8} {:<20} {:<8.1} {:<12.1} {:?}\n", 
+                    process.pid,
+                    &process.name[..process.name.len().min(20)],
+                    process.cpu_usage,
+                    memory_mb,
+                    process.status
+                ));
+            }
+            
+            Ok(output)
         },
         OutputFormat::Csv => {
-            // Implementation will be added in task 4.1
-            Ok("CSV format not yet implemented".to_string())
+            let mut csv = String::new();
+            csv.push_str("pid,name,cpu_usage,memory_usage_bytes,memory_usage_mb,status\n");
+            
+            for process in processes {
+                let memory_mb = process.memory_usage as f64 / 1_048_576.0;
+                csv.push_str(&format!("{},{},{:.2},{},{:.2},{:?}\n", 
+                    process.pid,
+                    process.name.replace(",", ";"), // Escape commas in process names
+                    process.cpu_usage,
+                    process.memory_usage,
+                    memory_mb,
+                    process.status
+                ));
+            }
+            
+            Ok(csv)
         },
     }
 }

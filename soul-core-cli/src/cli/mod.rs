@@ -30,12 +30,26 @@ impl CliRunner {
         cpu_threshold: f32,
         memory_threshold: f32,
     ) -> Result<(), SoulCollectorError> {
-        // Implementation will be added in task 4.1
-        println!("Starting monitoring with interval: {}ms", interval);
-        println!("Format: {}, Output: {:?}", format, output);
-        println!("Process monitoring: {}", processes);
-        println!("Thresholds - CPU: {}%, Memory: {}%", cpu_threshold, memory_threshold);
-        Ok(())
+        // Create resource thresholds
+        let thresholds = crate::process::ResourceThreshold {
+            cpu_threshold,
+            memory_threshold,
+            disk_threshold: 95.0, // Default disk threshold
+            monitor_cpu: true,
+            monitor_memory: true,
+            monitor_disk: true,
+            alert_cooldown_seconds: 60,
+            max_alerts_history: 100,
+        };
+        
+        // Run the monitoring loop
+        runner::run_monitoring_loop(
+            interval,
+            format,
+            output,
+            processes,
+            &thresholds,
+        ).await
     }
     
     /// Run snapshot command
@@ -44,44 +58,7 @@ impl CliRunner {
         format: &str,
         processes: bool,
     ) -> Result<(), SoulCollectorError> {
-        // Collect system metrics
-        let metrics = crate::metrics::collect_system_metrics()?;
-        
-        // Collect process metrics if requested
-        let process_metrics = if processes {
-            crate::process::collect_process_metrics()?
-        } else {
-            vec![]
-        };
-        
-        // Output based on format
-        match format {
-            "json" => {
-                let json_output = crate::metrics::serialize_metrics_to_json(&metrics)?;
-                println!("{}", json_output);
-                
-                if !process_metrics.is_empty() {
-                    let process_json = serde_json::to_string_pretty(&process_metrics)
-                        .map_err(|e| SoulCollectorError::SerializationError(e.to_string()))?;
-                    println!("\nProcess Metrics:");
-                    println!("{}", process_json);
-                }
-            },
-            "table" => {
-                display::display_metrics_table(&metrics)?;
-                
-                if !process_metrics.is_empty() {
-                    display::display_process_table(&process_metrics)?;
-                }
-            },
-            _ => {
-                return Err(SoulCollectorError::ProcessingError(
-                    format!("Unsupported format: {}", format)
-                ));
-            }
-        }
-        
-        Ok(())
+        runner::take_snapshot(format, processes).await
     }
     
     /// Set up logging

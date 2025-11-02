@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Sequential Validation Chain",
+  "description": "Runs a sequence of hooks in order: build-test-validator, readme-soulcorecli-update, readme-overall-update, and manual-git-commit. This provides a complete validation and update workflow that can be triggered manually when needed.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Execute the following hooks in sequence: 1) Run build-test-validator.kiro.hook to validate the build and tests, 2) Run readme-soulcorecli-update.kiro.hook to update the soul-core-cli README, 3) Run readme-overall-update.kiro.hook to update the main project README, 4) Run manual-git-commit.kiro.hook to commit any changes. Wait for each hook to complete before proceeding to the next one."
+  }
+}
