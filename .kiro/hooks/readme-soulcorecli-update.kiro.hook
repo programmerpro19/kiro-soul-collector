@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "name": "Soul Core CLI README Update",
+  "description": "Automatically monitors changes in the soul-core-cli directory and updates the soul-core-cli/README.md to reflect current implementation status, features, and usage",
+  "version": "1",
+  "when": {
+    "type": "fileChange",
+    "patterns": [
+      "soul-core-cli/**/*.rs",
+      "soul-core-cli/**/*.toml",
+      "soul-core-cli/**/*.json",
+      "soul-core-cli/src/**/*",
+      "soul-core-cli/Cargo.toml",
+      "soul-core-cli/rust-toolchain.toml",
+      "soul-core-cli/.cargo/**/*"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Changes have been detected in the soul-core-cli directory. Please review these changes and update the soul-core-cli/README.md file specifically to reflect any changes in:\n\n1. Implementation status of CLI features and commands\n2. New functionality or system metrics capabilities\n3. Changes to CLI usage, commands, or options\n4. Updates to build processes, dependencies, or WASM compilation\n5. Modifications to the FFI protocol or WASM exports\n6. Changes to system metrics collection modules (CPU, memory, disk, network, GPU)\n7. Updates to process monitoring, alerting, or logging functionality\n8. Performance improvements or optimization changes\n9. New error handling or testing coverage\n10. Changes to cross-platform support or compatibility\n\nUpdate ONLY the soul-core-cli/README.md file to ensure it accurately reflects the current state of the CLI implementation. Focus on technical details, usage examples, and developer information specific to the CLI tool."
+  }
+}

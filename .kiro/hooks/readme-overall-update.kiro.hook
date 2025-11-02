@@ -1,0 +1,28 @@
+{
+  "enabled": true,
+  "name": "Overall Project README Update",
+  "description": "Monitors the entire project for changes and updates the main README.md to reflect the current state of the Frankenstein Soul Collector project, including both CLI and web components",
+  "version": "1",
+  "when": {
+    "type": "userTriggered",
+    "patterns": [
+      "**/*.rs",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.json",
+      "**/*.toml",
+      "**/*.md",
+      "soul-core-cli/**/*",
+      "soul-collector-web/**/*",
+      ".kiro/specs/**/*",
+      ".kiro/steering/**/*",
+      "Cargo.toml",
+      "package.json",
+      "tsconfig.json"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Analyze the current state of the entire Frankenstein Soul Collector project and update the main README.md at /Users/anshu/Workplace/kiro-soul-collector/README.md. Review:\n\n1. Overall project architecture and structure\n2. Implementation status of both soul-core-cli and planned soul-collector-web components\n3. Current feature completeness and working functionality\n4. Installation and setup instructions for the entire project\n5. Usage examples and getting started guide\n6. Technology stack and dependencies across all components\n7. Development progress and roadmap status\n8. Project specifications and documentation completeness\n\nUpdate the main README.md to accurately reflect the current state of the project as a whole, maintaining the haunting aesthetic and comprehensive documentation style while ensuring accuracy for new users and contributors."
+  }
+}
