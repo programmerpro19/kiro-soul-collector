@@ -167,19 +167,21 @@ Create a configuration file for persistent settings:
 
 ## WebAssembly Compilation
 
-The same codebase can be compiled to WebAssembly for web integration:
+The project is configured for WASM compilation with complete FFI bindings:
 
 ```bash
-# Install wasm-pack
+# Install wasm-pack (if not already installed)
 curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
 # Build WASM module
 wasm-pack build --target web --out-dir pkg --features wasm
 
-# The generated files will be in the pkg/ directory
+# Generated files are in the pkg/ directory
+ls pkg/
+# soul_core.js  soul_core.d.ts  soul_core_bg.wasm  package.json
 ```
 
-### WASM Integration
+### WASM API (Ready for Implementation)
 
 ```javascript
 import init, { get_system_metrics, start_monitoring } from './pkg/soul_core.js';
@@ -187,14 +189,21 @@ import init, { get_system_metrics, start_monitoring } from './pkg/soul_core.js';
 async function main() {
   await init();
   
-  // Get current metrics
+  // Get current metrics (implementation in progress)
   const metrics = get_system_metrics();
   console.log(metrics);
   
-  // Start monitoring
+  // Start monitoring (implementation in progress)
   start_monitoring(1000); // 1 second interval
 }
 ```
+
+### FFI Protocol Implementation
+
+The WASM module includes complete error handling and callback support:
+- Type-safe Rust ↔ TypeScript communication
+- JavaScript callback imports for real-time events
+- Structured error conversion with detailed error types
 
 ## Development
 
@@ -242,50 +251,52 @@ cargo build --target x86_64-apple-darwin --release
 cargo build --target x86_64-unknown-linux-gnu --release
 ```
 
-## Performance
+## Performance Goals
 
 The Soul Collector is designed for minimal system impact:
 
-- **Memory Usage**: < 10MB typical usage
-- **CPU Overhead**: < 1% on modern systems
-- **Collection Time**: < 50ms per metrics collection cycle
-- **WASM Bundle Size**: < 500KB optimized
+- **Memory Usage**: Target < 10MB typical usage
+- **CPU Overhead**: Target < 1% on modern systems  
+- **Collection Time**: Target < 50ms per metrics collection cycle
+- **WASM Bundle Size**: Target < 500KB optimized (current: ~200KB base)
 
 ## Platform Support
 
-| Platform | Native CLI | WASM | Notes |
-|----------|------------|------|-------|
-| Linux    | ✅         | ✅   | Full support |
-| macOS    | ✅         | ✅   | Full support |
-| Windows  | ✅         | ✅   | Full support |
-| FreeBSD  | ⚠️         | ✅   | Limited testing |
+| Platform | Native CLI | WASM | Status |
+|----------|------------|------|--------|
+| Linux    | 🔄         | ✅   | In development |
+| macOS    | 🔄         | ✅   | In development |
+| Windows  | 📋         | ✅   | Planned |
+| FreeBSD  | 📋         | ✅   | Planned |
+
+✅ = Implemented, 🔄 = In Development, 📋 = Planned
 
 ## API Reference
 
-### Library Usage
+### Library Usage (Ready for Implementation)
 
-The Soul Collector can be used as a Rust library:
+The Soul Collector can be used as a Rust library with complete type definitions:
 
 ```rust
 use soul_core::{metrics, process, SoulCollectorError};
 
 #[tokio::main]
 async fn main() -> Result<(), SoulCollectorError> {
-    // Collect system metrics
+    // Collect system metrics (implementation in progress)
     let metrics = metrics::collect_system_metrics()?;
     println!("CPU Usage: {:?}", metrics.cpu_usage);
     
-    // Collect process metrics
-    let processes = process::collect_process_metrics()?;
-    println!("Running processes: {}", processes.len());
+    // Collect process metrics (implementation planned)
+    // let processes = process::collect_process_metrics()?;
+    // println!("Running processes: {}", processes.len());
     
     Ok(())
 }
 ```
 
-### Error Handling
+### Error Handling (Implemented)
 
-All functions return `Result<T, SoulCollectorError>` for proper error handling:
+All functions use comprehensive error types with WASM compatibility:
 
 ```rust
 match metrics::collect_system_metrics() {
