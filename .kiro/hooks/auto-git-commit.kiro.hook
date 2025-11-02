@@ -1,10 +1,10 @@
 {
   "enabled": true,
-  "name": "Auto Git Commit",
-  "description": "Automatically commits changes to git when any file in the project is saved, with descriptive commit messages based on the files changed",
+  "name": "Auto Git Commit & Push",
+  "description": "Automatically stages all files, analyzes git diff to create meaningful conventional commit messages, commits the changes, and pushes to the repository",
   "version": "1",
   "when": {
-    "type": "userTriggered",
+    "type": "fileEdited",
     "patterns": [
       "**/*",
       "../../**/*",
@@ -13,6 +13,6 @@
   },
   "then": {
     "type": "askAgent",
-    "prompt": "A file has been saved in the project. Please analyze what files have been modified, added, or deleted since the last commit. Create an appropriate git commit with a descriptive commit message that summarizes the changes made. Use conventional commit format (feat:, fix:, docs:, refactor:, etc.) when appropriate. If multiple files were changed, create a single commit that encompasses all the related changes. Only commit if there are actual changes to commit."
+    "prompt": "Please perform the following git operations:\n\n1. Add all files to staging: `git add .`\n2. Generate a git diff using: `git --no-pager diff --cached`\n3. Analyze the diff output to understand what changes have been made\n4. Create a meaningful and descriptive commit message following conventional commit format (e.g., \"feat: add new feature\", \"fix: resolve bug\", \"docs: update documentation\", etc.)\n5. Commit the changes with the generated message: `git --no-pager commit -m \"your generated message\"`\n6. Push the changes to the repository: `git --no-pager push`\n\nAlways use \"git --no-pager\" instead of just \"git\" to ensure you don't get stuck in terminal pager mode.\n\nBased on the diff analysis, make sure the commit message accurately describes the changes and follows conventional commit standards with appropriate type prefixes (feat, fix, docs, style, refactor, test, chore, etc.)."
   }
 }
