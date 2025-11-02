@@ -117,4 +117,30 @@ mod tests {
         let error = SoulCollectorError::SystemMetricsError("test error".to_string());
         assert!(error.to_string().contains("test error"));
     }
+
+    #[test]
+    fn test_system_metrics_serialization() {
+        let metrics = metrics::create_test_metrics();
+        
+        // Test JSON serialization
+        let json = metrics::serialize_metrics_to_json(&metrics).unwrap();
+        assert!(json.contains("timestamp"));
+        assert!(json.contains("metadata"));
+        assert!(json.contains("cpu_usage"));
+        
+        // Test JSON deserialization
+        let deserialized = metrics::deserialize_metrics_from_json(&json).unwrap();
+        assert_eq!(deserialized.timestamp, metrics.timestamp);
+        assert_eq!(deserialized.cpu_usage, metrics.cpu_usage);
+        assert_eq!(deserialized.memory.total, metrics.memory.total);
+    }
+
+    #[test]
+    fn test_metrics_metadata() {
+        let metrics = metrics::create_test_metrics();
+        assert_eq!(metrics.metadata.library_version, "0.1.0");
+        assert_eq!(metrics.metadata.platform, "test");
+        assert!(metrics.metadata.collection_time_ms > 0);
+        assert!(metrics.metadata.metrics_count > 0);
+    }
 }

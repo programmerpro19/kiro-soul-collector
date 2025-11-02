@@ -2,17 +2,124 @@
 //! 
 //! Collects system memory usage including RAM and swap statistics.
 
+use sysinfo::{System, SystemExt};
 use crate::SoulCollectorError;
 use super::MemoryMetrics;
 
 /// Collect memory usage statistics
+/// 
+/// Gathers comprehensive memory information including physical RAM and swap usage.
+/// All values are returned in bytes.
 pub fn collect_memory_metrics() -> Result<MemoryMetrics, SoulCollectorError> {
-    // Implementation will be added in task 2.2
+    let mut system = System::new();
+    system.refresh_memory();
+    
+    let total = system.total_memory();
+    let available = system.available_memory();
+    let used = system.used_memory();
+    let free = system.free_memory();
+    
+    let swap_total = system.total_swap();
+    let swap_used = system.used_swap();
+    let swap_free = system.free_swap();
+    
+    // Calculate usage percentage
+    let usage_percentage = if total > 0 {
+        (used as f64 / total as f64 * 100.0) as f32
+    } else {
+        0.0
+    };
+    
+    // Validate that we got reasonable memory values
+    if total == 0 {
+        return Err(SoulCollectorError::SystemMetricsError(
+            "Failed to collect memory information: total memory is 0".to_string()
+        ));
+    }
+    
     Ok(MemoryMetrics {
-        total: 0,
-        used: 0,
-        available: 0,
-        swap_total: 0,
-        swap_used: 0,
+        total,
+        used,
+        available,
+        free,
+        swap_total,
+        swap_used,
+        swap_free,
+        usage_percentage,
     })
+}
+
+/// Convert bytes to human-readable format
+pub fn format_bytes(bytes: u64) -> String {
+    const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB"];
+    let mut size = bytes as f64;
+    let mut unit_index = 0;
+    
+    while size >= 1024.0 && unit_index < UNITS.len() - 1 {
+        size /= 1024.0;
+        unit_index += 1;
+    }
+    
+    if unit_index == 0 {
+        format!("{} {}", bytes, UNITS[unit_index])
+    } else {
+        format!("{:.2} {}", size, UNITS[unit_index])
+    }
+}
+
+/// Calculate memory pressure level based on usage percentage
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum MemoryPressure {
+    Low,      // < 60%
+    Medium,   // 60-80%
+    High,     // 80-95%
+    Critical, // > 95%
+}
+
+pub fn calculate_memory_pressure(usage_percentage: f32) -> MemoryPressure {
+    match usage_percentage {
+        p if p < 60.0 => MemoryPressure::Low,
+        p if p < 80.0 => MemoryPressure::Medium,
+        p if p < 95.0 => MemoryPressure::High,
+        _ => MemoryPressure::Critical,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_memory_metrics_collection() {
+        let memory = collect_memory_metrics().unwrap();
+        
+        // Basic sanity checks
+        assert!(memory.total > 0, "Total memory should be greater than 0");
+        assert!(memory.used <= memory.total, "Used memory should not exceed total");
+        assert!(memory.available <= memory.total, "Available memory should not exceed total");
+        assert!(memory.usage_percentage >= 0.0 && memory.usage_percentage <= 100.0, 
+            "Usage percentage should be between 0 and 100");
+        
+        // Swap might be 0 on some systems, so we just check it's not negative
+        assert!(memory.swap_total >= 0, "Swap total should not be negative");
+        assert!(memory.swap_used <= memory.swap_total, "Swap used should not exceed total");
+    }
+
+    #[test]
+    fn test_format_bytes() {
+        assert_eq!(format_bytes(0), "0 B");
+        assert_eq!(format_bytes(512), "512 B");
+        assert_eq!(format_bytes(1024), "1.00 KB");
+        assert_eq!(format_bytes(1536), "1.50 KB");
+        assert_eq!(format_bytes(1048576), "1.00 MB");
+        assert_eq!(format_bytes(1073741824), "1.00 GB");
+    }
+
+    #[test]
+    fn test_memory_pressure_calculation() {
+        assert_eq!(calculate_memory_pressure(30.0), MemoryPressure::Low);
+        assert_eq!(calculate_memory_pressure(70.0), MemoryPressure::Medium);
+        assert_eq!(calculate_memory_pressure(85.0), MemoryPressure::High);
+        assert_eq!(calculate_memory_pressure(98.0), MemoryPressure::Critical);
+    }
 }

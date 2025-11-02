@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Build & Test Validator",
+  "description": "A manual hook that runs all builds and unit tests, analyzes failures, fixes build issues, updates unit tests for source code changes, and ensures functional code meets specifications. If builds fail, it fixes those issues. If unit tests are inaccurate after fixes, it updates them. If functional code doesn't meet specs despite passing tests, it fixes the functional code.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run comprehensive build and test validation:\n\n1. **Build Phase**: Execute `cargo build --release` and `wasm-pack build --target web --out-dir pkg` in soul-core-cli directory\n2. **Test Phase**: Run `cargo test` for all unit tests\n3. **Analysis Phase**: If any failures occur:\n   - Analyze build errors and fix source code issues\n   - Update unit tests if source code changes were made to fix builds\n   - Verify functional code actually implements required specifications\n   - If unit tests pass but functionality is incorrect per specs, fix the functional code\n   - If functional code is correct but tests are wrong, update the tests\n\n4. **Validation Loop**: Repeat build and test cycle until:\n   - All builds pass successfully\n   - All unit tests pass\n   - Functional code meets specifications\n   - Tests accurately validate the intended functionality\n\nFocus on the Rust CLI project structure with metrics collection, process monitoring, logging, and CLI functionality. Ensure WASM compilation works for web integration. Pay attention to the FFI protocol requirements and ensure proper error handling throughout."
+  }
+}

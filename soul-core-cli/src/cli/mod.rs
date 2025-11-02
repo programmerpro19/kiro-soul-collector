@@ -3,8 +3,6 @@
 //! Provides command-line interface functionality for the Soul Collector tool.
 
 use crate::SoulCollectorError;
-use crate::metrics::SystemMetrics;
-use crate::process::{ProcessMetrics, ResourceThreshold};
 use crate::logging::{MetricLogger, LogConfig};
 
 pub mod runner;
@@ -46,9 +44,43 @@ impl CliRunner {
         format: &str,
         processes: bool,
     ) -> Result<(), SoulCollectorError> {
-        // Implementation will be added in task 4.1
-        println!("Taking snapshot with format: {}", format);
-        println!("Include processes: {}", processes);
+        // Collect system metrics
+        let metrics = crate::metrics::collect_system_metrics()?;
+        
+        // Collect process metrics if requested
+        let process_metrics = if processes {
+            crate::process::collect_process_metrics()?
+        } else {
+            vec![]
+        };
+        
+        // Output based on format
+        match format {
+            "json" => {
+                let json_output = crate::metrics::serialize_metrics_to_json(&metrics)?;
+                println!("{}", json_output);
+                
+                if !process_metrics.is_empty() {
+                    let process_json = serde_json::to_string_pretty(&process_metrics)
+                        .map_err(|e| SoulCollectorError::SerializationError(e.to_string()))?;
+                    println!("\nProcess Metrics:");
+                    println!("{}", process_json);
+                }
+            },
+            "table" => {
+                display::display_metrics_table(&metrics)?;
+                
+                if !process_metrics.is_empty() {
+                    display::display_process_table(&process_metrics)?;
+                }
+            },
+            _ => {
+                return Err(SoulCollectorError::ProcessingError(
+                    format!("Unsupported format: {}", format)
+                ));
+            }
+        }
+        
         Ok(())
     }
     

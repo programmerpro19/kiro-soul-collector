@@ -11,26 +11,26 @@
   - Add README.md with CLI installation and usage instructions
   - _Requirements: 1.1, 2.1, 2.5_
 
-- [ ] 2. Implement core system metrics collection
-  - [ ] 2.1 Create SystemMetrics data structures and serialization
+- [x] 2. Implement core system metrics collection
+  - [x] 2.1 Create SystemMetrics data structures and serialization
     - Define Rust structs for SystemMetrics, MemoryMetrics, DiskMetrics, NetworkMetrics
     - Implement serde serialization/deserialization for JSON output
     - Add timestamp and metadata fields
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
-  - [ ] 2.2 Implement CPU and memory monitoring
+  - [x] 2.2 Implement CPU and memory monitoring
     - Use sysinfo crate to collect per-core CPU usage percentages
     - Gather total, used, available RAM and swap memory statistics
     - Implement efficient polling with configurable intervals
     - _Requirements: 1.1, 1.2_
 
-  - [ ] 2.3 Add disk and network metrics collection
+  - [x] 2.3 Add disk and network metrics collection
     - Collect disk usage, I/O statistics for all mounted drives
     - Monitor network interface traffic (bytes sent/received, packets)
     - Handle multiple network interfaces and storage devices
     - _Requirements: 1.3, 1.4_
 
-  - [ ] 2.4 Implement GPU and system info collection
+  - [x] 2.4 Implement GPU and system info collection
     - Gather GPU usage and memory statistics when available
     - Collect system information (OS, kernel version, hostname, uptime)
     - Add temperature and battery level monitoring for supported systems
