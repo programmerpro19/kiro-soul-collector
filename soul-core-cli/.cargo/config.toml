@@ -5,6 +5,7 @@ target-dir = "target"
 rustflags = [
   "-C", "opt-level=s",           # Optimize for size
   "-C", "codegen-units=1",       # Single codegen unit for better optimization
+  "-C", "panic=abort",           # Abort on panic for smaller binary
 ]
 
 [env]

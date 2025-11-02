@@ -1,0 +1,16 @@
+# wasm-pack configuration for Soul Collector CLI
+[package]
+name = "soul-core"
+description = "High-performance system monitoring WASM module"
+
+[package.metadata.wasm-pack.profile.dev]
+# Development build settings
+wasm-opt = false
+
+[package.metadata.wasm-pack.profile.profiling]
+# Profiling build settings
+wasm-opt = ["-O1", "--debuginfo"]
+
+[package.metadata.wasm-pack.profile.release]
+# Production build settings with maximum optimization
+wasm-opt = ["-Oz", "--enable-mutable-globals", "--enable-bulk-memory"]

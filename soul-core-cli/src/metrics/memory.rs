@@ -100,8 +100,8 @@ mod tests {
         assert!(memory.usage_percentage >= 0.0 && memory.usage_percentage <= 100.0, 
             "Usage percentage should be between 0 and 100");
         
-        // Swap might be 0 on some systems, so we just check it's not negative
-        assert!(memory.swap_total >= 0, "Swap total should not be negative");
+        // Swap might be 0 on some systems - u64 is always non-negative by type
+        // assert!(memory.swap_total >= 0, "Swap total should not be negative"); // Removed useless comparison
         assert!(memory.swap_used <= memory.swap_total, "Swap used should not exceed total");
     }
 

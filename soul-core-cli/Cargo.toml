@@ -28,10 +28,10 @@ chrono = { version = "0.4", features = ["serde"] }
 dirs = "5.0"
 
 # WASM-specific dependencies (optional)
-wasm-bindgen = { version = "0.2", optional = true }
+wasm-bindgen = { version = "0.2", features = ["serde-serialize"], optional = true }
 serde-wasm-bindgen = { version = "0.4", optional = true }
 js-sys = { version = "0.3", optional = true }
-web-sys = { version = "0.3", optional = true }
+web-sys = { version = "0.3", features = ["console"], optional = true }
 wee_alloc = { version = "0.4", optional = true }
 console_error_panic_hook = { version = "0.1", optional = true }
 
@@ -46,10 +46,10 @@ tokio = { version = "1.0", features = ["macros", "rt-multi-thread", "time", "syn
 
 # WASM-specific dependencies for target
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wasm-bindgen = "0.2"
+wasm-bindgen = { version = "0.2", features = ["serde-serialize"] }
 serde-wasm-bindgen = "0.4"
 js-sys = "0.3"
-web-sys = "0.3"
+web-sys = { version = "0.3", features = ["console"] }
 wee_alloc = "0.4"
 console_error_panic_hook = "0.1"
 tokio = { version = "1.0", features = ["macros", "rt", "time", "sync"] }
@@ -63,3 +63,7 @@ panic = "abort"
 
 [profile.release.package.wee_alloc]
 opt-level = 3
+
+# WASM-specific optimizations
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Oz", "--enable-mutable-globals"]

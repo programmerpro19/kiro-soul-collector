@@ -208,7 +208,7 @@ mod tests {
             assert!(process.pid > 0, "Process PID should be positive");
             assert!(!process.name.is_empty(), "Process name should not be empty");
             assert!(process.cpu_usage >= 0.0, "CPU usage should not be negative");
-            assert!(process.memory_usage >= 0, "Memory usage should not be negative");
+            // assert!(process.memory_usage >= 0, "Memory usage should not be negative"); // Removed useless comparison - u64 is always non-negative
         }
     }
 
@@ -263,7 +263,7 @@ mod tests {
         let summary = result.unwrap();
         assert!(summary.total_processes > 0, "Should have at least one process");
         assert!(summary.total_cpu_usage >= 0.0, "Total CPU usage should not be negative");
-        assert!(summary.total_memory_usage >= 0, "Total memory usage should not be negative");
+        // assert!(summary.total_memory_usage >= 0, "Total memory usage should not be negative"); // Removed useless comparison - u64 is always non-negative
         
         // Verify process counts add up
         let status_sum = summary.running_processes + summary.sleeping_processes + 

@@ -3,6 +3,9 @@
 //! A high-performance system monitoring CLI tool that collects comprehensive
 //! system metrics including CPU, memory, disk, network, and process information.
 
+// Only compile the CLI binary for non-WASM targets
+#![cfg(not(target_arch = "wasm32"))]
+
 use clap::{Parser, Subcommand};
 use soul_core::cli::CliRunner;
 // use soul_core::SoulCollectorError; // Will be used in future tasks

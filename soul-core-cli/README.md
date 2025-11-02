@@ -273,7 +273,7 @@ wasm-pack build --target web --features wasm
 ### Testing
 
 ```bash
-# Run all tests
+# Run all tests (44 tests currently passing with zero warnings)
 cargo test
 
 # Run with output
