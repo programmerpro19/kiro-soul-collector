@@ -26,40 +26,44 @@ A high-performance system monitoring CLI tool written in Rust that collects comp
 
 ## Installation
 
-### From Source
+### Development Build
 
 ```bash
 # Clone the repository
 git clone https://github.com/your-org/frankenstein-soul-collector.git
 cd frankenstein-soul-collector/soul-core-cli
 
-# Build and install
-cargo install --path .
+# Build the CLI tool
+cargo build --release
+
+# Run directly
+cargo run -- monitor --help
 ```
 
-### From crates.io (Future)
+### Future Releases
 
-```bash
-cargo install soul-core-cli
-```
-
-### Pre-built Binaries (Future)
-
-Download pre-built binaries from the [releases page](https://github.com/your-org/frankenstein-soul-collector/releases).
+- **From crates.io**: `cargo install soul-core-cli` (planned)
+- **Pre-built Binaries**: Available from releases page (planned)
 
 ## Usage
 
-### Basic Monitoring
+### Current CLI Interface
 
-Monitor system metrics in real-time with default settings:
+The CLI interface is implemented with command parsing but metrics collection is still in development:
 
 ```bash
-soul-collector monitor
+# Run the monitor command (shows configuration, metrics collection in progress)
+cargo run -- monitor --interval 1000 --format table
+
+# Run the snapshot command (shows configuration, implementation in progress)
+cargo run -- snapshot --format json --processes
+
+# View help for available options
+cargo run -- monitor --help
+cargo run -- snapshot --help
 ```
 
-### Advanced Monitoring
-
-Monitor with custom interval and process tracking:
+### Planned Usage (Implementation in Progress)
 
 ```bash
 # Monitor every 5 seconds with process information
@@ -70,17 +74,8 @@ soul-collector monitor --processes --cpu-threshold 75 --memory-threshold 85
 
 # Output to JSON file
 soul-collector monitor --format json --output metrics.log
-```
 
-### One-time Snapshot
-
-Take a single snapshot of current system state:
-
-```bash
-# Basic snapshot
-soul-collector snapshot
-
-# Include process information
+# Take a single snapshot
 soul-collector snapshot --processes --format json
 ```
 
@@ -100,23 +95,28 @@ soul-collector snapshot --processes --format json
 - `--format, -f`: Output format - table, json (default: table)
 - `--processes, -p`: Include process information
 
-## Output Formats
+## Data Structures
 
-### Table Format (Default)
+### SystemMetrics Type Definition
 
-Human-readable table output for terminal display:
+The complete metrics structure is defined and ready for implementation:
 
+```rust
+pub struct SystemMetrics {
+    pub timestamp: u64,
+    pub cpu_usage: Vec<f32>,
+    pub memory: MemoryMetrics,
+    pub disk: Vec<DiskMetrics>,
+    pub network: Vec<NetworkMetrics>,
+    pub gpu: Option<GpuMetrics>,
+    pub system_info: SystemInfo,
+}
 ```
-=== System Metrics ===
-CPU Usage:    [████████░░] 80.5%
-Memory:       [██████░░░░] 60.2% (8.5GB / 16GB)
-Disk (/):     [███░░░░░░░] 30.1% (150GB / 500GB)
-Network:      ↑ 1.2MB/s  ↓ 850KB/s
-```
 
-### JSON Format
+### Planned Output Formats
 
-Structured JSON output suitable for logging and integration:
+**Table Format**: Human-readable terminal display with progress bars and colors
+**JSON Format**: Structured output for logging and integration
 
 ```json
 {
