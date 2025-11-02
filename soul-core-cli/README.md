@@ -2,15 +2,27 @@
 
 A high-performance system monitoring CLI tool written in Rust that collects comprehensive system metrics including CPU, memory, disk, network, GPU, and process information. The tool can operate as a standalone CLI application or be compiled to WebAssembly for web integration.
 
-## Features
+## Current Status
 
-- **Comprehensive Metrics**: CPU, memory, disk, network, GPU, and system information
-- **Process Monitoring**: Track individual process resource usage with configurable alerts
-- **Dual Compilation**: Native CLI binary and WebAssembly module from the same codebase
-- **Structured Logging**: JSON-formatted logs with configurable rotation
-- **Cross-Platform**: Supports Windows, macOS, and Linux
-- **High Performance**: Efficient system API usage with minimal overhead
-- **Configurable Alerts**: Set thresholds for CPU, memory, and disk usage
+🚧 **This project is under active development** 🚧
+
+### Implemented Features
+- ✅ **Project Structure**: Complete Rust project setup with CLI and WASM compilation targets
+- ✅ **Command Interface**: CLI argument parsing with `monitor` and `snapshot` commands
+- ✅ **WASM Compilation**: WebAssembly build configuration and FFI bindings
+- ✅ **Type Definitions**: Complete data structures for all metric types
+- ✅ **Error Handling**: Comprehensive error types with WASM-compatible conversion
+
+### In Development
+- 🔄 **Metrics Collection**: System metrics gathering implementation (CPU, memory, disk, network, GPU)
+- 🔄 **Process Monitoring**: Individual process tracking and resource usage alerts
+- 🔄 **CLI Display**: Terminal output formatting and real-time monitoring
+- 🔄 **Structured Logging**: JSON-formatted logs with configurable rotation
+
+### Planned Features
+- 📋 **Cross-Platform Support**: Full Windows, macOS, and Linux compatibility
+- 📋 **Performance Optimization**: Efficient system API usage with minimal overhead
+- 📋 **Web Integration**: Complete WASM module for React frontend integration
 
 ## Installation
 
