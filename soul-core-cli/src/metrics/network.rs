@@ -2,7 +2,7 @@
 //! 
 //! Collects network interface traffic statistics including bytes and packets.
 
-use sysinfo::{System, SystemExt, NetworkExt, NetworksExt};
+use sysinfo::{System, SystemExt, NetworkExt};
 use crate::SoulCollectorError;
 use super::NetworkMetrics;
 

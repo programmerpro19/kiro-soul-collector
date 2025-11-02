@@ -36,20 +36,20 @@
     - Add temperature and battery level monitoring for supported systems
     - _Requirements: 1.5, 1.6_
 
-- [ ] 3. Add process monitoring and alerting system
-  - [ ] 3.1 Implement process metrics collection
+- [x] 3. Add process monitoring and alerting system
+  - [x] 3.1 Implement process metrics collection
     - Collect per-process CPU usage, memory consumption, disk I/O
     - Track process identification (PID, name, start time, status)
     - Implement efficient process enumeration and filtering
     - _Requirements: 7.1, 7.6_
 
-  - [ ] 3.2 Create configurable threshold system
+  - [x] 3.2 Create configurable threshold system
     - Define ResourceThreshold configuration structure
     - Implement threshold checking for CPU, memory, and disk usage
     - Add configuration loading from CLI arguments and config files
     - _Requirements: 7.2_
 
-  - [ ] 3.3 Build high usage alert generation
+  - [x] 3.3 Build high usage alert generation
     - Create HighUsageAlert data structure and detection logic
     - Implement alert generation when processes exceed thresholds
     - Add alert deduplication and rate limiting

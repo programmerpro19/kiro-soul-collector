@@ -5,7 +5,7 @@
 
 use clap::{Parser, Subcommand};
 use soul_core::cli::CliRunner;
-use soul_core::SoulCollectorError;
+// use soul_core::SoulCollectorError; // Will be used in future tasks
 use std::process;
 
 #[derive(Parser)]

@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "name": "README Trigger Update",
+  "name": "Overall README Update",
   "description": "Monitors project files for changes and automatically updates the README.md based on the latest state, analyzing diffs to determine what documentation needs to be updated",
   "version": "1",
   "when": {

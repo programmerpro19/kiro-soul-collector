@@ -7,7 +7,7 @@
 use wasm_bindgen::prelude::*;
 
 #[cfg(feature = "wasm")]
-use serde_wasm_bindgen::{to_value, from_value};
+use serde_wasm_bindgen::to_value;
 
 pub mod metrics;
 pub mod process;
@@ -70,7 +70,7 @@ pub fn get_system_metrics() -> Result<JsValue, JsValue> {
 /// WASM exported function to start monitoring
 #[cfg(feature = "wasm")]
 #[wasm_bindgen]
-pub fn start_monitoring(interval_ms: u32) -> Result<(), JsValue> {
+pub fn start_monitoring(_interval_ms: u32) -> Result<(), JsValue> {
     // Implementation will be added in later tasks
     Ok(())
 }

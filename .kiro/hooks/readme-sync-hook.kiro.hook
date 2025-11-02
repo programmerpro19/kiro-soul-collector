@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "README Update soul-core-cli",
+  "description": "Monitors changes in the soul-core-cli directory and ensures the root README.md is updated to reflect any changes in functionality, features, or implementation status",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Changes have been detected in the soul-core-cli directory. Please review these changes and check if the root README.md needs to be updated to reflect any changes in:\n\n1. Implementation status of features\n2. New functionality or capabilities\n3. Changes to CLI commands or usage\n4. Updates to build processes or dependencies\n5. Modifications to the WASM compilation or FFI protocol\n6. Changes to system metrics collection capabilities\n7. Updates to project structure or architecture\n\nIf the README.md needs updates, please modify it to ensure accuracy and consistency with the current state of the soul-core-cli implementation."
+  }
+}
