@@ -1,79 +1,154 @@
-import styled from 'styled-components'
+import React from 'react';
+import styled from 'styled-components';
+import { ThemeProvider, ThemeSwitcher } from './components/themes';
+import {
+    CRTContainer,
+    CRTHeading,
+    CRTPanel,
+    CRTScreen,
+    CRTSubheading,
+    CRTText,
+    ThemedProps
+} from './styles/styled-components';
 
-// Styled components for basic CRT aesthetic
-const AppContainer = styled.div`
-  min-height: 100vh;
-  background: #000000;
-  color: #00ff41;
-  font-family: 'Fira Code', 'Courier New', monospace;
+// Main App Container with CRT Screen Effects
+const AppContainer = styled(CRTScreen)<ThemedProps>`
   padding: 20px;
   position: relative;
-  
-  /* CRT screen flicker effect */
-  animation: screen-flicker 0.15s infinite linear;
-  
-  @keyframes screen-flicker {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.98; }
-  }
-`
+`;
 
-const Header = styled.header`
+// Header Section
+const Header = styled.header<ThemedProps>`
   text-align: center;
   margin-bottom: 40px;
-  
-  h1 {
-    font-size: 2.5rem;
-    font-weight: 600;
-    text-shadow: 0 0 10px #00ff41;
-    margin-bottom: 10px;
-    letter-spacing: 2px;
-  }
-  
-  p {
-    font-size: 1rem;
-    opacity: 0.8;
-    letter-spacing: 1px;
-  }
-`
+  position: relative;
+  z-index: 2;
+`;
 
-const StatusMessage = styled.div`
+// Theme Switcher Position
+const ThemeSwitcherWrapper = styled.div`
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+`;
+
+// Status Panel
+const StatusPanel = styled(CRTPanel)<ThemedProps>`
   text-align: center;
-  padding: 20px;
-  border: 1px solid #00ff41;
-  background: rgba(0, 255, 65, 0.05);
-  margin: 20px auto;
   max-width: 600px;
-  
-  h2 {
-    margin-bottom: 10px;
-    font-size: 1.2rem;
-  }
+  margin: 20px auto;
   
   p {
     opacity: 0.9;
     line-height: 1.6;
+    margin: 8px 0;
   }
-`
+`;
 
-function App() {
+// Demo Features Grid
+const FeaturesGrid = styled.div<ThemedProps>`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin: 40px 0;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+`;
+
+const FeatureCard = styled(CRTContainer)<ThemedProps>`
+  text-align: center;
+  
+  h3 {
+    color: ${props => props.theme.colors.accent};
+    font-size: ${props => props.theme.typography.fontSize.large};
+    margin-bottom: 12px;
+    text-shadow: ${props => props.theme.effects.phosphorGlow};
+  }
+  
+  ul {
+    list-style: none;
+    padding: 0;
+    
+    li {
+      margin: 8px 0;
+      font-size: ${props => props.theme.typography.fontSize.small};
+      color: ${props => props.theme.colors.secondary};
+    }
+  }
+`;
+
+/**
+ * App Content Component (wrapped by ThemeProvider)
+ */
+const AppContent: React.FC = () => {
   return (
-    <AppContainer role="main" data-testid="app-container">
+    <AppContainer data-testid="app-container">
+      <ThemeSwitcherWrapper>
+        <ThemeSwitcher />
+      </ThemeSwitcherWrapper>
+      
       <Header>
-        <h1>SOUL COLLECTOR</h1>
-        <p>Data-Mancy Bridge :: System Monitor</p>
+        <CRTHeading>SOUL COLLECTOR</CRTHeading>
+        <CRTSubheading>Data-Mancy Bridge :: System Monitor</CRTSubheading>
       </Header>
       
-      <StatusMessage>
-        <h2>Web Interface Initialized</h2>
-        <p>
+      <StatusPanel>
+        <CRTSubheading>Web Interface Initialized</CRTSubheading>
+        <CRTText>
           The Soul Collector web interface project structure has been established.
-          <br />
+        </CRTText>
+        <br />
+        <CRTText>
           WASM bridge layer and React components are ready for implementation.
-        </p>
-      </StatusMessage>
+        </CRTText>
+      </StatusPanel>
+      
+      <FeaturesGrid>
+        <FeatureCard>
+          <h3>CRT THEME SYSTEM</h3>
+          <ul>
+            <li>• Retro Green Matrix Theme</li>
+            <li>• Kiro Purple Ghost Theme</li>
+            <li>• Instant Theme Switching</li>
+            <li>• Persistent Theme Storage</li>
+          </ul>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <h3>CRT EFFECTS</h3>
+          <ul>
+            <li>• Scanline Overlays</li>
+            <li>• Screen Flicker Animation</li>
+            <li>• Phosphor Glow Text</li>
+            <li>• Glitch Hover Effects</li>
+          </ul>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <h3>SYSTEM MONITORING</h3>
+          <ul>
+            <li>• CPU & Memory Metrics</li>
+            <li>• Disk & Network Usage</li>
+            <li>• Process Monitoring</li>
+            <li>• Real-time Alerts</li>
+          </ul>
+        </FeatureCard>
+      </FeaturesGrid>
     </AppContainer>
-  )
+  );
+};
+
+/**
+ * Main App Component with Theme Provider
+ */
+function App() {
+  return (
+    <ThemeProvider defaultTheme="retro-green">
+      <AppContent />
+    </ThemeProvider>
+  );
 }
 
 export default App
