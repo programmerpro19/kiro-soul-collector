@@ -1,0 +1,43 @@
+{
+  "name": "soul-collector-web",
+  "version": "0.1.0",
+  "description": "Web interface for Frankenstein Soul Collector system monitoring",
+  "type": "module",
+  "private": true,
+  "workspaces": [
+    "wasm-bridge",
+    "ui"
+  ],
+  "scripts": {
+    "build:wasm": "cd ../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "build:bridge": "npm run build --workspace=wasm-bridge",
+    "build:ui": "npm run build --workspace=ui",
+    "build": "npm run build:wasm && npm run build:bridge && npm run build:ui",
+    "dev:wasm": "cd ../soul-core-cli && wasm-pack build --dev --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "dev:bridge": "npm run dev --workspace=wasm-bridge",
+    "dev:ui": "npm run dev --workspace=ui",
+    "dev": "npm run dev:wasm && concurrently \"npm run dev:bridge\" \"npm run dev:ui\"",
+    "clean": "rm -rf wasm-bridge/pkg wasm-bridge/dist ui/dist node_modules wasm-bridge/node_modules ui/node_modules",
+    "install:all": "npm install && npm install --workspace=wasm-bridge && npm install --workspace=ui",
+    "type-check": "npm run type-check --workspace=wasm-bridge && npm run type-check --workspace=ui",
+    "lint": "npm run lint --workspace=wasm-bridge && npm run lint --workspace=ui",
+    "test": "npm run test --workspace=wasm-bridge && npm run test --workspace=ui"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  },
+  "engines": {
+    "node": ">=18.17.0",
+    "npm": ">=9.0.0"
+  },
+  "keywords": [
+    "system-monitoring",
+    "rust",
+    "wasm",
+    "react",
+    "typescript",
+    "retro-crt"
+  ],
+  "author": "Soul Collector Team",
+  "license": "MIT"
+}
