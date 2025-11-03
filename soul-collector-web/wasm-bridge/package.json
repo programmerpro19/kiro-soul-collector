@@ -10,25 +10,34 @@
     "pkg"
   ],
   "scripts": {
-    "build:wasm": "cd ../../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
-    "build:ts": "tsc --build",
+    "build:wasm": "cd ../../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "build:wasm:dev": "cd ../../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --dev",
+    "build:ts": "npx tsc --build",
     "build": "npm run build:wasm && npm run build:ts",
-    "dev:wasm": "cd ../../soul-core-cli && wasm-pack build --dev --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
-    "dev": "npm run dev:wasm && tsc --watch",
+    "dev:wasm": "npm run build:wasm:dev",
+    "dev": "npm run dev:wasm && npx tsc --watch",
     "clean": "rm -rf dist pkg node_modules",
-    "type-check": "tsc --noEmit",
-    "lint": "eslint src --ext .ts,.tsx",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix",
-    "test": "vitest --run",
-    "test:watch": "vitest"
+    "clean:wasm": "rm -rf pkg",
+    "clean:ts": "rm -rf dist",
+    "type-check": "npx tsc --noEmit",
+    "lint": "npx eslint src --ext .ts,.tsx",
+    "lint:fix": "npx eslint src --ext .ts,.tsx --fix",
+    "test": "npx vitest --run",
+    "test:watch": "npx vitest",
+    "verify": "node scripts/verify-build.js",
+    "example": "npx tsc examples/basic-usage.ts --outDir dist/examples && node dist/examples/basic-usage.js",
+    "postbuild": "npm run verify",
+    "prebuild": "npm run clean:ts",
+    "predev": "npm run clean:ts"
   },
   "devDependencies": {
-    "@types/node": "^20.8.0",
-    "@typescript-eslint/eslint-plugin": "^6.7.0",
-    "@typescript-eslint/parser": "^6.7.0",
-    "eslint": "^8.50.0",
-    "typescript": "^5.2.0",
-    "vitest": "^0.34.0"
+    "@types/node": "20.8.0",
+    "@typescript-eslint/eslint-plugin": "6.7.0",
+    "@typescript-eslint/parser": "6.7.0",
+    "eslint": "8.50.0",
+    "typescript": "^5.2.2",
+    "vitest": "0.34.0",
+    "wasm-pack": "0.12.1"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"

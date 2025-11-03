@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "name": "Sequential Validation Chain",
+  "name": "Validate Document Push",
   "description": "Runs a sequence of hooks in order: build-test-validator, readme-soulcorecli-update, readme-overall-update, and manual-git-commit. This provides a complete validation and update workflow that can be triggered manually when needed.",
   "version": "1",
   "when": {

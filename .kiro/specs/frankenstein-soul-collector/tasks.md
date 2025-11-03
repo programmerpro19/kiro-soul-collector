@@ -103,28 +103,28 @@
   - Add README.md with web development setup instructions
   - _Requirements: 5.1, 5.2_
 
-- [ ] 7. Build TypeScript WASM bridge layer in wasm-bridge/ directory
-  - [ ] 7.1 Create TypeScript interfaces matching Rust structs exactly
+- [x] 7. Build TypeScript WASM bridge layer in wasm-bridge/ directory
+  - [x] 7.1 Create TypeScript interfaces matching Rust structs exactly
     - Define SystemMetrics, ProcessMetrics, HighUsageAlert, ResourceLog interfaces
     - Create WasmError interface with type and message fields matching Rust error conversion
     - Add WasmBridge interface with proper async method signatures and cleanup methods
     - _Requirements: 5.2, 5.3_
 
-  - [ ] 7.2 Implement WASM module initialization with callback registration
+  - [x] 7.2 Implement WASM module initialization with callback registration
     - Create wasm-loader.ts with proper WASM module lifecycle management
     - Register global callback functions (logResourceEvent, alertHighUsage, reportError) before WASM init
     - Add handleWasmCall wrapper function for structured error handling
     - Implement proper resource cleanup with .free() calls for WASM memory management
     - _Requirements: 5.1, 5.5_
 
-  - [ ] 7.3 Add project-local TypeScript configuration with WASM build integration
+  - [x] 7.3 Add project-local TypeScript configuration with WASM build integration
     - Create package.json with exact TypeScript, build tool versions as devDependencies
     - Add build:wasm script that compiles CLI project to WASM with feature flags
     - Set up tsconfig.json with baseUrl and path mapping for WASM imports from CLI project
     - Configure build scripts using npx for project-local tool execution
     - _Requirements: 5.3, 5.5_
 
-  - [ ] 7.4 Create barrel exports and clean module structure
+  - [x] 7.4 Create barrel exports and clean module structure
     - Implement index.ts with clean re-exports for WasmBridge and type definitions
     - Add proper module organization following project structure guidelines
     - Create types.ts file with all interface definitions for clean imports

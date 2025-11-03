@@ -4,18 +4,18 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": false,
     "declaration": true,
     "declarationMap": true,
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@wasm/*": ["./pkg/*"]
+      "@wasm/*": ["./pkg/*"],
+      "../pkg/*": ["./pkg/*"]
     },
     "strict": true,
     "noUnusedLocals": true,
@@ -26,6 +26,7 @@
   },
   "include": [
     "src/**/*",
+    "examples/**/*",
     "pkg/**/*"
   ],
   "exclude": [

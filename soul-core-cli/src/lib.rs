@@ -6,6 +6,10 @@
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
+// Note: Atomic types imported for future WASM monitoring features
+#[allow(unused_imports)]
+use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
+
 
 
 pub mod metrics;

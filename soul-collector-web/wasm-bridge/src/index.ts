@@ -5,12 +5,19 @@
  * Provides type-safe interfaces and handles serialization between JavaScript and WASM.
  */
 
-// Re-export main bridge interface
-export { WasmBridge } from './wasm-loader';
+// Re-export main bridge interface and implementation
+export { 
+  WasmBridgeImpl,
+  WasmBridgeError,
+  createWasmBridge,
+  createDefaultWasmBridgeConfig,
+  handleWasmCall
+} from './wasm-loader';
 
 // Re-export all type definitions
 export type {
   SystemMetrics,
+  MetricsMetadata,
   ProcessMetrics,
   HighUsageAlert,
   MemoryMetrics,
@@ -21,9 +28,10 @@ export type {
   DiskUsage,
   ProcessStatus,
   ResourceType,
+  ResourceThreshold,
+  ResourceLog,
+  ResourceEventType,
   WasmError,
-  WasmBridgeConfig
+  WasmBridgeConfig,
+  WasmBridge
 } from './types';
-
-// Re-export error classes
-export { WasmBridgeError } from './wasm-loader';

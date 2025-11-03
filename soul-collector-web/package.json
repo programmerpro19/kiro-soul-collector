@@ -9,22 +9,27 @@
     "ui"
   ],
   "scripts": {
-    "build:wasm": "cd ../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "build:wasm": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "build:wasm:dev": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --dev",
     "build:bridge": "npm run build --workspace=wasm-bridge",
     "build:ui": "npm run build --workspace=ui",
     "build": "npm run build:wasm && npm run build:bridge && npm run build:ui",
-    "dev:wasm": "cd ../soul-core-cli && wasm-pack build --dev --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "dev:wasm": "npm run build:wasm:dev",
     "dev:bridge": "npm run dev --workspace=wasm-bridge",
     "dev:ui": "npm run dev --workspace=ui",
-    "dev": "npm run dev:wasm && concurrently \"npm run dev:bridge\" \"npm run dev:ui\"",
+    "dev": "npm run dev:wasm && npx concurrently \"npm run dev:bridge\" \"npm run dev:ui\"",
     "clean": "rm -rf wasm-bridge/pkg wasm-bridge/dist ui/dist node_modules wasm-bridge/node_modules ui/node_modules",
+    "clean:wasm": "rm -rf wasm-bridge/pkg",
     "install:all": "npm install && npm install --workspace=wasm-bridge && npm install --workspace=ui",
     "type-check": "npm run type-check --workspace=wasm-bridge && npm run type-check --workspace=ui",
     "lint": "npm run lint --workspace=wasm-bridge && npm run lint --workspace=ui",
-    "test": "npm run test --workspace=wasm-bridge && npm run test --workspace=ui"
+    "test": "npm run test --workspace=wasm-bridge && npm run test --workspace=ui",
+    "prebuild": "npm run clean:wasm",
+    "predev": "npm run clean:wasm"
   },
   "devDependencies": {
-    "concurrently": "^8.2.0"
+    "concurrently": "8.2.0",
+    "wasm-pack": "0.12.1"
   },
   "engines": {
     "node": ">=18.17.0",
