@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "concurrently": "8.2.0",
-    "wasm-pack": "0.12.1"
+    "wasm-pack": "^0.0.0"
   },
   "engines": {
     "node": ">=18.17.0",
@@ -44,5 +44,9 @@
     "retro-crt"
   ],
   "author": "Soul Collector Team",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "vite": "7.1.12",
+    "vitest": "^4.0.6"
+  }
 }

@@ -1,4 +1,3 @@
-import React from 'react'
 import styled from 'styled-components'
 
 // Styled components for basic CRT aesthetic
@@ -59,7 +58,7 @@ const StatusMessage = styled.div`
 
 function App() {
   return (
-    <AppContainer>
+    <AppContainer role="main" data-testid="app-container">
       <Header>
         <h1>SOUL COLLECTOR</h1>
         <p>Data-Mancy Bridge :: System Monitor</p>

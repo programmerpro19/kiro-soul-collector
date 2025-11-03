@@ -10,7 +10,7 @@
     "declaration": true,
     "declarationMap": true,
     "outDir": "./dist",
-    "rootDir": ".",
+    "rootDir": "./src",
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
@@ -25,9 +25,7 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": [
-    "src/**/*",
-    "examples/**/*",
-    "pkg/**/*"
+    "src/**/*"
   ],
   "exclude": [
     "node_modules",
