@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Soul Collector Web README Update",
+  "description": "Automatically monitors changes in the soul-collector-web directory and updates the soul-collector-web/README.md to reflect current implementation status, features, and usage",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Changes have been detected in the soul-collector-web directory. Please review these changes and update the soul-collector-web/README.md file specifically to reflect any changes in:\n\n1. Implementation status of React UI components and CRT theme system\n2. New functionality in the WASM bridge layer or TypeScript interfaces\n3. Changes to web interface features, monitoring displays, or user interactions\n4. Updates to build processes, development workflow, or deployment configuration\n5. Modifications to the FFI protocol integration or WASM module loading\n6. Changes to React component architecture, hooks, or state management\n7. Updates to the retro-CRT aesthetic system, theme switching, or visual effects\n8. New error handling, testing coverage, or development tools\n9. Changes to Vite configuration, TypeScript setup, or build optimization\n10. Updates to workspace configuration, dependency management, or project structure\n11. Modifications to development server setup, hot reload, or debugging capabilities\n12. Changes to production build process, static site generation, or deployment requirements\n\nUpdate ONLY the soul-collector-web/README.md file to ensure it accurately reflects the current state of the web interface implementation. Focus on technical details, usage examples, development workflow, and information specific to the React frontend and WASM bridge integration."
+  }
+}
