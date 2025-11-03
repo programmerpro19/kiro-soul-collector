@@ -1,6 +1,7 @@
 # Implementation Plan
 
 - [x] 1. Set up independent CLI project structure
+
   - Create soul-core-cli/ directory as standalone Rust project
   - Configure Cargo.toml with dual compilation targets (cdylib for WASM, rlib for native, bin for CLI)
   - Add CLI dependencies: sysinfo, clap, serde, tokio, console
@@ -12,19 +13,23 @@
   - _Requirements: 1.1, 2.1, 2.5_
 
 - [x] 2. Implement core system metrics collection
+
   - [x] 2.1 Create SystemMetrics data structures and serialization
+
     - Define Rust structs for SystemMetrics, MemoryMetrics, DiskMetrics, NetworkMetrics
     - Implement serde serialization/deserialization for JSON output
     - Add timestamp and metadata fields
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
   - [x] 2.2 Implement CPU and memory monitoring
+
     - Use sysinfo crate to collect per-core CPU usage percentages
     - Gather total, used, available RAM and swap memory statistics
     - Implement efficient polling with configurable intervals
     - _Requirements: 1.1, 1.2_
 
   - [x] 2.3 Add disk and network metrics collection
+
     - Collect disk usage, I/O statistics for all mounted drives
     - Monitor network interface traffic (bytes sent/received, packets)
     - Handle multiple network interfaces and storage devices
@@ -37,13 +42,16 @@
     - _Requirements: 1.5, 1.6_
 
 - [x] 3. Add process monitoring and alerting system
+
   - [x] 3.1 Implement process metrics collection
+
     - Collect per-process CPU usage, memory consumption, disk I/O
     - Track process identification (PID, name, start time, status)
     - Implement efficient process enumeration and filtering
     - _Requirements: 7.1, 7.6_
 
   - [x] 3.2 Create configurable threshold system
+
     - Define ResourceThreshold configuration structure
     - Implement threshold checking for CPU, memory, and disk usage
     - Add configuration loading from CLI arguments and config files
@@ -56,13 +64,16 @@
     - _Requirements: 7.3, 7.5_
 
 - [x] 4. Implement CLI interface and logging system
+
   - [x] 4.1 Create CLI argument parsing and commands
+
     - Use clap crate for command-line interface with subcommands
     - Implement monitor, snapshot, and help commands
     - Add options for intervals, output formats, and thresholds
     - _Requirements: 2.1, 2.2, 2.3, 2.5_
 
   - [x] 4.2 Build structured logging system
+
     - Implement JSON log format with timestamps and metadata
     - Add configurable log rotation based on size and time
     - Create log output for both CLI and WASM modes
@@ -75,13 +86,16 @@
     - _Requirements: 2.2_
 
 - [x] 5. Implement WASM compilation with strict FFI protocol compliance
+
   - [x] 5.1 Configure WASM build pipeline following FFI protocol
+
     - Set up wasm-pack configuration for web target with optimization flags
     - Configure Cargo.toml with required wasm-bindgen features including serde-serialize
     - Add wee_alloc for WASM memory optimization and size reduction
     - _Requirements: 5.1, 5.5_
 
   - [x] 5.2 Create WASM-exported functions using serde-wasm-bindgen
+
     - Export get_system_metrics() -> Result<JsValue, JsValue> with serde serialization
     - Implement start_monitoring and stop_monitoring returning Result types
     - Add JavaScript callback imports for log_resource_event, alert_high_usage, report_error
@@ -95,6 +109,7 @@
     - _Requirements: 5.1, 5.2, 5.5_
 
 - [x] 6. Set up web interface project structure
+
   - Create soul-collector-web/ directory as independent web project
   - Set up wasm-bridge/ subdirectory for TypeScript WASM integration
   - Create ui/ subdirectory for React application
@@ -104,13 +119,16 @@
   - _Requirements: 5.1, 5.2_
 
 - [x] 7. Build TypeScript WASM bridge layer in wasm-bridge/ directory
+
   - [x] 7.1 Create TypeScript interfaces matching Rust structs exactly
+
     - Define SystemMetrics, ProcessMetrics, HighUsageAlert, ResourceLog interfaces
     - Create WasmError interface with type and message fields matching Rust error conversion
     - Add WasmBridge interface with proper async method signatures and cleanup methods
     - _Requirements: 5.2, 5.3_
 
   - [x] 7.2 Implement WASM module initialization with callback registration
+
     - Create wasm-loader.ts with proper WASM module lifecycle management
     - Register global callback functions (logResourceEvent, alertHighUsage, reportError) before WASM init
     - Add handleWasmCall wrapper function for structured error handling
@@ -118,6 +136,7 @@
     - _Requirements: 5.1, 5.5_
 
   - [x] 7.3 Add project-local TypeScript configuration with WASM build integration
+
     - Create package.json with exact TypeScript, build tool versions as devDependencies
     - Add build:wasm script that compiles CLI project to WASM with feature flags
     - Set up tsconfig.json with baseUrl and path mapping for WASM imports from CLI project
@@ -131,7 +150,9 @@
     - _Requirements: 5.2_
 
 - [x] 8. Create React application in ui/ directory following aesthetic guide
+
   - [x] 8.1 Set up React project with project-local configuration
+
     - Create ui/ directory with package.json containing exact versions as devDependencies
     - Configure Vite with React plugin and WASM integration settings allowing access to wasm-bridge/
     - Set up component directory structure: metrics/, process/, themes/, common/
@@ -140,6 +161,7 @@
     - _Requirements: 3.1, 4.1_
 
   - [x] 8.2 Implement Necro-CRT theme system following aesthetic guide specifications
+
     - Create exact ThemeConfig interface with colors, effects, typography properties
     - Implement retroGreenTheme with #00ff41 primary, #000000 background, matrix green colors
     - Implement kiroPurpleGhostTheme with #b794f6 primary, #1a0b2e background, purple ghost colors
@@ -147,6 +169,7 @@
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
   - [x] 8.3 Build theme provider with mandatory CRT effects
+
     - Create ThemeProvider with React Context for theme state management
     - Implement applyThemeToDOM function for CSS custom property updates
     - Add scanline overlay, screen flicker animation, phosphor glow, and glitch effects
@@ -160,22 +183,25 @@
     - Set up workspace folders for independent CLI and web projects
     - _Requirements: 4.1_
 
-- [ ] 9. Implement theme-aware UI components with consistent CRT styling
-  - [ ] 9.1 Create CPU and memory monitoring components with theme integration
+- [x] 9. Implement theme-aware UI components with consistent CRT styling
+
+  - [x] 9.1 Create CPU and memory monitoring components with theme integration
+
     - Build CpuMonitor component using theme colors and typography from useTheme hook
     - Implement MemoryDisplay with styled-components consuming theme configuration
     - Add mandatory CRT effects: phosphor glow text-shadow, scanline overlays, theme-specific colors
     - Apply consistent component structure with index.tsx, component.tsx, component.styles.ts
     - _Requirements: 3.2, 3.3_
 
-  - [ ] 9.2 Build disk and network monitoring displays following aesthetic guide
+  - [x] 9.2 Build disk and network monitoring displays following aesthetic guide
+
     - Create DiskMonitor and NetworkDisplay components with theme-aware styling
     - Implement interactive elements with glitch hover effects and theme-specific borders
     - Add CRT screen flicker animation and theme-appropriate glow effects
     - Use monospace fonts from theme typography configuration
     - _Requirements: 3.4_
 
-  - [ ] 9.3 Add GPU monitoring and system info panels with consistent theming
+  - [x] 9.3 Add GPU monitoring and system info panels with consistent theming
     - Create GpuMonitor component with theme colors and CRT effects
     - Build SystemInfo panel using theme provider values for all styling
     - Implement responsive layout maintaining CRT aesthetic across screen sizes
@@ -183,13 +209,16 @@
     - _Requirements: 3.1_
 
 - [ ] 10. Implement process monitoring and alert UI
+
   - [ ] 10.1 Create process list component
+
     - Build sortable table/list of running processes with resource usage
     - Implement filtering and search functionality for process names
     - Add process status indicators and resource usage bars
     - _Requirements: 7.4_
 
   - [ ] 10.2 Build high usage alert system
+
     - Create alert notification component with process details
     - Implement alert history and dismissal functionality
     - Add visual indicators for different alert severity levels
@@ -202,7 +231,9 @@
     - _Requirements: 7.2, 7.3_
 
 - [ ] 11. Build log viewer and data export features
+
   - [ ] 11.1 Create scrollable log viewer component
+
     - Implement virtual scrolling for large log files
     - Add log filtering by level, timestamp, and content
     - Create formatted display for JSON log entries
@@ -215,13 +246,16 @@
     - _Requirements: 6.5_
 
 - [ ] 12. Integrate WASM bridge with React components
+
   - [ ] 12.1 Create metrics data management hooks
+
     - Build React hooks for WASM bridge integration
     - Implement real-time data fetching with configurable intervals
     - Add error handling and loading states for UI components
     - _Requirements: 3.1, 3.5_
 
   - [ ] 12.2 Connect UI components to live data
+
     - Wire all metric display components to WASM bridge data
     - Implement data flow from WASM to React components
     - Add performance optimization for high-frequency updates
@@ -234,7 +268,9 @@
     - _Requirements: 3.1_
 
 - [ ] 13. Create project documentation and distribution setup
+
   - [ ] 13.1 Create comprehensive README files
+
     - Write root README.md explaining the dual-project architecture and usage scenarios
     - Create soul-core-cli/README.md with CLI installation, usage examples, and API documentation
     - Write soul-collector-web/README.md with web development setup and deployment instructions
@@ -249,7 +285,9 @@
     - _Requirements: 2.1_
 
 - [ ] 14. Final integration and cross-project optimization
+
   - [ ] 14.1 Optimize performance following project configuration best practices
+
     - Configure WASM bundle optimization using wasm-pack with size flags in CLI project Cargo.toml
     - Implement React component memoization for high-frequency metric updates
     - Add coordinated build scripts across CLI and web projects using npx for project-local tool execution
@@ -258,6 +296,7 @@
     - _Requirements: 3.5_
 
   - [ ] 14.2 Add comprehensive error handling following FFI protocol
+
     - Implement structured error handling with WasmError interface matching Rust error conversion
     - Add global error boundaries with theme-aware fallback UI using CRT styling
     - Create handleWasmCall wrapper for consistent error handling across all WASM interactions

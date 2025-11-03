@@ -3,8 +3,9 @@
 A haunting system monitoring application that bridges high-performance Rust system metrics collection with a retro-CRT styled web interface. Experience the dark art of data-mancy through both command-line tools and an immersive web UI.
 
 > **🎉 Project Status**: The **CLI tool is production-ready** with comprehensive system monitoring functionality!
-> 
-> **✅ Production-Ready CLI Tool**: 
+>
+> **✅ Production-Ready CLI Tool**:
+>
 > - **✅ Complete System Monitoring**: CPU, memory, disk, network, GPU, and system info collection fully implemented
 > - **✅ Advanced Terminal Display**: Color-coded metrics, progress bars, live updates, and enhanced formatting
 > - **✅ Process Analytics**: Top processes by CPU/memory usage, resource alerts, and status monitoring
@@ -16,22 +17,25 @@ A haunting system monitoring application that bridges high-performance Rust syst
 > - **✅ Cross-Platform Support**: Native builds for Linux, macOS, and Windows
 > - **✅ Performance Optimized**: ~20-45ms collection time, <5MB memory usage, <0.3% CPU overhead
 > - **✅ Comprehensive Testing**: 44 unit tests passing with zero failures and zero warnings
-> 
-> **🚧 Web Interface Foundation**: 
+>
+> **🚧 Web Interface Foundation**:
+>
 > - **✅ WASM Bridge Layer**: Complete TypeScript bridge with FFI protocol compliance and working examples
 > - **✅ React UI Foundation**: Basic React application with retro-CRT aesthetic foundation and build system
 > - **📋 Theme System**: Complete theme provider and Kiro Purple Ghost theme implementation
 > - **📋 UI Components**: System metrics display components and real-time data integration
-> 
-> **📋 Ready for Distribution**: 
+>
+> **📋 Ready for Distribution**:
+>
 > - **📋 Package Distribution**: Crates.io publication and pre-built binaries
 > - **📋 Web Deployment**: Static site deployment with WASM integration
-> 
+>
 > **📋 Comprehensive Specifications**: The project includes **over 2,500 lines of detailed specifications** covering requirements, architecture, implementation tasks, and development guidelines.
 
 ## ✨ Features
 
 ### ✅ Production-Ready CLI Tool
+
 - **Complete System Monitoring**: Comprehensive CPU, memory, disk, network, GPU, and system info collection
 - **Advanced Terminal Display**: Color-coded metrics, progress bars, live updates, and enhanced formatting
 - **Process Analytics**: Top processes by CPU/memory usage, resource alerts, and status monitoring
@@ -44,6 +48,7 @@ A haunting system monitoring application that bridges high-performance Rust syst
 - **Performance Optimized**: ~20-45ms collection time, <5MB memory usage, <0.3% CPU overhead
 
 ### ✅ Complete Architecture & Framework
+
 - **Independent Project Structure**: Dual compilation targets (CLI binary + WASM library)
 - **Modular Design**: Clean separation of metrics, process, logging, and CLI modules
 - **Comprehensive Data Models**: Complete type definitions with serialization support
@@ -53,6 +58,7 @@ A haunting system monitoring application that bridges high-performance Rust syst
 - **Comprehensive Testing**: 44 unit tests covering all core functionality
 
 ### 📋 Planned for Future Phases
+
 - **Web Interface**: React frontend with TypeScript WASM bridge layer
 - **Necro-CRT Theme System**: Retro terminal styling with scanlines, glitch effects, and phosphor glow
 - **Dual Theme Support**: Switch between Retro Green and Kiro Purple Ghost themes
@@ -94,7 +100,7 @@ Distribution Options:
 
 - **Rust** (stable toolchain with `wasm32-unknown-unknown` target)
 - **wasm-pack** - for building WebAssembly modules
-- **Node.js** 18.17.0+ - *for future frontend development*
+- **Node.js** 18.17.0+ - _for future frontend development_
 
 ### Installation & Setup
 
@@ -172,11 +178,13 @@ ls pkg/  # Shows: soul_core.js, soul_core.d.ts, soul_core_bg.wasm, package.json
 
 ### Current Build Status
 
-**Latest Build Validation (November 2024):**
-- ✅ **Native CLI Build**: All modules compile successfully with zero warnings - **PRODUCTION READY**
+**Latest Build Validation (November 2025):**
+
+- ✅ **Native CLI Build**: All modules compile successfully with zero warnings (Rust 1.91.0) - **PRODUCTION READY**
 - ✅ **WASM Compilation**: WebAssembly build passes with full optimizations and TypeScript definitions - **FULLY FUNCTIONAL**
 - ✅ **Unit Tests**: All 44 tests passing with comprehensive coverage (zero failures, zero warnings) - **100% PASS RATE**
 - ✅ **Web Bridge**: TypeScript WASM bridge builds successfully with working examples and test suite - **READY FOR INTEGRATION**
+- ✅ **Web Project Build**: Complete build pipeline functional with npm workspaces - **OPERATIONAL**
 - ✅ **Cross-Platform Ready**: Builds successfully on macOS with Linux/Windows support - **MULTI-PLATFORM**
 
 The project builds successfully with a **complete framework** ready for implementation:
@@ -198,6 +206,7 @@ The project builds successfully with a **complete framework** ready for implemen
 The project has a solid foundation with comprehensive specifications and framework implementations ready for the core functionality development phase.
 
 **CLI Production Demo**: The system monitoring tool is fully functional:
+
 ```bash
 # Take comprehensive system snapshot with enhanced display
 cargo run --release -- snapshot --format table --processes
@@ -231,6 +240,7 @@ cargo run --release -- monitor --processes --output metrics.log
 ```
 
 **Current Framework Features:**
+
 - ✅ Complete command interface with argument parsing and help system
 - ✅ Comprehensive data structures for all metric types
 - ✅ Error handling system with WASM compatibility
@@ -242,6 +252,7 @@ cargo run --release -- monitor --processes --output metrics.log
 - ✅ Logging system framework with rotation support
 
 **Framework-Ready Features:**
+
 - **Complete Data Structures**: Comprehensive type definitions for system information, CPU, memory, disk, network, GPU, and process metrics
 - **CLI Command Interface**: Full argument parsing with help system, format options, and threshold configuration
 - **Error Handling System**: Robust error types with WASM compatibility and structured error reporting
@@ -254,6 +265,7 @@ cargo run --release -- monitor --processes --output metrics.log
 - **Independent Project Design**: Project-local configuration with dual compilation targets
 
 **Framework Structure Ready for Implementation:**
+
 ```rust
 // Complete data structures ready for implementation
 pub struct SystemMetrics {
@@ -275,11 +287,12 @@ cargo run -- monitor --interval 1000 --cpu-threshold 75 --memory-threshold 85
 #[wasm_bindgen]
 pub fn get_system_metrics() -> Result<JsValue, JsValue>
 
-#[wasm_bindgen] 
+#[wasm_bindgen]
 pub fn start_monitoring(interval_ms: u32) -> Result<(), JsValue>
 ```
 
 **JSON Export Framework:**
+
 ```json
 {
   "timestamp": 1730574000000,
@@ -321,12 +334,14 @@ ls .kiro/steering/
 This project includes extensive documentation to guide implementation:
 
 ### Requirements & Design (2,500+ lines of specifications)
+
 - **7 Major Requirements** with 37 detailed acceptance criteria covering system monitoring, CLI interface, web UI, theming, WASM integration, logging, and process monitoring
-- **Detailed Architecture Design** with component diagrams, data models, and integration patterns  
+- **Detailed Architecture Design** with component diagrams, data models, and integration patterns
 - **37 Implementation Tasks** organized into 14 phases with clear dependencies and requirements mapping
 - **Independent Project Structure** supporting both standalone CLI distribution and web interface integration
 
 ### Development Guidelines & Protocols
+
 - **FFI Protocol**: Strict rules for type-safe Rust-WASM-TypeScript communication using wasm-bindgen and serde
 - **Necro-CRT Theme System**: Complete aesthetic guidelines with scanlines, glitch effects, and phosphor glow for both Retro Green and Kiro Purple Ghost themes
 - **Project-Local Configuration**: Reproducible development environment with version pinning and no global dependencies
@@ -336,18 +351,21 @@ This project includes extensive documentation to guide implementation:
 ## 🎨 Planned Themes
 
 ### Retro Green Theme
+
 - **Colors**: Bright matrix green (`#00ff41`) on pure black background
 - **Effects**: Classic CRT scanlines, phosphor glow, subtle screen flicker
 - **Typography**: Courier New monospace with 0.5px letter spacing
 - **Aesthetic**: Authentic terminal experience with low-contrast, glitching text
 
-### Kiro Purple Ghost Theme  
+### Kiro Purple Ghost Theme
+
 - **Colors**: Soft purple (`#b794f6`) on dark purple-black background (`#1a0b2e`)
 - **Effects**: Enhanced glitch effects, stronger phosphor glow, ghostly visual elements
 - **Typography**: Fira Code monospace with 0.8px letter spacing
 - **Aesthetic**: Spectral haunting experience with enhanced visual effects
 
 Both themes feature:
+
 - **Mandatory CRT Effects**: Scanlines, screen flicker, phosphor glow on all components
 - **Interactive Glitch**: Hover effects with glitch animations on buttons and controls
 - **Instant Theme Switching**: CSS custom properties for immediate theme changes
@@ -356,34 +374,39 @@ Both themes feature:
 ## 🛠️ Technology Stack
 
 ### Core Technologies ✅
+
 - **Rust**: High-performance system metrics collection core with stable toolchain
 - **WebAssembly (WASM)**: Functional compilation target with wasm-pack integration
 - **wasm-bindgen**: Implemented Rust-WASM-JavaScript FFI bindings with serde support
 
 ### Production Dependencies ✅
-- **sysinfo** (0.29): Cross-platform system information collection - *fully integrated for all metrics*
-- **clap** (4.0): Command-line argument parsing with derive features - *complete CLI interface*
-- **serde** (1.0): Serialization/deserialization framework - *JSON export and WASM FFI*
-- **serde_json** (1.0): JSON serialization for structured output - *working perfectly*
-- **console** (0.15): Terminal styling and formatting - *beautiful colored output*
-- **thiserror** (1.0): Error handling with custom error types - *comprehensive error management*
-- **chrono** (0.4): Date and time handling - *timestamps and metadata*
-- **dirs** (5.0): Cross-platform directory detection - *configuration management*
+
+- **sysinfo** (0.29): Cross-platform system information collection - _fully integrated for all metrics_
+- **clap** (4.0): Command-line argument parsing with derive features - _complete CLI interface_
+- **serde** (1.0): Serialization/deserialization framework - _JSON export and WASM FFI_
+- **serde_json** (1.0): JSON serialization for structured output - _working perfectly_
+- **console** (0.15): Terminal styling and formatting - _beautiful colored output_
+- **thiserror** (1.0): Error handling with custom error types - _comprehensive error management_
+- **chrono** (0.4): Date and time handling - _timestamps and metadata_
+- **dirs** (5.0): Cross-platform directory detection - _configuration management_
 
 ### WASM Integration ✅
-- **wasm-bindgen** (0.2): Core WASM bindings with serde-serialize - *complete FFI protocol*
-- **serde-wasm-bindgen** (0.4): Efficient Rust-JavaScript serialization - *working perfectly*
-- **js-sys** (0.3): JavaScript standard library bindings - *error handling and objects*
-- **web-sys** (0.3): Web API bindings - *browser integration ready*
-- **wee_alloc** (0.4): Memory allocator for smaller WASM bundles - *optimized builds*
-- **console_error_panic_hook** (0.1): Better WASM error reporting - *debugging support*
+
+- **wasm-bindgen** (0.2): Core WASM bindings with serde-serialize - _complete FFI protocol_
+- **serde-wasm-bindgen** (0.4): Efficient Rust-JavaScript serialization - _working perfectly_
+- **js-sys** (0.3): JavaScript standard library bindings - _error handling and objects_
+- **web-sys** (0.3): Web API bindings - _browser integration ready_
+- **wee_alloc** (0.4): Memory allocator for smaller WASM bundles - _optimized builds_
+- **console_error_panic_hook** (0.1): Better WASM error reporting - _debugging support_
 
 ### Build System ✅
-- **wasm-pack**: Complete WASM package generation with TypeScript definitions - *working builds*
-- **Cargo**: Rust package manager with dual targets and feature flags - *CLI + WASM compilation*
-- **Project-local configuration**: Complete reproducible development environment - *no global dependencies*
+
+- **wasm-pack**: Complete WASM package generation with TypeScript definitions - _working builds_
+- **Cargo**: Rust package manager with dual targets and feature flags - _CLI + WASM compilation_
+- **Project-local configuration**: Complete reproducible development environment - _no global dependencies_
 
 ### Planned Frontend Technologies 📋
+
 - **React + TypeScript**: Modern web UI with type safety and retro-CRT theming
 - **Vite**: Fast build tool and development server with WASM integration
 - **Styled Components**: Dynamic theming system for CRT effects
@@ -447,6 +470,7 @@ Both themes feature:
 ```
 
 ### Implementation Status Legend
+
 - ✅ **Fully Implemented**: Production-ready with comprehensive testing
 - 🚧 **In Active Development**: Framework complete, core functionality being added
 - 📋 **Planned**: Specified and designed, awaiting implementation
@@ -456,7 +480,7 @@ Both themes feature:
 The project includes **over 2,500 lines of detailed specifications** covering:
 
 - **Requirements Engineering**: 7 major requirements broken down into 37 specific, testable acceptance criteria
-- **Architecture Design**: Independent project structure supporting both CLI distribution and web integration  
+- **Architecture Design**: Independent project structure supporting both CLI distribution and web integration
 - **Implementation Roadmap**: 37 tasks organized into 14 phases with clear dependencies and requirements mapping
 - **FFI Protocol**: Comprehensive rules for type-safe Rust-WASM-TypeScript communication using wasm-bindgen and serde
 - **Necro-CRT Theme System**: Complete aesthetic guidelines with scanlines, phosphor glow, and glitch effects for both Retro Green and Kiro Purple Ghost themes
@@ -500,36 +524,43 @@ We welcome contributors to help implement this haunting system monitoring applic
 ### How to Contribute
 
 #### 1. Review the Specifications
+
 - **Requirements**: Read `.kiro/specs/frankenstein-soul-collector/requirements.md` for 7 major requirements with 37 acceptance criteria
 - **Architecture**: Study `.kiro/specs/frankenstein-soul-collector/design.md` for component design and data models
 - **Implementation**: Check `.kiro/specs/frankenstein-soul-collector/tasks.md` for the complete 37-task roadmap
 
 #### 2. Choose an Implementation Task
+
 The project is organized into **37 specific tasks across 14 major phases**:
 
 **Core Infrastructure (Phases 1-5)**
+
 - **Phase 1**: Independent CLI project setup (Task 1)
-- **Phase 2**: Core system metrics collection (Tasks 2.1-2.4) 
+- **Phase 2**: Core system metrics collection (Tasks 2.1-2.4)
 - **Phase 3**: Process monitoring and alerting (Tasks 3.1-3.3)
 - **Phase 4**: CLI interface and logging (Tasks 4.1-4.3)
 - **Phase 5**: WASM compilation with FFI protocol (Tasks 5.1-5.3)
 
 **Web Interface (Phases 6-9)**
+
 - **Phase 6**: Web project structure (Task 6)
 - **Phase 7**: TypeScript WASM bridge (Tasks 7.1-7.4)
 - **Phase 8**: React application setup (Tasks 8.1-8.4)
 - **Phase 9**: Theme-aware UI components (Tasks 9.1-9.3)
 
 **Advanced Features (Phases 10-12)**
+
 - **Phase 10**: Process monitoring UI (Tasks 10.1-10.3)
 - **Phase 11**: Log viewer and export (Tasks 11.1-11.2)
 - **Phase 12**: WASM-React integration (Tasks 12.1-12.3)
 
 **Finalization (Phases 13-14)**
+
 - **Phase 13**: Documentation and distribution (Tasks 13.1-13.2)
 - **Phase 14**: Final integration and optimization (Tasks 14.1-14.3)
 
 #### 3. Follow Development Guidelines
+
 - **Project Structure**: See `.kiro/steering/structure.md` for independent project organization and naming conventions
 - **Technology Stack**: Review `.kiro/steering/tech.md` for Rust, WASM, and React dependencies
 - **Necro-CRT Theming**: Follow `.kiro/steering/aesthetic-guide.md` for consistent scanlines, glitch effects, and theme switching
@@ -537,6 +568,7 @@ The project is organized into **37 specific tasks across 14 major phases**:
 - **Project Configuration**: Use `.kiro/steering/project-config.md` for project-local tools and reproducible builds
 
 ### Development Workflow
+
 1. **Pick a Task**: Choose from the 37 tasks in `tasks.md` (we recommend starting with Task 1)
 2. **Create Branch**: `feature/task-X-description` (e.g., `feature/task-1-independent-cli-project-setup`)
 3. **Follow Guidelines**: Implement according to the steering documents in `.kiro/steering/`
@@ -544,6 +576,7 @@ The project is organized into **37 specific tasks across 14 major phases**:
 5. **Submit PR**: Include task completion checklist and testing details
 
 ### Code Standards (Future Implementation)
+
 - **Rust**: Follow `rustfmt` and `clippy` recommendations, use `Result<T, E>` pattern, implement proper WASM exports with serde serialization
 - **TypeScript**: Strict type checking, project-local ESLint/Prettier, structured error handling for WASM calls using `handleWasmCall` wrapper
 - **React**: All components must support instant theme switching between Retro Green and Kiro Purple Ghost with mandatory CRT effects (scanlines, phosphor glow, glitch animations)
@@ -551,6 +584,7 @@ The project is organized into **37 specific tasks across 14 major phases**:
 - **Project Configuration**: Use project-local tools only (no global dependencies), pin exact versions, support independent project distribution
 
 ### Getting Started as a Contributor
+
 ```bash
 # 1. Fork and clone the repository
 git clone https://github.com/your-username/kiro-soul-collector.git
@@ -573,7 +607,7 @@ cat .kiro/steering/project-config.md    # Project-local development setup
 
 # 5. Pick a task to work on (Tasks 2-4 are ready for implementation)
 # Task 2: Implement core system metrics collection
-# Task 3: Add process monitoring and alerting system  
+# Task 3: Add process monitoring and alerting system
 # Task 4: Complete CLI interface and logging system
 
 # 6. Create your feature branch
@@ -590,6 +624,7 @@ This project has achieved **substantial progress** with a **production-ready CLI
 ### Current Status Summary
 
 **✅ Completed (Framework Ready)**
+
 - Independent Rust CLI project with dual compilation targets
 - Complete data structures for all metric types with serialization support
 - Full CLI framework with argument parsing and command structure
@@ -598,6 +633,7 @@ This project has achieved **substantial progress** with a **production-ready CLI
 - Modular architecture with clean separation of concerns
 
 **🚧 Framework Complete (Implementation In Progress)**
+
 - System metrics collection modules (CPU, memory, disk, network, GPU, system info)
 - CLI display system with terminal formatting and color coding
 - Process monitoring system with data structures and alert framework
@@ -605,6 +641,7 @@ This project has achieved **substantial progress** with a **production-ready CLI
 - Structured logging system with JSON formatting and file output
 
 **📋 Planned (Future Phases)**
+
 - Web interface with React frontend and TypeScript WASM bridge
 - Necro-CRT theme system with retro terminal styling
 - Advanced process monitoring UI and interactive management
@@ -614,30 +651,37 @@ The project demonstrates **excellent architectural progress** with a comprehensi
 ### Implementation Phases (37 Total Tasks)
 
 #### Phase 1: Independent CLI Project Setup (Task 1)
+
 - **Task 1**: Set up soul-core-cli/ as standalone Rust project with dual compilation targets (CLI binary + WASM library)
 
-#### Phase 2: Core System Metrics (Tasks 2-4)  
+#### Phase 2: Core System Metrics (Tasks 2-4)
+
 - **Task 2**: Implement comprehensive system metrics collection (CPU, memory, disk, network, GPU, system info)
 - **Task 3**: Add process monitoring with configurable resource thresholds and high usage alerts
 - **Task 4**: Build CLI interface with real-time display, JSON logging, and structured output
 
 #### Phase 3: WASM Integration (Task 5)
+
 - **Task 5**: Implement WASM compilation with strict FFI protocol compliance and JavaScript callbacks
 
 #### Phase 4: Web Project Structure (Tasks 6-8)
+
 - **Task 6**: Set up soul-collector-web/ with independent wasm-bridge/ and ui/ subdirectories
 - **Task 7**: Build TypeScript WASM bridge with proper error handling and resource management
 - **Task 8**: Create React application with Necro-CRT theme system and VS Code workspace configuration
 
 #### Phase 5: Theme-Aware UI Components (Tasks 9-13)
+
 - **Tasks 9-13**: Implement CPU, memory, disk, network, GPU, and process monitoring components with consistent CRT styling and theme integration
 
 #### Phase 6: Final Integration (Task 14)
+
 - **Task 14**: Cross-project optimization, comprehensive error handling, and testing with project-local tools
 
 **Current Status**: The CLI tool is **production-ready** with comprehensive system monitoring functionality! 🎉
 
 **Phase 1-5: CLI Core (COMPLETE** ✅**)**
+
 - ✅ **Task 1**: Independent CLI project setup with dual compilation targets
 - ✅ **Task 2**: Core system metrics collection (CPU, memory, disk, network, GPU, system info)
 - ✅ **Task 3**: Process monitoring and alerting system with configurable thresholds
@@ -645,20 +689,24 @@ The project demonstrates **excellent architectural progress** with a comprehensi
 - ✅ **Task 5**: WASM compilation with FFI protocol compliance and TypeScript definitions
 
 **Phase 6-7: Web Foundation (COMPLETE** ✅**)**
+
 - ✅ **Task 6**: Web project structure with npm workspaces and build pipeline
 - ✅ **Task 7**: TypeScript WASM bridge with complete FFI implementation and working examples
 
 **Phase 8: React UI (IN PROGRESS** 🚧**)**
+
 - ✅ **Task 8.1**: React project setup with Vite, TypeScript, and WASM integration
 - 🚧 **Task 8.2**: Necro-CRT theme system implementation (foundation complete)
 - 📋 **Task 8.3**: Theme provider with mandatory CRT effects
 - 📋 **Task 8.4**: VS Code workspace configuration
 
 **Next Phase: UI Components (READY FOR IMPLEMENTATION** 📋**)**
+
 - 📋 **Tasks 9-13**: Theme-aware UI components with consistent CRT styling
 - 📋 **Tasks 14**: Final integration and cross-project optimization
 
-**Production Status**: 
+**Production Status**:
+
 - **CLI Tool**: Fully functional with 44 passing unit tests, zero warnings, performance-optimized (~20-45ms collection)
 - **WASM Module**: Complete with TypeScript definitions, working examples, and test coverage
 - **Web Foundation**: Build system operational, basic React app with CRT styling foundation
@@ -676,12 +724,14 @@ The Frankenstein Soul Collector will represent the fusion of modern system monit
 This project aims to bridge the gap between high-performance system monitoring and immersive user experience, creating a tool that is both functionally powerful and aesthetically captivating.
 
 ### Target Users
+
 - **System Administrators**: Monitoring server health with comprehensive metrics
-- **Developers**: Integrating monitoring into scripts and automation workflows  
+- **Developers**: Integrating monitoring into scripts and automation workflows
 - **Retro Computing Enthusiasts**: Users who appreciate authentic CRT terminal aesthetics
 - **Performance Engineers**: Analyzing system resource usage and process behavior
 
 ### Core Philosophy
-*"In the depths of system metrics, we find the soul of the machine."*
+
+_"In the depths of system metrics, we find the soul of the machine."_
 
 The application will treat system monitoring as a form of digital necromancy—bringing life and meaning to raw performance data through haunting visualizations and immersive retro-CRT aesthetics.

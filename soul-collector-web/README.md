@@ -7,6 +7,7 @@ The web interface for the Frankenstein Soul Collector system monitoring applicat
 ### ✅ Completed Components
 
 **WASM Bridge Layer (`wasm-bridge/`)**
+
 - Complete TypeScript bridge implementation with FFI protocol compliance
 - Type-safe interfaces matching Rust structs exactly (SystemMetrics, ProcessMetrics, etc.)
 - WASM module lifecycle management with proper initialization and cleanup
@@ -17,6 +18,7 @@ The web interface for the Frankenstein Soul Collector system monitoring applicat
 - Working examples demonstrating basic usage, monitoring, and error handling
 
 **React UI Foundation (`ui/`)**
+
 - Basic React application with retro-CRT aesthetic foundation
 - Styled-components integration for theme-aware styling
 - Base CRT effects: screen flicker animation, scanlines overlay, phosphor glow
@@ -25,20 +27,24 @@ The web interface for the Frankenstein Soul Collector system monitoring applicat
 - Development server with hot reload and WASM file access
 
 **Build System & Workspace**
+
 - npm workspaces configuration for multi-package management
 - Coordinated build pipeline: WASM compilation → TypeScript bridge → React UI
 - Development workflow with watch modes and concurrent processes
 - Clean scripts for build artifacts and dependency management
 - Node.js 18.17.0+ requirement with .nvmrc files
+- ✅ Complete build pipeline validated and functional (November 2025)
 
 ### 🚧 In Progress / Partially Implemented
 
 **Theme System**
+
 - Basic retro-green CRT styling implemented in App.tsx
 - Scanlines and screen flicker effects active
 - Missing: Complete theme provider, Kiro Purple Ghost theme, theme switching
 
 **WASM Integration**
+
 - WASM module successfully compiled and available in `wasm-bridge/pkg/`
 - Bridge interfaces defined but not yet connected to React components
 - Missing: React hooks for WASM data consumption, real-time metrics display
@@ -46,6 +52,7 @@ The web interface for the Frankenstein Soul Collector system monitoring applicat
 ### ❌ Not Yet Implemented
 
 **React UI Components**
+
 - System metrics display components (CPU, memory, disk, network, GPU)
 - Process monitoring interface with sortable tables and filtering
 - High usage alert system with notifications and history
@@ -54,6 +61,7 @@ The web interface for the Frankenstein Soul Collector system monitoring applicat
 - Data export functionality
 
 **Advanced Features**
+
 - Real-time monitoring with configurable intervals
 - Interactive charts and visualizations
 - Performance optimization for high-frequency updates
@@ -90,8 +98,8 @@ soul-collector-web/
 
 ## Prerequisites
 
-- **Node.js**: Version 18.17.0 or higher (specified in `.nvmrc` files)
-- **npm**: Version 9.0.0 or higher
+- **Node.js**: Version 18.17.0 or higher (currently tested with v25.1.0)
+- **npm**: Version 9.0.0 or higher (currently tested with v11.6.2)
 - **Rust**: Required for WASM compilation (see `../soul-core-cli/README.md`)
 - **wasm-pack**: Automatically installed as dependency for building WASM modules
 
@@ -167,6 +175,7 @@ The TypeScript bridge layer provides:
 - **FFI Protocol Compliance**: Strict adherence to serde-wasm-bindgen serialization standards
 
 Key files:
+
 - `types.ts`: Complete type definitions (SystemMetrics, ProcessMetrics, ResourceLog, etc.)
 - `wasm-loader.ts`: Full WASM module lifecycle with callback system
 - `index.ts`: Clean barrel exports with comprehensive test coverage
@@ -182,6 +191,7 @@ The React frontend currently provides:
 - **Testing Framework**: Vitest + React Testing Library setup with working tests
 
 **Ready for Implementation:**
+
 - System metrics display components
 - Real-time data integration via WASM bridge
 - Complete theme system (Retro Green + Kiro Purple Ghost)
@@ -282,6 +292,7 @@ Current development setup supports:
 - **Testing**: Run `npm run test:watch` for continuous testing
 
 **Next Steps for Component Development:**
+
 - Create components in `ui/src/components/` following the planned structure
 - Import WASM bridge types: `import type { SystemMetrics } from '@wasm-bridge'`
 - Use the bridge: `import { createWasmBridge } from '@wasm-bridge'`
@@ -422,8 +433,8 @@ cat wasm-bridge/examples/basic-usage.ts
 ### Example Usage in React Components
 
 ```typescript
-import { createWasmBridge, createDefaultWasmBridgeConfig } from '@wasm-bridge';
-import type { SystemMetrics } from '@wasm-bridge';
+import { createWasmBridge, createDefaultWasmBridgeConfig } from "@wasm-bridge";
+import type { SystemMetrics } from "@wasm-bridge";
 
 // Create and initialize the bridge
 const config = createDefaultWasmBridgeConfig();

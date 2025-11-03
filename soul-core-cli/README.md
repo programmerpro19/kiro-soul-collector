@@ -6,13 +6,16 @@ A high-performance system monitoring CLI tool written in Rust that collects comp
 
 ✅ **CLI Tool Fully Functional - Ready for Production Use** ✅
 
-**Latest Build Validation (November 2024):**
-- ✅ Native CLI Build: All modules compile successfully
+**Latest Build Validation (November 2025):**
+
+- ✅ Native CLI Build: All modules compile successfully (Rust 1.91.0)
 - ✅ WASM Compilation: WebAssembly build passes with optimizations
 - ✅ Unit Tests: All 44 tests passing with zero failures
 - ✅ TypeScript Integration: WASM bridge builds successfully
+- ✅ Web Project Build: Complete build pipeline functional
 
 ### Completed Features
+
 - ✅ **Project Structure**: Complete Rust project setup with CLI and WASM compilation targets
 - ✅ **Command Interface**: Full CLI with `monitor` and `snapshot` commands, comprehensive argument parsing
 - ✅ **Core Architecture**: Complete library structure with modular design (metrics, process, logging, cli)
@@ -29,6 +32,7 @@ A high-performance system monitoring CLI tool written in Rust that collects comp
 - ✅ **Logging Framework**: Structured logging system with JSON output and automatic rotation
 
 ### Production Ready Features
+
 - ✅ **Enhanced Terminal Display**: Color-coded metrics, progress bars, live updates, and CRT-style formatting
 - ✅ **Comprehensive Metrics**: CPU (per-core), memory (RAM/swap), disk (usage/I/O), network (traffic/status), GPU (optional), system info
 - ✅ **Process Analytics**: Top processes by CPU/memory usage, process status monitoring, resource alerts
@@ -36,6 +40,7 @@ A high-performance system monitoring CLI tool written in Rust that collects comp
 - ✅ **Performance Optimized**: ~20-45ms collection time, <5MB memory usage, <0.3% CPU overhead
 
 ### Planned Features
+
 - 📋 **Web Integration**: React frontend integration with WASM module
 - 📋 **Cross-Platform Testing**: Comprehensive testing on Windows and Linux
 - 📋 **Package Distribution**: Crates.io publication and pre-built binaries
@@ -227,21 +232,22 @@ ls pkg/
 ### WASM API (Framework Ready)
 
 ```javascript
-import init, { get_system_metrics, start_monitoring } from './pkg/soul_core.js';
+import init, { get_system_metrics, start_monitoring } from "./pkg/soul_core.js";
 
 async function main() {
   await init();
-  
+
   // Get current metrics (framework ready, implementation in progress)
   const metrics = get_system_metrics();
   console.log(metrics);
-  
+
   // Start monitoring (placeholder implementation)
   start_monitoring(1000); // 1 second interval
 }
 ```
 
-**Current WASM Status**: 
+**Current WASM Status**:
+
 - ✅ Build configuration and FFI bindings complete
 - ✅ TypeScript definitions generated
 - ✅ Error handling and callback structure implemented
@@ -252,6 +258,7 @@ async function main() {
 ### FFI Protocol Implementation
 
 The WASM module includes complete error handling and callback support:
+
 - Type-safe Rust ↔ TypeScript communication
 - JavaScript callback imports for real-time events
 - Structured error conversion with detailed error types
@@ -260,7 +267,7 @@ The WASM module includes complete error handling and callback support:
 
 ### Prerequisites
 
-- Rust 1.70+ with `wasm32-unknown-unknown` target
+- Rust 1.70+ with `wasm32-unknown-unknown` target (tested with Rust 1.91.0)
 - For WASM builds: `wasm-pack`
 
 ### Building
@@ -342,12 +349,12 @@ The Soul Collector is designed for minimal system impact:
 
 ## Platform Support
 
-| Platform | Native CLI | WASM | Status |
-|----------|------------|------|--------|
-| Linux    | ✅         | ✅   | Fully implemented |
-| macOS    | ✅         | ✅   | Fully implemented |
+| Platform | Native CLI | WASM | Status                      |
+| -------- | ---------- | ---- | --------------------------- |
+| Linux    | ✅         | ✅   | Fully implemented           |
+| macOS    | ✅         | ✅   | Fully implemented           |
 | Windows  | ✅         | ✅   | Implemented (needs testing) |
-| FreeBSD  | 🔄         | ✅   | Should work (untested) |
+| FreeBSD  | 🔄         | ✅   | Should work (untested)      |
 
 ✅ = Implemented, 🔄 = In Development, 📋 = Planned
 
@@ -366,23 +373,24 @@ async fn main() -> Result<(), SoulCollectorError> {
     let metrics = metrics::collect_system_metrics()?;
     println!("CPU Usage: {:?}", metrics.cpu_usage);
     println!("Memory: {:.1}% used", metrics.memory.usage_percentage);
-    
+
     // Collect process metrics (structure complete, implementation in progress)
     let processes = process::collect_process_metrics()?;
     println!("Running processes: {}", processes.len());
-    
+
     // Check for high usage alerts (framework ready)
     let thresholds = process::ResourceThreshold::default();
     let alerts = process::check_high_usage_alerts(&processes, &thresholds);
     if !alerts.is_empty() {
         println!("High usage alerts: {}", alerts.len());
     }
-    
+
     Ok(())
 }
 ```
 
 **Current Library Status**:
+
 - ✅ Complete type definitions and data structures
 - ✅ Error handling and serialization framework
 - ✅ Module architecture and public API design
@@ -430,6 +438,7 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 ### Current Version: 0.1.0
 
 **Completed:**
+
 - ✅ Project structure and build configuration
 - ✅ CLI argument parsing and command interface architecture
 - ✅ Complete data structures and type definitions for all metrics
@@ -451,11 +460,13 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 - ✅ Comprehensive test suite with 44 unit tests
 
 **Ready for Next Phase:**
+
 - 📋 Web frontend integration with React
 - 📋 Advanced WASM monitoring functions for real-time web updates
 - 📋 Package distribution via crates.io
 
 **Future Development:**
+
 - 📋 Web frontend integration with React
 - 📋 Cross-platform testing and validation
 - 📋 Package distribution via crates.io
