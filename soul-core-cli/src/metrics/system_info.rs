@@ -4,7 +4,11 @@
 
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
+
+#[cfg(target_arch = "wasm32")]
+use js_sys::Date;
 use sysinfo::{ComponentExt, CpuExt, System, SystemExt};
 
 /// System information structure
@@ -54,13 +58,7 @@ pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
 
     // Uptime and boot time
     let uptime = system.uptime();
-    let boot_time = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|e| {
-            SoulCollectorError::SystemMetricsError(format!("Failed to get current time: {}", e))
-        })?
-        .as_secs()
-        .saturating_sub(uptime);
+    let boot_time = get_current_timestamp_seconds()?.saturating_sub(uptime);
 
     // CPU information
     let cpu_count = system.cpus().len() as u32;
@@ -292,4 +290,19 @@ mod tests {
         assert_eq!(format_uptime(3661), "1h 1m 1s");
         assert_eq!(format_uptime(90061), "1d 1h 1m 1s");
     }
+}
+
+/// Get current timestamp in seconds - cross-platform implementation
+#[cfg(not(target_arch = "wasm32"))]
+fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|e| crate::SoulCollectorError::SystemMetricsError(e.to_string()))
+        .map(|d| d.as_secs())
+}
+
+/// Get current timestamp in seconds - WASM implementation using browser APIs
+#[cfg(target_arch = "wasm32")]
+fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
+    Ok((Date::now() / 1000.0) as u64)
 }

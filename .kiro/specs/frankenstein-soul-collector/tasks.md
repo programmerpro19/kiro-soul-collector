@@ -311,3 +311,87 @@
     - Add theme switching integration tests validating immediate CSS custom property updates
     - Test FFI protocol compliance with callback registration and error handling
     - _Requirements: 2.1, 3.1, 4.1_
+
+- [x] 15. Complete WASM integration and resolve build pipeline issues
+
+  - [x] 15.1 Fix WASM package generation and integration
+
+    - Build WASM package from CLI project using wasm-pack with proper output directory
+    - Ensure soul_core.js, soul_core_bg.wasm, and soul_core.d.ts files are generated correctly
+    - Fix import paths in wasm-bridge to correctly reference generated WASM files
+    - Validate WASM module loading and initialization in browser environment
+    - _Requirements: 5.1, 5.2_
+
+  - [x] 15.2 Complete real-time data connection between WASM and React components
+
+    - Connect all UI components to live WASM data using the bridge layer
+    - Implement proper data flow from Rust metrics collection through WASM to React displays
+    - Add real-time updates with configurable intervals for system monitoring
+    - Test theme switching with live data to ensure CRT effects work with dynamic content
+    - _Requirements: 3.1, 3.5, 4.1_
+
+  - [x] 15.3 Refine development workflow and build pipeline
+    - Create coordinated build scripts that compile WASM before starting web development server
+    - Add hot reload support for WASM changes during development
+    - Implement proper error handling for WASM compilation failures in development workflow
+    - Add build validation scripts to ensure all components work together
+    - _Requirements: 5.1, 5.5_
+
+- [ ] 16. Create comprehensive end-to-end testing framework using MCP tools
+
+  - [ ] 16.1 Set up browser automation testing with Chrome DevTools MCP
+
+    - Create test scripts that use Chrome DevTools MCP to load the web application
+    - Implement automated testing of theme switching by clicking theme controls and validating CSS changes
+    - Add screenshot comparison testing to verify CRT effects render correctly in both themes
+    - Test responsive behavior and component rendering across different viewport sizes
+    - _Requirements: 8.2, 8.3, 8.4_
+
+  - [ ] 16.2 Implement CLI functionality validation using bash execution
+
+    - Create test scripts that execute CLI commands and validate output formats
+    - Test real system monitoring by running CLI tool and verifying metric collection accuracy
+    - Validate JSON output format and structure against expected schemas
+    - Test CLI argument parsing and help documentation display
+    - _Requirements: 8.1, 8.5_
+
+  - [ ] 16.3 Build integrated system testing with real-time data validation
+
+    - Create tests that start CLI monitoring and simultaneously load web interface
+    - Validate that WASM bridge correctly receives and displays real system metrics
+    - Test alert generation and display when system thresholds are exceeded
+    - Implement performance testing to measure metric collection times and UI responsiveness
+    - _Requirements: 8.4, 8.6_
+
+  - [ ] 16.4 Add cross-platform and error scenario testing
+
+    - Test CLI functionality across different operating systems using appropriate MCP tools
+    - Implement error injection testing for WASM initialization failures and system access errors
+    - Test graceful degradation when certain system metrics are unavailable
+    - Validate error handling and recovery scenarios in both CLI and web interfaces
+    - _Requirements: 8.5, 8.7_
+
+- [ ] 17. Create production deployment and distribution validation
+
+  - [ ] 17.1 Validate independent CLI distribution
+
+    - Test cargo install process for CLI tool installation
+    - Verify CLI tool works correctly when installed globally without project dependencies
+    - Test cross-compilation for different target platforms (Linux, macOS, Windows)
+    - Validate CLI tool performance and resource usage in production scenarios
+    - _Requirements: 2.1, 8.5_
+
+  - [ ] 17.2 Prepare web interface for deployment
+
+    - Create production build process that includes WASM compilation and optimization
+    - Test static deployment to various hosting platforms (Vercel, Netlify, GitHub Pages)
+    - Validate web interface works correctly when served from different domains and paths
+    - Test WASM loading and initialization in production deployment environments
+    - _Requirements: 3.1, 8.2_
+
+  - [ ] 17.3 Create comprehensive documentation and user guides
+    - Write user installation and setup guides for both CLI and web interfaces
+    - Create troubleshooting documentation for common issues and error scenarios
+    - Add API documentation for developers who want to integrate the CLI tool
+    - Create deployment guides for system administrators and DevOps teams
+    - _Requirements: 2.5, 8.1_

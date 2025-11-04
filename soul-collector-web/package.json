@@ -20,7 +20,7 @@
   "scripts": {
     "setup": "npm run install:all && npm run build:wasm && npm run dev",
     "build:wasm": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --release",
-    "build:wasm:dev": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --dev",
+    "build:wasm:dev": "cd ../soul-core-cli && npx wasm-pack build --dev --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
     "build:wasm:optimized": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
     "build:bridge": "npx npm run build --workspace=wasm-bridge",
     "build:ui": "npx npm run build --workspace=ui",
@@ -31,6 +31,8 @@
     "dev:ui": "npx npm run dev --workspace=ui",
     "dev": "npm run dev:wasm && npx concurrently \"npm run dev:bridge\" \"npm run dev:ui\"",
     "dev:fast": "npx concurrently \"npm run dev:wasm\" \"npm run dev:bridge\" \"npm run dev:ui\"",
+    "dev:coordinated": "../scripts/dev-workflow.sh",
+    "dev:watch": "../scripts/dev-workflow.sh watch",
     "clean": "rm -rf wasm-bridge/pkg wasm-bridge/dist ui/dist node_modules wasm-bridge/node_modules ui/node_modules",
     "clean:wasm": "rm -rf wasm-bridge/pkg",
     "clean:all": "npm run clean && cd ../soul-core-cli && cargo clean",

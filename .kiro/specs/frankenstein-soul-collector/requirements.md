@@ -21,6 +21,7 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is a system monitoring applic
 - **Process_Metrics**: Resource usage data for individual applications and processes
 - **Resource_Threshold**: Configurable limits for CPU, memory, or disk usage that trigger alerts
 - **High_Usage_Alert**: Notification when an application exceeds defined resource thresholds
+- **Testing_Framework**: Comprehensive end-to-end testing system that validates functionality from user perspective using browser automation and CLI execution
 
 ## Requirements
 
@@ -111,3 +112,17 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is a system monitoring applic
 4. THE Soul_Collector_UI SHALL display a list of top resource-consuming applications ranked by usage percentage
 5. THE Soul_Collector_UI SHALL show High_Usage_Alert notifications with process name, resource type, and usage percentage
 6. THE Soul_Core_RS SHALL log Process_Metrics data to Metric_Log files with process identification and resource usage details
+
+### Requirement 8
+
+**User Story:** As a developer and system administrator, I want comprehensive end-to-end testing that validates the complete system functionality from user perspective, so that I can ensure the application works correctly across all usage scenarios and deployment environments.
+
+#### Acceptance Criteria
+
+1. THE Testing_Framework SHALL validate CLI tool functionality by executing real system monitoring commands and verifying output formats
+2. THE Testing_Framework SHALL test WASM compilation and web interface integration by loading the application in a browser environment
+3. THE Testing_Framework SHALL verify theme switching functionality by testing both Retro_Green_Theme and Kiro_Purple_Ghost_Theme transitions
+4. THE Testing_Framework SHALL validate real-time data flow by testing metric collection, WASM bridge communication, and UI updates
+5. THE Testing_Framework SHALL test cross-platform compatibility by validating CLI functionality across different operating systems
+6. THE Testing_Framework SHALL verify performance requirements by measuring metric collection times, memory usage, and UI responsiveness
+7. THE Testing_Framework SHALL test error handling scenarios including WASM initialization failures, system access errors, and network connectivity issues

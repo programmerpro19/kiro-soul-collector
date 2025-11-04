@@ -6,7 +6,12 @@ pub mod network;
 pub mod system_info;
 
 use serde::{Deserialize, Serialize};
+
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
+
+#[cfg(target_arch = "wasm32")]
+use js_sys::Date;
 
 // Re-export the metrics structs
 pub use disk::DiskMetrics;
@@ -43,10 +48,7 @@ impl SystemMetrics {
     pub fn collect() -> Result<Self, crate::SoulCollectorError> {
         let start_time = std::time::Instant::now();
         
-        let timestamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(|e| crate::SoulCollectorError::SystemMetricsError(e.to_string()))?
-            .as_millis() as u64;
+        let timestamp = get_current_timestamp()?;
 
         let cpu_usage = cpu::collect_cpu_usage()?;
         let memory = memory::collect_memory_metrics()?;
@@ -112,10 +114,7 @@ impl SystemMetrics {
         }
 
         // Validate timestamp is reasonable (not in the future by more than 1 minute)
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_millis() as u64;
+        let now = get_current_timestamp()?;
         
         if self.timestamp > now + 60_000 {
             return Err(crate::SoulCollectorError::SystemMetricsError(
@@ -135,12 +134,7 @@ pub fn collect_system_metrics() -> Result<SystemMetrics, crate::SoulCollectorErr
 /// Create test metrics for testing purposes
 #[cfg(test)]
 pub fn create_test_metrics() -> SystemMetrics {
-    use std::time::{SystemTime, UNIX_EPOCH};
-    
-    let timestamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_millis() as u64;
+    let timestamp = get_current_timestamp().unwrap_or(0);
 
     SystemMetrics {
         timestamp,
@@ -213,6 +207,21 @@ pub fn serialize_metrics_to_json(metrics: &SystemMetrics) -> Result<String, crat
 pub fn deserialize_metrics_from_json(json: &str) -> Result<SystemMetrics, crate::SoulCollectorError> {
     serde_json::from_str(json)
         .map_err(|e| crate::SoulCollectorError::SerializationError(e.to_string()))
+}
+
+/// Get current timestamp in milliseconds - cross-platform implementation
+#[cfg(not(target_arch = "wasm32"))]
+fn get_current_timestamp() -> Result<u64, crate::SoulCollectorError> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|e| crate::SoulCollectorError::SystemMetricsError(e.to_string()))
+        .map(|d| d.as_millis() as u64)
+}
+
+/// Get current timestamp in milliseconds - WASM implementation using browser APIs
+#[cfg(target_arch = "wasm32")]
+fn get_current_timestamp() -> Result<u64, crate::SoulCollectorError> {
+    Ok(Date::now() as u64)
 }
 
 #[cfg(test)]

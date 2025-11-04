@@ -25,7 +25,21 @@
     "test:all": "npm run test:cli && npm run test:web",
     "clean": "cd soul-core-cli && cargo clean && cd ../soul-collector-web && npm run clean",
     "setup": "cd soul-collector-web && npm run install:all",
-    "dev": "cd soul-collector-web && npm run dev"
+    "dev": "scripts/dev-workflow.sh",
+    "dev:watch": "scripts/dev-workflow.sh watch",
+    "dev:quick": "scripts/dev-workflow.sh quick",
+    "dev:build": "scripts/dev-workflow.sh build",
+    "wasm:dev": "scripts/wasm-hot-reload.sh build",
+    "wasm:watch": "scripts/wasm-hot-reload.sh watch",
+    "wasm:prod": "scripts/wasm-hot-reload.sh build:prod",
+    "validate:dev": "scripts/validate-dev-build.sh",
+    "validate:full": "scripts/validate-dev-build.sh full",
+    "validate:build": "scripts/validate-build.sh",
+    "pipeline:dev": "scripts/build-pipeline.sh dev",
+    "pipeline:prod": "scripts/build-pipeline.sh prod",
+    "pipeline:ci": "scripts/build-pipeline.sh ci",
+    "pipeline:clean": "scripts/build-pipeline.sh clean",
+    "error:wasm": "scripts/wasm-error-handler.sh diagnose"
   },
   "repository": {
     "type": "git",

@@ -151,10 +151,7 @@ pub fn start_monitoring(interval_ms: u32) -> Result<(), JsValue> {
     let start_event = serde_json::json!({
         "event_type": "monitoring_started",
         "interval_ms": interval_ms,
-        "timestamp": std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_millis() as u64
+        "timestamp": get_current_timestamp_wasm()
     });
 
     if let Ok(event_js) = serde_wasm_bindgen::to_value(&start_event) {
@@ -180,10 +177,7 @@ pub fn stop_monitoring() -> Result<(), JsValue> {
     // Log monitoring stop event
     let stop_event = serde_json::json!({
         "event_type": "monitoring_stopped",
-        "timestamp": std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_millis() as u64
+        "timestamp": get_current_timestamp_wasm()
     });
 
     if let Ok(event_js) = serde_wasm_bindgen::to_value(&stop_event) {
@@ -326,6 +320,12 @@ fn get_current_memory_usage() -> u64 {
     base_usage * activity_factor
 }
 
+/// Get current timestamp in milliseconds - WASM implementation using browser APIs
+#[cfg(target_arch = "wasm32")]
+fn get_current_timestamp_wasm() -> u64 {
+    js_sys::Date::now() as u64
+}
+
 /// Handle errors with structured error reporting via callbacks
 #[cfg(target_arch = "wasm32")]
 pub fn handle_error_with_callback(error: SoulCollectorError) {
@@ -340,10 +340,7 @@ pub fn handle_error_with_callback(error: SoulCollectorError) {
             SoulCollectorError::SystemTimeError(_) => "SystemMetricsError",
         },
         "message": error.to_string(),
-        "timestamp": std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_millis() as u64,
+        "timestamp": get_current_timestamp_wasm(),
         "source": "soul-core-wasm"
     });
 

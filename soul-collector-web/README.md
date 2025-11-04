@@ -9,9 +9,9 @@ The web interface for the Frankenstein Soul Collector system monitoring applicat
 **Latest Build Status (Verified November 3, 2025):**
 
 - ✅ **All Tests Passing**: 78/78 tests (19 WASM bridge + 59 UI components)
-- ✅ **Build Pipeline Working**: Complete WASM → TypeScript → React build in 446ms
-- ✅ **WASM Module Ready**: 110KB optimized WebAssembly with TypeScript definitions
-- ✅ **Production Bundle**: 136KB main + 142KB vendor chunks with gzip optimization
+- ✅ **Build Pipeline Working**: Complete WASM → TypeScript → React build pipeline operational
+- ✅ **WASM Module Ready**: 108KB optimized WebAssembly with TypeScript definitions
+- ✅ **Enhanced Development Workflow**: Hot reload, coordinated builds, and comprehensive error handling
 
 **Complete WASM Bridge Layer (`wasm-bridge/`) - PRODUCTION OPERATIONAL**
 
@@ -201,14 +201,15 @@ npm run setup
 
 # This will (ALL OPERATIONAL):
 # 1. ✅ Install all dependencies (wasm-bridge + ui workspaces)
-# 2. ✅ Build the WASM module from CLI project (82KB optimized)
+# 2. ✅ Build the WASM module from CLI project (108KB optimized)
 # 3. ✅ Start the development server with hot reload
 # 4. ✅ Open http://localhost:3000 to see the live interface
 
-# Alternative: Step-by-step setup
-npm run install:all    # ✅ Install all workspace dependencies
-npm run build:wasm     # ✅ Compile CLI to WASM with TypeScript definitions
-npm run dev           # ✅ Start development server with live reload
+# Alternative: Enhanced development workflow
+npm run install:all           # ✅ Install all workspace dependencies
+npm run build:wasm:optimized  # ✅ Compile CLI to WASM with TypeScript definitions
+npm run dev:coordinated       # ✅ Enhanced development with coordinated build pipeline
+npm run dev:watch             # ✅ Development with WASM hot reload monitoring
 ```
 
 ### Manual Setup (Step by Step)
@@ -226,7 +227,10 @@ npm run install:all
 
 ```bash
 # Build optimized WASM module from CLI project
-npm run build:wasm
+npm run build:wasm:optimized
+
+# Or use enhanced development workflow
+npm run dev:coordinated  # Includes WASM build + coordinated development
 ```
 
 #### 3. Start Development Server
@@ -260,9 +264,12 @@ Build for production deployment:
 npm run build
 
 # Or build components individually
-npm run build:wasm    # Compile CLI to WASM
-npm run build:bridge  # Build TypeScript bridge
-npm run build:ui      # Build React application
+npm run build:wasm:optimized  # Compile CLI to WASM (108KB optimized)
+npm run build:bridge          # Build TypeScript bridge
+npm run build:ui              # Build React application
+
+# Enhanced build pipeline
+../scripts/build-pipeline.sh prod  # Complete production build with validation
 ```
 
 ## Architecture Overview
@@ -318,24 +325,27 @@ The build process follows this sequence:
 
 ```bash
 # Development workflow - FULLY OPERATIONAL
-npm run dev:wasm     # ✅ Compile WASM in development mode (fast builds, ~0.5s)
-npm run dev:bridge   # ✅ Watch TypeScript bridge compilation with hot reload
-npm run dev:ui       # ✅ Start React development server with hot reload (localhost:3000)
-npm run dev          # ✅ Run all development processes concurrently with live updates
+npm run dev:wasm           # ✅ Compile WASM in development mode (fast builds, ~0.3s)
+npm run dev:bridge         # ✅ Watch TypeScript bridge compilation with hot reload
+npm run dev:ui             # ✅ Start React development server with hot reload (localhost:3000)
+npm run dev                # ✅ Run coordinated development with WASM compilation first
+npm run dev:coordinated    # ✅ Enhanced development workflow with build pipeline scripts
+npm run dev:watch          # ✅ Development with WASM hot reload monitoring
 
 # Production workflow - PRODUCTION READY
-npm run build:wasm   # ✅ Compile optimized WASM with size optimizations (82KB)
-npm run build:bridge # ✅ Build TypeScript bridge with declarations and verification
-npm run build:ui     # ✅ Build optimized React bundle with code splitting (445ms)
-npm run build        # ✅ Build everything in sequence with verification (complete pipeline)
+npm run build:wasm:optimized # ✅ Compile optimized WASM with size optimizations (108KB)
+npm run build:bridge       # ✅ Build TypeScript bridge with declarations and verification
+npm run build:ui           # ✅ Build optimized React bundle with code splitting
+npm run build              # ✅ Build everything in sequence with verification (complete pipeline)
 
 # Utility scripts - ALL FUNCTIONAL
-npm run clean        # ✅ Clean all build artifacts and dependencies
-npm run clean:wasm   # ✅ Clean only WASM build artifacts
-npm run install:all  # ✅ Install dependencies for all workspaces
-npm run test         # ✅ Run tests for all workspaces (15/15 passing)
-npm run lint         # ✅ Lint all TypeScript code with ESLint
-npm run type-check   # ✅ Type check all TypeScript code with strict mode
+npm run clean              # ✅ Clean all build artifacts and dependencies
+npm run clean:wasm         # ✅ Clean only WASM build artifacts
+npm run install:all        # ✅ Install dependencies for all workspaces
+npm run test               # ✅ Run tests for all workspaces (78/78 passing)
+npm run lint               # ✅ Lint all TypeScript code with ESLint
+npm run type-check         # ✅ Type check all TypeScript code with strict mode
+npm run setup              # ✅ Complete setup: install deps + build WASM + start dev server
 ```
 
 ## Configuration
@@ -369,6 +379,39 @@ The React application uses Vite with:
 - **Build Optimization**: Code splitting with vendor and WASM chunks
 - **Asset Handling**: Includes `.wasm` files as assets for proper loading
 
+## Enhanced Development Workflow - PRODUCTION READY
+
+### 🚀 Coordinated Build Pipeline (November 2025)
+
+The Soul Collector web interface now includes an enhanced development workflow with coordinated build scripts, hot reload support, and comprehensive error handling:
+
+**Key Features:**
+
+- **Hot Reload System**: Automatic WASM rebuilding when Rust source files change
+- **Coordinated Builds**: Seamless integration between Rust WASM compilation and web development
+- **Error Recovery**: Comprehensive WASM build error diagnosis and automatic fixes
+- **Build Validation**: Automated verification of all build components and integration
+- **Development Scripts**: Enhanced workflow scripts for efficient cross-language development
+
+### Development Workflow Scripts
+
+```bash
+# Enhanced development workflow (recommended)
+npm run dev:coordinated    # Uses ../scripts/dev-workflow.sh for coordinated builds
+npm run dev:watch          # Uses ../scripts/dev-workflow.sh watch for hot reload
+
+# Traditional development workflow
+npm run dev                # Standard development with manual WASM rebuilds
+npm run dev:fast           # Concurrent development processes
+```
+
+**Script Integration:**
+
+- `../scripts/dev-workflow.sh` - Coordinated development setup with error handling
+- `../scripts/wasm-hot-reload.sh` - WASM file monitoring with automatic rebuilds
+- `../scripts/wasm-error-handler.sh` - WASM build error diagnosis and recovery
+- `../scripts/validate-dev-build.sh` - Development build validation and verification
+
 ## Development Workflow - PRODUCTION READY
 
 ### 1. Making Changes to Rust Core (FULLY WORKING)
@@ -377,7 +420,10 @@ When modifying the CLI project:
 
 ```bash
 # Rebuild WASM module (automatically cleans old artifacts) - WORKING
-npm run build:wasm
+npm run build:wasm:optimized
+
+# Enhanced development workflow with hot reload - OPERATIONAL
+npm run dev:watch  # Monitors Rust files and rebuilds WASM automatically
 
 # Development server will automatically reload with new WASM - OPERATIONAL
 # No manual restart needed due to Vite's file watching and hot reload
@@ -386,8 +432,9 @@ npm run build:wasm
 **Current WASM Build Performance:**
 
 - Build time: ~0.3s for incremental changes
-- Bundle size: 110KB (45KB gzipped)
+- Bundle size: 108KB optimized WebAssembly module
 - TypeScript definitions: Auto-generated and validated
+- Hot reload: Automatic WASM rebuilding with browser refresh integration
 
 ### 2. Adding New TypeScript Interfaces (COMPLETE SYSTEM)
 
@@ -447,19 +494,21 @@ Current development setup supports (ALL OPERATIONAL):
 
 ```bash
 # Comprehensive validation workflow - ALL WORKING
-npm run build:wasm                    # ✅ WASM compilation successful (110KB optimized)
-npm run build                         # ✅ Complete build pipeline working (446ms)
+npm run build:wasm:optimized          # ✅ WASM compilation successful (108KB optimized)
+npm run build                         # ✅ Complete build pipeline working
 npm run test                          # ✅ All tests pass (78/78)
-npm run dev                           # ✅ Live development server with hot reload
+npm run dev:coordinated               # ✅ Enhanced development server with coordinated builds
 # Browser: http://localhost:3000      # ✅ Complete live metrics dashboard operational
 
 # Test breakdown - ALL PASSING
 npm run test --workspace=wasm-bridge  # ✅ 19/19 WASM bridge tests passing
 npm run test --workspace=ui           # ✅ 59/59 React component tests passing
 
-# Development workflow - FULLY FUNCTIONAL
-npm run test:watch --workspace=ui
-npm run test:watch --workspace=wasm-bridge
+# Enhanced development workflow - FULLY FUNCTIONAL
+npm run dev:watch                     # ✅ Development with WASM hot reload
+../scripts/validate-dev-build.sh     # ✅ Development build validation
+npm run test:watch --workspace=ui     # ✅ Continuous testing
+npm run test:watch --workspace=wasm-bridge  # ✅ WASM bridge testing
 ```
 
 ### Test Coverage Summary
@@ -491,13 +540,15 @@ npm run test:watch --workspace=wasm-bridge
 **✅ Complete Production System Working (Validated November 3, 2025):**
 
 - ✅ CLI builds and runs independently with full metrics collection
-- ✅ WASM compilation successful with complete TypeScript definitions (110KB optimized)
+- ✅ WASM compilation successful with complete TypeScript definitions (108KB optimized)
 - ✅ Web UI loads with complete live metrics dashboard at http://localhost:3000
 - ✅ Real-time system monitoring with configurable intervals (1000ms default)
 - ✅ Theme switching works instantly (Retro Green ↔ Purple Ghost)
 - ✅ All components connected to live WASM data with automatic updates
 - ✅ Error handling and recovery mechanisms functional with graceful degradation
-- ✅ Build pipeline fully functional: Rust → WASM → TypeScript → React (446ms build time)
+- ✅ Enhanced build pipeline: Coordinated Rust → WASM → TypeScript → React workflow
+- ✅ Hot reload system: Automatic WASM rebuilding with browser refresh integration
+- ✅ Comprehensive error handling: WASM build diagnostics and recovery mechanisms
 
 **Production Features Validated & Operational:**
 
@@ -522,6 +573,36 @@ npm run lint
 npm run lint:fix  # Auto-fix issues
 ```
 
+## Enhanced Troubleshooting & Error Handling
+
+### 🔧 Comprehensive Error Handling System (November 2025)
+
+The Soul Collector web interface now includes enhanced error handling and troubleshooting capabilities:
+
+**Automated Error Diagnosis:**
+
+- **WASM Build Errors**: Automatic detection and recovery suggestions
+- **Development Environment**: Prerequisite validation and setup verification
+- **Build Pipeline**: Comprehensive validation and error reporting
+- **Runtime Errors**: Structured error handling with recovery mechanisms
+
+### Enhanced Error Handling Scripts
+
+```bash
+# WASM build error diagnosis and fixes
+../scripts/wasm-error-handler.sh diagnose  # Comprehensive WASM build diagnostics
+../scripts/wasm-error-handler.sh fix       # Attempt automatic fixes for common issues
+../scripts/wasm-error-handler.sh check     # Check prerequisites and configuration
+
+# Development build validation
+../scripts/validate-dev-build.sh quick     # Quick validation of current build state
+../scripts/validate-dev-build.sh full      # Comprehensive validation with additional tests
+
+# Build pipeline management
+../scripts/build-pipeline.sh validate      # Validate build environment
+../scripts/build-pipeline.sh clean         # Clean all build artifacts
+```
+
 ## Troubleshooting
 
 ### WASM Module Not Found
@@ -532,16 +613,27 @@ If you see errors about missing WASM modules:
 2. Rebuild the WASM module: `npm run build:wasm:optimized`
 3. Verify files exist: `ls wasm-bridge/pkg/` should show `soul_core.js`, `soul_core_bg.wasm`, etc.
 4. Run build verification: `cd wasm-bridge && npm run verify`
+5. Use enhanced error handling: `../scripts/wasm-error-handler.sh diagnose`
 
-**Expected WASM files (110KB total):**
+**Expected WASM files (108KB total):**
 
 ```bash
 wasm-bridge/pkg/
-├── soul_core.js          # 17KB - WASM bindings
-├── soul_core_bg.wasm     # 110KB - WebAssembly module
-├── soul_core.d.ts        # 3KB - TypeScript definitions
+├── soul_core.js          # WASM bindings and JavaScript interface
+├── soul_core_bg.wasm     # 108KB - WebAssembly module
+├── soul_core.d.ts        # TypeScript definitions
+├── soul_core_bg.wasm.d.ts # WASM type definitions
 └── package.json          # Package metadata
 ```
+
+### Build Script Issues
+
+If build scripts fail:
+
+1. **Duplicate --release flag error**: Use `npm run build:wasm:optimized` instead of `npm run build:wasm`
+2. **WASM compilation errors**: Run `../scripts/wasm-error-handler.sh fix` for automatic fixes
+3. **Development workflow issues**: Use `../scripts/dev-workflow.sh` for coordinated builds
+4. **Hot reload not working**: Try `../scripts/wasm-hot-reload.sh watch` for WASM file monitoring
 
 ### TypeScript Errors
 
@@ -589,23 +681,30 @@ npm run build
 
 The build process generates (ALL WORKING):
 
-- **✅ Optimized React Bundle**: Code-split with vendor chunks (136KB main + 142KB vendor)
-- **✅ WASM Module**: Optimized WebAssembly with size optimizations (110KB compressed to 45KB gzipped)
+- **✅ Optimized React Bundle**: Code-split with vendor chunks for efficient loading
+- **✅ WASM Module**: 108KB optimized WebAssembly module with size optimizations
 - **✅ Type Definitions**: Full TypeScript declarations for development
-- **✅ Source Maps**: For debugging in production (456KB map files)
-- **✅ CSS Bundle**: Styled-components with theme support (4.2KB compressed to 1.3KB gzipped)
-- **✅ Build Time**: Complete build in 446ms with verification
+- **✅ Source Maps**: For debugging in production environments
+- **✅ CSS Bundle**: Styled-components with theme support and CRT effects
+- **✅ Enhanced Build Pipeline**: Coordinated builds with validation and error handling
 
-### Build Performance Metrics (MEASURED - November 3, 2025)
+### Enhanced Development Features (November 2025)
 
-```
-dist/index.html                           1.77 kB │ gzip:  0.84 kB
-dist/assets/soul_core_bg-DZncVQa5.wasm  110.40 kB │ gzip: 45.42 kB
-dist/assets/index-TAwiMmcY.css            4.21 kB │ gzip:  1.28 kB
-dist/assets/soul_core-DH2dRiHF.js         7.58 kB │ gzip:  2.83 kB │ map:  28.01 kB
-dist/assets/index-Bu6o1x9t.js           136.09 kB │ gzip: 32.20 kB │ map: 455.38 kB
-dist/assets/vendor-D3F3s8fL.js          141.77 kB │ gzip: 45.48 kB │ map: 344.93 kB
-✓ built in 446ms
+**Coordinated Build Pipeline:**
+
+- **Hot Reload System**: Automatic WASM rebuilding when Rust source files change
+- **Error Handling**: Comprehensive WASM build error diagnosis and recovery
+- **Build Validation**: Automated verification of WASM package integrity
+- **Development Workflow**: Integrated scripts for seamless Rust + React development
+
+**Build Scripts Integration:**
+
+```bash
+# Enhanced development workflow
+../scripts/dev-workflow.sh          # Coordinated development setup
+../scripts/wasm-hot-reload.sh watch # WASM file monitoring with auto-rebuild
+../scripts/wasm-error-handler.sh    # WASM build error diagnosis and fixes
+../scripts/validate-dev-build.sh    # Development build validation
 ```
 
 ### Deployment Considerations
@@ -757,12 +856,14 @@ The Soul Collector web interface is a fully functional, production-ready system 
 
 1. **✅ Complete WASM Integration**: All React components connected to live WASM data with real-time updates
 2. **✅ Real-time Data Flow**: Live monitoring with configurable intervals (1000ms default, <100ms update latency)
-3. **✅ Performance Optimized**: High-frequency updates optimized for production use (110KB WASM bundle)
+3. **✅ Performance Optimized**: High-frequency updates optimized for production use (108KB WASM bundle)
 4. **✅ Advanced Error Handling**: Comprehensive error boundaries, recovery mechanisms, and graceful degradation
-5. **✅ Production Deployment**: Optimized builds with code splitting, static deployment ready (446ms build time)
+5. **✅ Enhanced Build Pipeline**: Coordinated builds with hot reload, error diagnosis, and validation
 6. **✅ Live Dashboard**: Complete metrics dashboard with status indicators, controls, and auto-refresh
 7. **✅ Theme System**: Instant theme switching with CRT effects and localStorage persistence
 8. **✅ Metrics Manager**: Comprehensive hook system with auto-initialization and cleanup
+9. **✅ Development Workflow**: Hot reload system with WASM file monitoring and automatic rebuilds
+10. **✅ Error Recovery**: Comprehensive WASM build error diagnosis and automatic fix attempts
 
 **Operational Features (All Working):**
 

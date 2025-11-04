@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "build:wasm": "cd ../../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
-    "build:wasm:dev": "cd ../../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --dev",
+    "build:wasm:dev": "cd ../../soul-core-cli && wasm-pack build --dev --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
     "build:ts": "npx tsc --build",
     "build": "npm run build:wasm && npm run build:ts",
     "dev:wasm": "npm run build:wasm:dev",
