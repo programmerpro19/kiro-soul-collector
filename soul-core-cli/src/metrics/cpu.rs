@@ -17,6 +17,8 @@ use sysinfo::{CpuExt, System, SystemExt};
 /// This function performs two measurements with a small interval to calculate
 /// accurate CPU usage percentages. The first call to refresh_cpu() initializes
 /// the CPU data, and the second call after a brief sleep provides the actual usage.
+/// 
+/// Fixed to ensure consistent data type handling and proper measurement timing.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
     let mut system = System::new();
@@ -25,17 +27,40 @@ pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
     system.refresh_cpu();
 
     // Sleep briefly to allow for CPU usage calculation
+    // Using a consistent 200ms interval as recommended by sysinfo documentation
     thread::sleep(Duration::from_millis(200));
 
     // Second refresh to get actual CPU usage
     system.refresh_cpu();
 
-    let cpu_usage: Vec<f64> = system.cpus().iter().map(|cpu| cpu.cpu_usage() as f64).collect();
+    // Convert f32 values from sysinfo to f64 with explicit type handling
+    // sysinfo::Cpu::cpu_usage() returns f32 in range 0.0-100.0
+    let cpu_usage: Vec<f64> = system
+        .cpus()
+        .iter()
+        .map(|cpu| {
+            let raw_usage = cpu.cpu_usage(); // f32 from sysinfo
+            // Ensure the value is in the expected 0.0-100.0 range
+            let usage_f64 = raw_usage as f64;
+            
+            // Clamp to valid range to prevent any edge case issues
+            usage_f64.clamp(0.0, 100.0)
+        })
+        .collect();
 
     if cpu_usage.is_empty() {
         return Err(SoulCollectorError::SystemMetricsError(
             "Failed to collect CPU usage data".to_string(),
         ));
+    }
+
+    // Validate that all values are in the expected range
+    for (i, &usage) in cpu_usage.iter().enumerate() {
+        if usage < 0.0 || usage > 100.0 {
+            return Err(SoulCollectorError::SystemMetricsError(
+                format!("Invalid CPU usage value for core {}: {}%. Expected range: 0.0-100.0", i, usage),
+            ));
+        }
     }
 
     Ok(cpu_usage)

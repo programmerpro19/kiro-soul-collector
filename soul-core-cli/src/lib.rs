@@ -14,10 +14,24 @@ use std::sync::{
 };
 
 pub mod cli;
+pub mod debug_cpu_investigation;
+pub mod debug_test;
+pub mod debug_csv_output;
 pub mod error;
 pub mod logging;
 pub mod metrics;
 pub mod process;
+pub mod test_percentage_fix;
+pub mod test_disk_percentage_fix;
+pub mod test_display_consistency;
+pub mod test_csv_generation;
+pub mod test_cpu_percentage_unit;
+pub mod test_disk_percentage_unit;
+pub mod test_display_integration;
+pub mod test_output_format_consistency;
+pub mod utils;
+pub mod performance_benchmark;
+pub mod performance_optimization;
 
 // Re-export core types for library users
 pub use error::SoulCollectorError;

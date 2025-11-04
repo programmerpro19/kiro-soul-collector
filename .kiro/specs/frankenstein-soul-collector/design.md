@@ -19,46 +19,46 @@ graph TB
         LIB[Library Interface]
         WASM[WASM Exports]
     end
-    
+
     subgraph "Web Interface Project - soul-collector-web/"
         BRIDGE[WASM Bridge - TypeScript]
         UI[React UI Components]
         THEME[Theme System]
         BUILD[Build System]
     end
-    
+
     subgraph "System APIs"
         SYS[System APIs]
         FS[File System]
     end
-    
+
     subgraph "Distribution"
         CRATES[crates.io]
         NPM[npm registry]
         BINARY[Standalone Binary]
     end
-    
+
     CLI --> CORE
     LIB --> CORE
     WASM --> LIB
     CORE --> SYS
     CORE --> LOG
     LOG --> FS
-    
+
     BUILD --> WASM
     BRIDGE --> WASM
     UI --> BRIDGE
     UI --> THEME
-    
+
     CLI --> BINARY
     CLI --> CRATES
     UI --> NPM
-    
+
     classDef rust fill:#dea584
     classDef web fill:#61dafb
     classDef system fill:#90ee90
     classDef dist fill:#ffd700
-    
+
     class CLI,CORE,LOG,LIB,WASM rust
     class BRIDGE,UI,THEME,BUILD web
     class SYS,FS system
@@ -117,7 +117,7 @@ sequenceDiagram
     participant UI as React UI
     participant Log as Log Files
     participant Build as Build System
-    
+
     Note over User,Log: Independent CLI Usage
     User->>CLI: soul-collector monitor
     CLI->>Core: Start monitoring
@@ -125,11 +125,11 @@ sequenceDiagram
     Core->>Log: Write JSON logs
     Core->>CLI: Display metrics
     CLI->>User: Terminal output
-    
+
     Note over Build,UI: Web Development Workflow
     Build->>WASM: Compile CLI to WASM
     WASM->>Bridge: Load WASM module
-    
+
     Note over Bridge,UI: Web Runtime Operation
     UI->>Bridge: Request metrics
     Bridge->>WASM: get_system_metrics()
@@ -145,12 +145,14 @@ sequenceDiagram
 The architecture supports multiple distribution and usage patterns:
 
 1. **Standalone CLI Tool**
+
    - Distributed via `cargo install soul-core-cli`
    - No web dependencies required
    - Full system monitoring capabilities
    - JSON log output for integration with other tools
 
 2. **Web Interface**
+
    - Depends on CLI project for WASM compilation
    - Distributed as web application or npm package
    - Includes TypeScript bridge and React UI
@@ -167,6 +169,7 @@ The architecture supports multiple distribution and usage patterns:
 ### 1. Independent CLI Project (soul-core-cli)
 
 **Primary Responsibilities:**
+
 - Standalone CLI tool for system monitoring
 - Library interface for WASM compilation
 - System metrics collection using the `sysinfo` crate
@@ -176,6 +179,7 @@ The architecture supports multiple distribution and usage patterns:
 - Independent distribution via crates.io
 
 **Project Configuration:**
+
 ```toml
 # Cargo.toml - Dual compilation targets
 [package]
@@ -278,6 +282,7 @@ pub struct NetworkMetrics {
 ```
 
 **CLI Interface Design:**
+
 ```bash
 # Basic monitoring
 soul-collector monitor
@@ -301,6 +306,7 @@ soul-collector --version
 #### WASM Bridge Layer (wasm-bridge/)
 
 **Primary Responsibilities:**
+
 - Initialize and manage WASM module compiled from CLI project
 - Provide type-safe interfaces for React components
 - Handle data serialization/deserialization
@@ -308,6 +314,7 @@ soul-collector --version
 - Bridge between independent CLI library and web UI
 
 **Build Integration:**
+
 ```json
 // package.json - Build scripts for WASM integration
 {
@@ -363,7 +370,7 @@ export interface ProcessMetrics {
 export interface HighUsageAlert {
   processName: string;
   pid: number;
-  resourceType: 'CPU' | 'Memory' | 'Disk';
+  resourceType: "CPU" | "Memory" | "Disk";
   usagePercentage: number;
   threshold: number;
   timestamp: number;
@@ -389,34 +396,50 @@ export class WasmBridgeError extends Error {
 graph TD
     APP[App Component]
     THEME[Theme Provider]
+    LAYOUT[Responsive Layout Manager]
     MONITOR[Monitor Dashboard]
-    METRICS[Metrics Display]
+    METRICS[Metrics Display Grid]
     LOGS[Log Viewer]
     SETTINGS[Settings Panel]
-    
+
     APP --> THEME
-    THEME --> MONITOR
+    THEME --> LAYOUT
+    LAYOUT --> MONITOR
     MONITOR --> METRICS
     MONITOR --> LOGS
     MONITOR --> SETTINGS
-    
-    subgraph "Metrics Components"
-        CPU[CPU Monitor]
-        MEM[Memory Monitor]
-        DISK[Disk Monitor]
-        NET[Network Monitor]
-        GPU[GPU Monitor]
-        PROC[Process Monitor]
-        ALERTS[Alert Panel]
+
+    subgraph "Comprehensive Metrics Components"
+        CPU[CPU Monitor - All Cores]
+        MEM[Memory Monitor - RAM/Swap]
+        DISK[Disk Monitor - Usage/I/O]
+        NET[Network Monitor - All Interfaces]
+        GPU[GPU Monitor - Usage/Memory]
+        SYS[System Info Panel]
+        PROC[Process Monitor - Scrollable List]
+        ALERTS[Alert Panel - High Usage]
     end
-    
+
+    subgraph "Responsive Features"
+        SCROLL[Scrollable Containers]
+        GRID[Adaptive Grid Layout]
+        MOBILE[Mobile Optimizations]
+        DESKTOP[Desktop Enhancements]
+    end
+
     METRICS --> CPU
     METRICS --> MEM
     METRICS --> DISK
     METRICS --> NET
     METRICS --> GPU
+    METRICS --> SYS
     METRICS --> PROC
     METRICS --> ALERTS
+
+    LAYOUT --> SCROLL
+    LAYOUT --> GRID
+    LAYOUT --> MOBILE
+    LAYOUT --> DESKTOP
 ```
 
 **Theme System Design:**
@@ -426,7 +449,7 @@ The theme system implements the Necro-CRT aesthetic with two variants:
 ```typescript
 // Theme configuration
 export interface CRTTheme {
-  name: 'retro-green' | 'kiro-purple-ghost';
+  name: "retro-green" | "kiro-purple-ghost";
   colors: {
     primary: string;
     secondary: string;
@@ -446,15 +469,15 @@ export interface CRTTheme {
 
 // Retro Green Theme
 const retroGreenTheme: CRTTheme = {
-  name: 'retro-green',
+  name: "retro-green",
   colors: {
-    primary: '#00ff00',
-    secondary: '#008800',
-    background: '#000000',
-    text: '#00cc00',
-    accent: '#00ff88',
-    warning: '#ffff00',
-    error: '#ff4444',
+    primary: "#00ff00",
+    secondary: "#008800",
+    background: "#000000",
+    text: "#00cc00",
+    accent: "#00ff88",
+    warning: "#ffff00",
+    error: "#ff4444",
   },
   effects: {
     scanlines: true,
@@ -466,15 +489,15 @@ const retroGreenTheme: CRTTheme = {
 
 // Kiro Purple Ghost Theme
 const kiroPurpleTheme: CRTTheme = {
-  name: 'kiro-purple-ghost',
+  name: "kiro-purple-ghost",
   colors: {
-    primary: '#bb88ff',
-    secondary: '#8844cc',
-    background: '#0a0a0a',
-    text: '#cc99ff',
-    accent: '#ff88cc',
-    warning: '#ffaa44',
-    error: '#ff6666',
+    primary: "#bb88ff",
+    secondary: "#8844cc",
+    background: "#0a0a0a",
+    text: "#cc99ff",
+    accent: "#ff88cc",
+    warning: "#ffaa44",
+    error: "#ff6666",
   },
   effects: {
     scanlines: true,
@@ -489,7 +512,8 @@ const kiroPurpleTheme: CRTTheme = {
 
 ### Core Data Structures
 
-**System Metrics Schema:**
+**Comprehensive System Metrics Schema:**
+
 ```json
 {
   "timestamp": 1699123456789,
@@ -499,7 +523,9 @@ const kiroPurpleTheme: CRTTheme = {
     "used": 8589934592,
     "available": 8589934592,
     "swap_total": 2147483648,
-    "swap_used": 0
+    "swap_used": 0,
+    "cached": 1073741824,
+    "buffers": 536870912
   },
   "disk": [
     {
@@ -507,7 +533,16 @@ const kiroPurpleTheme: CRTTheme = {
       "mount_point": "/",
       "total_space": 1000204886016,
       "available_space": 500102443008,
-      "file_system": "APFS"
+      "used_space": 500102443008,
+      "file_system": "APFS",
+      "io_stats": {
+        "read_bytes_per_sec": 1048576,
+        "write_bytes_per_sec": 524288,
+        "read_operations_per_sec": 100,
+        "write_operations_per_sec": 50,
+        "total_read_bytes": 10737418240,
+        "total_write_bytes": 5368709120
+      }
     }
   ],
   "network": [
@@ -516,21 +551,38 @@ const kiroPurpleTheme: CRTTheme = {
       "bytes_received": 1048576000,
       "bytes_transmitted": 524288000,
       "packets_received": 1000000,
-      "packets_transmitted": 800000
+      "packets_transmitted": 800000,
+      "bytes_received_per_sec": 1024000,
+      "bytes_transmitted_per_sec": 512000,
+      "packets_received_per_sec": 100,
+      "packets_transmitted_per_sec": 80,
+      "errors_received": 0,
+      "errors_transmitted": 0,
+      "interface_type": "Ethernet",
+      "is_up": true
     }
   ],
   "gpu": {
     "name": "Apple M1 Pro",
     "memory_used": 2147483648,
     "memory_total": 8589934592,
-    "utilization": 25.5
+    "utilization": 25.5,
+    "temperature": 45.0,
+    "power_usage": 15.2,
+    "clock_speed": 1278
   },
   "system_info": {
     "os_name": "macOS",
     "os_version": "14.1",
     "kernel_version": "23.1.0",
     "hostname": "MacBook-Pro",
-    "uptime": 86400
+    "uptime": 86400,
+    "boot_time": 1699037056789,
+    "load_average": [1.2, 1.5, 1.8],
+    "cpu_count": 8,
+    "total_processes": 342,
+    "running_processes": 12,
+    "sleeping_processes": 330
   },
   "processes": [
     {
@@ -538,12 +590,18 @@ const kiroPurpleTheme: CRTTheme = {
       "name": "Chrome",
       "cpu_usage": 85.2,
       "memory_usage": 2147483648,
+      "memory_percentage": 12.5,
       "disk_usage": {
         "read_bytes": 1048576,
-        "write_bytes": 524288
+        "write_bytes": 524288,
+        "read_bytes_per_sec": 10240,
+        "write_bytes_per_sec": 5120
       },
       "start_time": 1699120000000,
-      "status": "Running"
+      "status": "Running",
+      "parent_pid": 1,
+      "thread_count": 24,
+      "command_line": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     }
   ],
   "high_usage_alerts": [
@@ -553,7 +611,9 @@ const kiroPurpleTheme: CRTTheme = {
       "resource_type": "CPU",
       "usage_percentage": 85.2,
       "threshold": 80.0,
-      "timestamp": 1699123456789
+      "timestamp": 1699123456789,
+      "severity": "High",
+      "duration_seconds": 30
     }
   ]
 }
@@ -562,6 +622,7 @@ const kiroPurpleTheme: CRTTheme = {
 ### Log File Format
 
 **Metric Log Entry:**
+
 ```json
 {
   "log_level": "INFO",
@@ -571,7 +632,9 @@ const kiroPurpleTheme: CRTTheme = {
   "data": {
     "collection_time_ms": 12.5,
     "metrics_count": 6,
-    "system_metrics": { /* full metrics object */ }
+    "system_metrics": {
+      /* full metrics object */
+    }
   }
 }
 ```
@@ -581,11 +644,13 @@ const kiroPurpleTheme: CRTTheme = {
 ### Error Categories and Responses
 
 1. **System Access Errors**
+
    - Insufficient permissions for system metrics
    - Unsupported platform features
    - Hardware access failures
 
 2. **WASM Integration Errors**
+
    - Module initialization failures
    - Memory allocation issues
    - JavaScript interop problems
@@ -602,20 +667,20 @@ const kiroPurpleTheme: CRTTheme = {
 export class MetricsCollector {
   async collectMetrics(): Promise<Partial<SystemMetrics>> {
     const metrics: Partial<SystemMetrics> = {};
-    
+
     try {
       metrics.cpuUsage = await this.getCpuMetrics();
     } catch (error) {
-      console.warn('CPU metrics unavailable:', error);
+      console.warn("CPU metrics unavailable:", error);
       metrics.cpuUsage = [];
     }
-    
+
     try {
       metrics.memory = await this.getMemoryMetrics();
     } catch (error) {
-      console.warn('Memory metrics unavailable:', error);
+      console.warn("Memory metrics unavailable:", error);
     }
-    
+
     return metrics;
   }
 }
@@ -626,12 +691,14 @@ export class MetricsCollector {
 ### Unit Testing Approach
 
 1. **Rust Core Testing**
+
    - Mock system APIs for consistent test environments
    - Test metric collection accuracy and performance
    - Validate CLI argument parsing and output formatting
    - Test WASM export functions
 
 2. **TypeScript Bridge Testing**
+
    - Mock WASM module for isolated testing
    - Test error handling and recovery scenarios
    - Validate data serialization/deserialization
@@ -646,6 +713,7 @@ export class MetricsCollector {
 ### Integration Testing
 
 1. **End-to-End Workflows**
+
    - CLI tool operation across platforms
    - Web application metric collection and display
    - Theme switching and persistence
@@ -686,4 +754,118 @@ export class MetricsCollector {
 - Use WASM linear memory efficiently
 - Implement proper cleanup for React components
 
-This design provides a solid foundation for implementing the Frankenstein Soul Collector with clear separation of concerns, robust error handling, and performance optimization strategies.
+## Responsive Design Architecture
+
+### Layout System
+
+The web interface implements a comprehensive responsive design system that adapts to all screen sizes while maintaining the Necro-CRT aesthetic:
+
+```typescript
+// Responsive breakpoints
+export const breakpoints = {
+  mobile: "320px",
+  tablet: "768px",
+  desktop: "1024px",
+  wide: "1440px",
+} as const;
+
+// Adaptive grid system
+export interface ResponsiveGrid {
+  mobile: { columns: 1; gap: "8px" };
+  tablet: { columns: 2; gap: "12px" };
+  desktop: { columns: 3; gap: "16px" };
+  wide: { columns: 4; gap: "20px" };
+}
+```
+
+### Scrollable Container Design
+
+All metric displays implement scrollable containers to handle overflow content:
+
+```typescript
+// Scrollable metrics container
+export interface ScrollableMetrics {
+  maxHeight: string;
+  overflowY: "auto";
+  overflowX: "hidden";
+  scrollbarStyling: CRTScrollbarTheme;
+}
+
+// Process list with virtual scrolling
+export interface ProcessListConfig {
+  itemHeight: number;
+  containerHeight: number;
+  overscan: number;
+  enableVirtualization: boolean;
+}
+```
+
+### Mobile Optimization Strategy
+
+- **Touch-friendly interactions**: Minimum 44px touch targets
+- **Swipe gestures**: Horizontal swipe for theme switching
+- **Collapsible sections**: Expandable metric categories
+- **Optimized scrolling**: Momentum scrolling with CRT effects
+- **Adaptive text sizing**: Responsive typography scaling
+
+### Desktop Enhancement Features
+
+- **Multi-column layouts**: Efficient use of wide screens
+- **Hover interactions**: Enhanced CRT glitch effects
+- **Keyboard navigation**: Full keyboard accessibility
+- **Resizable panels**: Draggable metric panel boundaries
+- **Context menus**: Right-click actions for advanced features
+
+## Feature Parity Architecture
+
+### CLI-to-Web Mapping
+
+The web interface provides complete feature parity with the CLI tool:
+
+```mermaid
+graph LR
+    subgraph "CLI Features"
+        CLI_CPU[CPU Monitoring]
+        CLI_MEM[Memory Stats]
+        CLI_DISK[Disk Usage/I/O]
+        CLI_NET[Network Traffic]
+        CLI_GPU[GPU Metrics]
+        CLI_PROC[Process List]
+        CLI_ALERTS[High Usage Alerts]
+        CLI_LOGS[JSON Logging]
+    end
+
+    subgraph "Web Interface"
+        WEB_CPU[CPU Monitor Component]
+        WEB_MEM[Memory Display Component]
+        WEB_DISK[Disk Monitor Component]
+        WEB_NET[Network Display Component]
+        WEB_GPU[GPU Monitor Component]
+        WEB_PROC[Process List Component]
+        WEB_ALERTS[Alert Panel Component]
+        WEB_LOGS[Log Viewer Component]
+    end
+
+    CLI_CPU --> WEB_CPU
+    CLI_MEM --> WEB_MEM
+    CLI_DISK --> WEB_DISK
+    CLI_NET --> WEB_NET
+    CLI_GPU --> WEB_GPU
+    CLI_PROC --> WEB_PROC
+    CLI_ALERTS --> WEB_ALERTS
+    CLI_LOGS --> WEB_LOGS
+```
+
+### Data Completeness Guarantee
+
+Every metric available in CLI mode is displayed in the web interface:
+
+- **CPU**: All core usage percentages with real-time graphs
+- **Memory**: Total, used, available, swap, cached, buffers
+- **Disk**: Usage, I/O statistics, read/write rates for all drives
+- **Network**: Traffic, packet counts, error rates for all interfaces
+- **GPU**: Usage, memory, temperature, power consumption
+- **Processes**: Complete process list with resource usage details
+- **System Info**: OS details, uptime, load averages, process counts
+
+This design provides a comprehensive foundation for implementing the enhanced Frankenstein Soul Collector with complete system metrics display, responsive design, and feature parity between CLI and web interfaces.

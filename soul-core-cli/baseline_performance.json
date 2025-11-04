@@ -1,0 +1,82 @@
+{
+  "timestamp": 1762278006256,
+  "system_info": "macos aarch64 - 12 cores",
+  "benchmarks": [
+    {
+      "test_name": "Full System Metrics Collection",
+      "iterations": 5,
+      "total_time_ms": 2164.0,
+      "avg_time_ms": 432.8,
+      "min_time_ms": 424.0,
+      "max_time_ms": 444.0,
+      "std_dev_ms": 7.782030583337487,
+      "ops_per_second": 2.310536044362292,
+      "memory_usage_bytes": null
+    },
+    {
+      "test_name": "CPU Metrics Collection",
+      "iterations": 5,
+      "total_time_ms": 1010.0,
+      "avg_time_ms": 202.0,
+      "min_time_ms": 200.0,
+      "max_time_ms": 205.0,
+      "std_dev_ms": 1.7888543819998317,
+      "ops_per_second": 4.9504950495049505,
+      "memory_usage_bytes": null
+    },
+    {
+      "test_name": "Disk Metrics Collection",
+      "iterations": 5,
+      "total_time_ms": 66.0,
+      "avg_time_ms": 13.2,
+      "min_time_ms": 11.0,
+      "max_time_ms": 17.0,
+      "std_dev_ms": 2.2271057451320084,
+      "ops_per_second": 75.75757575757576,
+      "memory_usage_bytes": null
+    },
+    {
+      "test_name": "Memory Metrics Collection",
+      "iterations": 5,
+      "total_time_ms": 0.0,
+      "avg_time_ms": 0.0,
+      "min_time_ms": 0.0,
+      "max_time_ms": 0.0,
+      "std_dev_ms": 0.0,
+      "ops_per_second": 0.0,
+      "memory_usage_bytes": null
+    },
+    {
+      "test_name": "Percentage Calculations",
+      "iterations": 5,
+      "total_time_ms": 0.000166,
+      "avg_time_ms": 0.0000332,
+      "min_time_ms": 0.0,
+      "max_time_ms": 0.000042,
+      "std_dev_ms": 0.000016606023003717658,
+      "ops_per_second": 30120481.927710842,
+      "memory_usage_bytes": null
+    },
+    {
+      "test_name": "JSON Serialization",
+      "iterations": 5,
+      "total_time_ms": 0.0,
+      "avg_time_ms": 0.0,
+      "min_time_ms": 0.0,
+      "max_time_ms": 0.0,
+      "std_dev_ms": 0.0,
+      "ops_per_second": 0.0,
+      "memory_usage_bytes": null
+    }
+  ],
+  "summary": {
+    "avg_collection_time_ms": 432.8,
+    "regression_threshold_ms": 43.28,
+    "performance_acceptable": false,
+    "performance_impact_percent": null,
+    "recommendations": [
+      "Consider optimizing system metrics collection - average time exceeds 50ms",
+      "CPU metrics collection is slow - consider optimizing sysinfo usage"
+    ]
+  }
+}

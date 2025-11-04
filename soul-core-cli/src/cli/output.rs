@@ -4,6 +4,7 @@
 
 use crate::metrics::SystemMetrics;
 use crate::process::ProcessMetrics;
+use crate::utils::percentage;
 use crate::SoulCollectorError;
 
 /// Output formats supported by the CLI
@@ -45,12 +46,12 @@ pub fn format_metrics(
             output.push_str("=== SYSTEM METRICS ===\n");
             output.push_str(&format!("Timestamp: {}\n", metrics.timestamp));
             output.push_str(&format!(
-                "CPU Usage: {:.1}%\n",
-                metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64
+                "CPU Usage: {}\n",
+                percentage::format_percentage(metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64)
             ));
             output.push_str(&format!(
-                "Memory Usage: {:.1}%\n",
-                metrics.memory.usage_percentage
+                "Memory Usage: {}\n",
+                percentage::format_percentage(metrics.memory.usage_percentage as f64)
             ));
             output.push_str(&format!(
                 "Collection Time: {}ms\n",
@@ -65,14 +66,14 @@ pub fn format_metrics(
             // CPU metrics
             let cpu_avg = metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
             csv.push_str(&format!(
-                "cpu,overall_usage,{:.2},percent,{}\n",
-                cpu_avg, metrics.timestamp
+                "cpu,overall_usage,{},percent,{}\n",
+                percentage::format_percentage_csv(cpu_avg), metrics.timestamp
             ));
 
             for (i, usage) in metrics.cpu_usage.iter().enumerate() {
                 csv.push_str(&format!(
-                    "cpu,core_{}_usage,{:.2},percent,{}\n",
-                    i, usage, metrics.timestamp
+                    "cpu,core_{}_usage,{},percent,{}\n",
+                    i, percentage::format_percentage_csv(*usage), metrics.timestamp
                 ));
             }
 
@@ -86,8 +87,8 @@ pub fn format_metrics(
                 metrics.memory.used, metrics.timestamp
             ));
             csv.push_str(&format!(
-                "memory,usage_percentage,{:.2},percent,{}\n",
-                metrics.memory.usage_percentage, metrics.timestamp
+                "memory,usage_percentage,{},percent,{}\n",
+                percentage::format_percentage_csv(metrics.memory.usage_percentage as f64), metrics.timestamp
             ));
 
             // Disk metrics
@@ -102,8 +103,8 @@ pub fn format_metrics(
                     disk_name, disk.used_space, metrics.timestamp
                 ));
                 csv.push_str(&format!(
-                    "disk,{}_usage_percentage,{:.2},percent,{}\n",
-                    disk_name, disk.usage_percentage, metrics.timestamp
+                    "disk,{}_usage_percentage,{},percent,{}\n",
+                    disk_name, percentage::format_percentage_csv(disk.usage_percentage as f64), metrics.timestamp
                 ));
             }
 
@@ -145,10 +146,10 @@ pub fn format_processes(
             for process in processes {
                 let memory_mb = process.memory_usage as f64 / 1_048_576.0;
                 output.push_str(&format!(
-                    "{:<8} {:<20} {:<8.1} {:<12.1} {:?}\n",
+                    "{:<8} {:<20} {:<8} {:<12.1} {:?}\n",
                     process.pid,
                     &process.name[..process.name.len().min(20)],
-                    process.cpu_usage,
+                    percentage::format_percentage(process.cpu_usage as f64),
                     memory_mb,
                     process.status
                 ));
@@ -163,10 +164,10 @@ pub fn format_processes(
             for process in processes {
                 let memory_mb = process.memory_usage as f64 / 1_048_576.0;
                 csv.push_str(&format!(
-                    "{},{},{:.2},{},{:.2},{:?}\n",
+                    "{},{},{},{},{:.2},{:?}\n",
                     process.pid,
                     process.name.replace(",", ";"), // Escape commas in process names
-                    process.cpu_usage,
+                    percentage::format_percentage_csv(process.cpu_usage as f64),
                     process.memory_usage,
                     memory_mb,
                     process.status

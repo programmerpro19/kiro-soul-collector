@@ -271,16 +271,23 @@ pub async fn take_snapshot(
             );
 
             for disk in &metrics.disk {
+                let disk_name = disk.mount_point.replace("/", "root");
                 println!(
                     "disk,{}_total,{},bytes,{}",
-                    disk.mount_point.replace("/", "root"),
+                    disk_name,
                     disk.total_space,
                     metrics.timestamp
                 );
                 println!(
                     "disk,{}_used,{},bytes,{}",
-                    disk.mount_point.replace("/", "root"),
+                    disk_name,
                     disk.used_space,
+                    metrics.timestamp
+                );
+                println!(
+                    "disk,{}_usage_percentage,{:.2},percent,{}",
+                    disk_name,
+                    disk.usage_percentage,
                     metrics.timestamp
                 );
             }

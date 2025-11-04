@@ -2,6 +2,7 @@
 //!
 //! Collects disk usage and I/O statistics for all mounted drives.
 
+use crate::utils::percentage;
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
 
@@ -54,12 +55,8 @@ pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
         let available_space = disk.available_space();
         let used_space = total_space.saturating_sub(available_space);
 
-        // Calculate usage percentage
-        let usage_percentage = if total_space > 0 {
-            (used_space as f64 / total_space as f64 * 100.0) as f32
-        } else {
-            0.0
-        };
+        // Calculate usage percentage using standardized function
+        let usage_percentage = percentage::calculate_percentage_u64(used_space, total_space);
 
         // Check if disk is removable (basic heuristic based on name/mount point)
         let is_removable = is_removable_disk(&name, &mount_point);
@@ -246,10 +243,66 @@ mod tests {
     }
 }
 
-/// WASM version: Return empty disk metrics (disk access not available in browser)
+/// WASM version: Return simulated disk metrics for demonstration
 #[cfg(target_arch = "wasm32")]
 pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
-    // Disk access is not available in browser environment
-    // Return empty vector
-    Ok(vec![])
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+    
+    // Generate pseudo-random but consistent values based on current time
+    let now = js_sys::Date::now() as u64;
+    let mut hasher = DefaultHasher::new();
+    now.hash(&mut hasher);
+    let seed = hasher.finish();
+    
+    // Simulate realistic disk usage that varies over time
+    let base_usage = 65.0 + ((seed % 30) as f32); // 65-95% usage
+    let io_activity = (seed % 1000) as u64 * 1024 * 1024; // Variable I/O
+    
+    let mut disk_metrics = vec![
+        // Primary system disk
+        DiskMetrics {
+            name: "/dev/disk1s1".to_string(),
+            mount_point: "/".to_string(),
+            total_space: 500 * 1024 * 1024 * 1024, // 500GB
+            available_space: ((100.0 - base_usage) / 100.0 * 500.0 * 1024.0 * 1024.0 * 1024.0) as u64,
+            used_space: (base_usage / 100.0 * 500.0 * 1024.0 * 1024.0 * 1024.0) as u64,
+            file_system: "APFS".to_string(),
+            read_bytes: io_activity * 2,
+            write_bytes: io_activity,
+            usage_percentage: base_usage,
+            is_removable: false,
+        },
+        // Secondary data disk
+        DiskMetrics {
+            name: "/dev/disk2s1".to_string(),
+            mount_point: "/Users".to_string(),
+            total_space: 1024 * 1024 * 1024 * 1024, // 1TB
+            available_space: ((100.0 - (base_usage - 20.0)) / 100.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0) as u64,
+            used_space: ((base_usage - 20.0) / 100.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0) as u64,
+            file_system: "APFS".to_string(),
+            read_bytes: io_activity / 2,
+            write_bytes: io_activity / 3,
+            usage_percentage: base_usage - 20.0,
+            is_removable: false,
+        },
+    ];
+    
+    // Occasionally add a removable disk
+    if (seed % 5) == 0 {
+        disk_metrics.push(DiskMetrics {
+            name: "/dev/disk3s1".to_string(),
+            mount_point: "/Volumes/USB Drive".to_string(),
+            total_space: 32 * 1024 * 1024 * 1024, // 32GB USB
+            available_space: 20 * 1024 * 1024 * 1024, // 20GB free
+            used_space: 12 * 1024 * 1024 * 1024, // 12GB used
+            file_system: "ExFAT".to_string(),
+            read_bytes: io_activity / 10,
+            write_bytes: io_activity / 15,
+            usage_percentage: 37.5,
+            is_removable: true,
+        });
+    }
+    
+    Ok(disk_metrics)
 }

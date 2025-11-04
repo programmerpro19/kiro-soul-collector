@@ -55,6 +55,22 @@ pub enum Commands {
     Snapshot,
     /// Show system information
     Info,
+    /// Run debug tests for percentage calculations
+    Debug,
+    /// Run performance benchmarks
+    Benchmark {
+        /// Number of iterations for each benchmark
+        #[arg(short, long, default_value = "100")]
+        iterations: usize,
+
+        /// Save results to file
+        #[arg(short, long)]
+        save: Option<String>,
+
+        /// Compare with previous benchmark results
+        #[arg(short, long)]
+        compare: Option<String>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, clap::ValueEnum)]

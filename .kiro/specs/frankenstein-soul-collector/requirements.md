@@ -52,15 +52,19 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is a system monitoring applic
 
 ### Requirement 3
 
-**User Story:** As a user, I want to see system metrics visualized in a web interface, so that I can monitor system health through an intuitive graphical display.
+**User Story:** As a user, I want to see comprehensive system metrics visualized in a responsive web interface, so that I can monitor complete system health through an intuitive graphical display that adapts to any screen size.
 
 #### Acceptance Criteria
 
-1. THE Soul_Collector_UI SHALL display real-time System_Metrics received from the WASM_Bridge_TS
-2. THE Soul_Collector_UI SHALL present CPU usage as animated percentage bars or graphs
-3. THE Soul_Collector_UI SHALL show memory usage with visual indicators for used and available space
-4. THE Soul_Collector_UI SHALL display network activity with real-time traffic indicators
-5. THE Soul_Collector_UI SHALL update all metric displays within 100 milliseconds of receiving new data
+1. THE Soul_Collector_UI SHALL display real-time System_Metrics received from the WASM_Bridge_TS including CPU, memory, disk usage, I/O statistics, network interface traffic, and GPU usage and memory
+2. THE Soul_Collector_UI SHALL present CPU usage as animated percentage bars or graphs for all processor cores
+3. THE Soul_Collector_UI SHALL show memory usage with visual indicators for used, available, and swap memory
+4. THE Soul_Collector_UI SHALL display disk usage and I/O statistics for all mounted drives with read/write activity indicators
+5. THE Soul_Collector_UI SHALL show network interface traffic with real-time bytes sent/received and packet statistics for all network interfaces
+6. THE Soul_Collector_UI SHALL display GPU usage and memory statistics when available with utilization percentages
+7. THE Soul_Collector_UI SHALL implement responsive design that adapts to any window size from mobile to desktop
+8. THE Soul_Collector_UI SHALL provide scrollable content areas when system information exceeds available viewport space
+9. THE Soul_Collector_UI SHALL update all metric displays within 100 milliseconds of receiving new data
 
 ### Requirement 4
 
@@ -102,18 +106,34 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is a system monitoring applic
 
 ### Requirement 7
 
-**User Story:** As a system administrator, I want to monitor individual application resource usage, so that I can identify which processes are consuming excessive system resources.
+**User Story:** As a system administrator, I want to monitor individual application resource usage in both CLI and web interface, so that I can identify which processes are consuming excessive system resources across all monitoring modes.
 
 #### Acceptance Criteria
 
 1. THE Soul_Core_RS SHALL collect Process_Metrics including CPU usage, memory consumption, and disk I/O for all running processes
 2. THE Soul_Core_RS SHALL identify processes exceeding configurable Resource_Threshold values for CPU, memory, or disk usage
 3. WHEN a process exceeds Resource_Threshold limits, THE Soul_Core_RS SHALL generate High_Usage_Alert events
-4. THE Soul_Collector_UI SHALL display a list of top resource-consuming applications ranked by usage percentage
-5. THE Soul_Collector_UI SHALL show High_Usage_Alert notifications with process name, resource type, and usage percentage
-6. THE Soul_Core_RS SHALL log Process_Metrics data to Metric_Log files with process identification and resource usage details
+4. THE Soul_Collector_UI SHALL display a comprehensive list of all running processes with resource usage details in a scrollable interface
+5. THE Soul_Collector_UI SHALL show top resource-consuming applications ranked by usage percentage with sortable columns
+6. THE Soul_Collector_UI SHALL display High_Usage_Alert notifications with process name, resource type, and usage percentage
+7. THE Soul_Collector_UI SHALL provide process filtering and search capabilities within the scrollable process list
+8. THE Soul_Core_RS SHALL log Process_Metrics data to Metric_Log files with process identification and resource usage details
 
 ### Requirement 8
+
+**User Story:** As a user, I want the web interface to show exactly the same comprehensive system information as the CLI tool with responsive design, so that I have feature parity between interfaces and can use the web UI on any device or window size.
+
+#### Acceptance Criteria
+
+1. THE Soul_Collector_UI SHALL display all system metrics available in the CLI_Interface including disk usage, I/O statistics, network interface traffic, GPU usage and memory
+2. THE Soul_Collector_UI SHALL show the same process monitoring information available in CLI mode with complete resource usage details
+3. THE Soul_Collector_UI SHALL implement responsive design that works seamlessly on mobile devices, tablets, and desktop screens
+4. THE Soul_Collector_UI SHALL provide horizontal and vertical scrolling when content exceeds viewport dimensions
+5. THE Soul_Collector_UI SHALL maintain CRT aesthetic effects and theme consistency across all responsive breakpoints
+6. THE Soul_Collector_UI SHALL adapt component layouts dynamically based on available screen space without losing functionality
+7. THE Soul_Collector_UI SHALL ensure all interactive elements remain accessible and usable across different screen sizes
+
+### Requirement 9
 
 **User Story:** As a developer and system administrator, I want comprehensive end-to-end testing that validates the complete system functionality from user perspective, so that I can ensure the application works correctly across all usage scenarios and deployment environments.
 
@@ -126,3 +146,4 @@ The Frankenstein Soul Collector: Data-Mancy Bridge is a system monitoring applic
 5. THE Testing_Framework SHALL test cross-platform compatibility by validating CLI functionality across different operating systems
 6. THE Testing_Framework SHALL verify performance requirements by measuring metric collection times, memory usage, and UI responsiveness
 7. THE Testing_Framework SHALL test error handling scenarios including WASM initialization failures, system access errors, and network connectivity issues
+8. THE Testing_Framework SHALL validate responsive design functionality across different viewport sizes and device orientations
