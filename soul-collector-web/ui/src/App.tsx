@@ -15,6 +15,17 @@ import {
 const AppContainer = styled(CRTScreen)<ThemedProps>`
   padding: 20px;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
+
+  /* Ensure proper scrolling on smaller screens */
+  @media (max-width: 768px) {
+    padding: 12px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 8px;
+  }
 `;
 
 // Header Section

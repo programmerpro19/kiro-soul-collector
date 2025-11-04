@@ -61,23 +61,24 @@ export const CRTButton = styled.button<ThemedProps>`
   cursor: pointer;
   transition: all 0.2s ease-in-out;
   text-shadow: ${props => props.theme.effects.phosphorGlow};
-  
+
   &:hover {
     border-color: ${props => props.theme.colors.accent};
     box-shadow: 0 0 10px ${props => props.theme.colors.glow};
-    animation: glitch ${props => props.theme.effects.glitchIntensity}s ease-in-out;
+    animation: glitch ${props => props.theme.effects.glitchIntensity}s
+      ease-in-out;
   }
-  
+
   &:focus {
     outline: 1px solid ${props => props.theme.colors.accent};
     outline-offset: 2px;
     box-shadow: 0 0 15px ${props => props.theme.colors.glow};
   }
-  
+
   &:active {
     transform: scale(0.98);
   }
-  
+
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -99,12 +100,12 @@ export const CRTInput = styled.input<ThemedProps>`
   padding: 8px 12px;
   transition: all 0.2s ease-in-out;
   text-shadow: ${props => props.theme.effects.phosphorGlow};
-  
+
   &::placeholder {
     color: ${props => props.theme.colors.secondary};
     opacity: 0.7;
   }
-  
+
   &:focus {
     outline: 1px solid ${props => props.theme.colors.accent};
     outline-offset: 2px;
@@ -116,31 +117,35 @@ export const CRTInput = styled.input<ThemedProps>`
 /**
  * CRT Container Component with Scanlines
  */
-export const CRTContainer = styled.div<ThemedProps & { withScanlines?: boolean }>`
+export const CRTContainer = styled.div<
+  ThemedProps & { withScanlines?: boolean }
+>`
   position: relative;
   padding: 20px;
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(1px);
-  
-  ${props => props.withScanlines && css`
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(
-        transparent 50%, 
-        ${props.theme.colors.scanline} 50%
-      );
-      background-size: 100% 4px;
-      pointer-events: none;
-      opacity: ${props.theme.effects.scanlineOpacity};
-      z-index: 1;
-    }
-  `}
+
+  ${props =>
+    props.withScanlines &&
+    css`
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          transparent 50%,
+          ${props.theme.colors.scanline} 50%
+        );
+        background-size: 100% 4px;
+        pointer-events: none;
+        opacity: ${props.theme.effects.scanlineOpacity};
+        z-index: 1;
+      }
+    `}
 `;
 
 /**
@@ -148,20 +153,23 @@ export const CRTContainer = styled.div<ThemedProps & { withScanlines?: boolean }
  */
 export const CRTScreen = styled.div<ThemedProps>`
   position: relative;
-  height: 100vh;
+  min-height: 100vh;
   background: ${props => props.theme.colors.background};
-  overflow: hidden;
-  
+  overflow-x: hidden;
+  overflow-y: auto;
+
   /* Screen flicker animation */
-  animation: screen-flicker ${props => props.theme.effects.flickerRate * 50}s infinite;
-  
+  animation: screen-flicker ${props => props.theme.effects.flickerRate * 50}s
+    infinite;
+
   @keyframes screen-flicker {
-    0%, 100% { 
-      opacity: 1; 
+    0%,
+    100% {
+      opacity: 1;
       filter: brightness(1);
     }
-    50% { 
-      opacity: 0.98; 
+    50% {
+      opacity: 0.98;
       filter: brightness(1.02);
     }
   }
@@ -176,7 +184,7 @@ export const CRTPanel = styled.div<ThemedProps>`
   padding: 16px;
   margin: 8px 0;
   position: relative;
-  
+
   &::after {
     content: '';
     position: absolute;
@@ -206,7 +214,7 @@ export const CRTProgressBar = styled.div<ThemedProps & { progress: number }>`
   background: rgba(0, 0, 0, 0.8);
   position: relative;
   overflow: hidden;
-  
+
   &::after {
     content: '';
     position: absolute;
@@ -227,14 +235,16 @@ export const CRTProgressBar = styled.div<ThemedProps & { progress: number }>`
 /**
  * CRT Alert Component
  */
-export const CRTAlert = styled.div<ThemedProps & { variant?: 'error' | 'warning' | 'success' }>`
+export const CRTAlert = styled.div<
+  ThemedProps & { variant?: 'error' | 'warning' | 'success' }
+>`
   padding: 12px 16px;
   border: 1px solid;
   margin: 8px 0;
   font-family: ${props => props.theme.typography.fontFamily};
   font-size: ${props => props.theme.typography.fontSize.medium};
   letter-spacing: ${props => props.theme.typography.letterSpacing};
-  
+
   ${props => {
     switch (props.variant) {
       case 'error':
@@ -274,11 +284,23 @@ export const CRTAlert = styled.div<ThemedProps & { variant?: 'error' | 'warning'
  */
 export const glitchAnimation = css`
   @keyframes glitch {
-    0% { transform: translate(0); }
-    20% { transform: translate(-2px, 2px); }
-    40% { transform: translate(-2px, -2px); }
-    60% { transform: translate(2px, 2px); }
-    80% { transform: translate(2px, -2px); }
-    100% { transform: translate(0); }
+    0% {
+      transform: translate(0);
+    }
+    20% {
+      transform: translate(-2px, 2px);
+    }
+    40% {
+      transform: translate(-2px, -2px);
+    }
+    60% {
+      transform: translate(2px, 2px);
+    }
+    80% {
+      transform: translate(2px, -2px);
+    }
+    100% {
+      transform: translate(0);
+    }
   }
 `;
