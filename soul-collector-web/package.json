@@ -19,7 +19,7 @@
   ],
   "scripts": {
     "setup": "npm run install:all && npm run build:wasm && npm run dev",
-    "build:wasm": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --release",
+    "build:wasm": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
     "build:wasm:dev": "cd ../soul-core-cli && npx wasm-pack build --dev --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
     "build:wasm:optimized": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
     "build:bridge": "npx npm run build --workspace=wasm-bridge",

@@ -54,16 +54,41 @@ run_with_timeout() {
     shift
     local cmd="$@"
     
-    if timeout "$timeout" bash -c "$cmd"; then
-        return 0
-    else
-        local exit_code=$?
-        if [ $exit_code -eq 124 ]; then
-            print_error "Command timed out after ${timeout}s: $cmd"
+    # Check if timeout command is available (Linux) or use gtimeout (macOS with coreutils)
+    if command -v timeout >/dev/null 2>&1; then
+        if timeout "$timeout" bash -c "$cmd"; then
+            return 0
         else
-            print_error "Command failed with exit code $exit_code: $cmd"
+            local exit_code=$?
+            if [ $exit_code -eq 124 ]; then
+                print_error "Command timed out after ${timeout}s: $cmd"
+            else
+                print_error "Command failed with exit code $exit_code: $cmd"
+            fi
+            return $exit_code
         fi
-        return $exit_code
+    elif command -v gtimeout >/dev/null 2>&1; then
+        if gtimeout "$timeout" bash -c "$cmd"; then
+            return 0
+        else
+            local exit_code=$?
+            if [ $exit_code -eq 124 ]; then
+                print_error "Command timed out after ${timeout}s: $cmd"
+            else
+                print_error "Command failed with exit code $exit_code: $cmd"
+            fi
+            return $exit_code
+        fi
+    else
+        # Fallback: run without timeout on macOS
+        print_warning "timeout command not available, running without timeout"
+        if bash -c "$cmd"; then
+            return 0
+        else
+            local exit_code=$?
+            print_error "Command failed with exit code $exit_code: $cmd"
+            return $exit_code
+        fi
     fi
 }
 
