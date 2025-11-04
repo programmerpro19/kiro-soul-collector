@@ -464,7 +464,7 @@ pub fn print_optimization_analysis(analysis: &OptimizationAnalysis) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::performance_benchmark::{BenchmarkResults, PerformanceSummary};
+    use crate::performance_benchmark::BenchmarkResults;
 
     #[test]
     fn test_bottleneck_classification() {

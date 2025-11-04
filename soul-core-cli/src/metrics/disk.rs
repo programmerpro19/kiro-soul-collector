@@ -2,9 +2,11 @@
 //!
 //! Collects disk usage and I/O statistics for all mounted drives.
 
-use crate::utils::percentage;
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
+
+#[cfg(not(target_arch = "wasm32"))]
+use crate::utils::percentage;
 
 #[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{DiskExt, System, SystemExt};
@@ -84,6 +86,7 @@ pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
 }
 
 /// Determine if a disk is likely removable based on its characteristics
+#[cfg(not(target_arch = "wasm32"))]
 fn is_removable_disk(name: &str, mount_point: &str) -> bool {
     let name_lower = name.to_lowercase();
     let mount_lower = mount_point.to_lowercase();

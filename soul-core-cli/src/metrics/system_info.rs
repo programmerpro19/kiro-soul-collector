@@ -7,8 +7,7 @@ use serde::{Deserialize, Serialize};
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[cfg(target_arch = "wasm32")]
-use js_sys::Date;
+
 #[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{ComponentExt, CpuExt, System, SystemExt};
 
@@ -132,6 +131,7 @@ fn get_system_temperature(system: &System) -> Option<f32> {
 }
 
 /// Get battery level if available
+#[cfg(not(target_arch = "wasm32"))]
 fn get_battery_level() -> Option<f32> {
     // sysinfo doesn't provide battery information directly
     // This could be enhanced with platform-specific battery detection
@@ -307,21 +307,16 @@ fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
         .map(|d| d.as_secs())
 }
 
-/// Get current timestamp in seconds - WASM implementation using browser APIs
-#[cfg(target_arch = "wasm32")]
-fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
-    Ok((Date::now() / 1000.0) as u64)
-}
+
 /// WASM version: Use browser APIs to get basic system information
 #[cfg(target_arch = "wasm32")]
 pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
-    use wasm_bindgen::prelude::*;
     use web_sys::window;
     
     let timestamp = js_sys::Date::now() as u64;
     
     // Get basic info from browser
-    let (user_agent, platform) = if let Some(window) = window() {
+    let (user_agent, _platform) = if let Some(window) = window() {
         let navigator = window.navigator();
         let user_agent = navigator.user_agent().unwrap_or_else(|_| "Unknown".to_string());
         let platform = navigator.platform().unwrap_or_else(|_| "Unknown".to_string());

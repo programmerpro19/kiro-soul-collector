@@ -3,12 +3,15 @@
  * Optimized process list with virtual scrolling and touch-friendly interactions
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import styled from 'styled-components';
-import { ThemeConfig } from '../../../styles/themes';
 import { media, spacing } from '../../../styles/responsive';
+import { ThemeConfig } from '../../../styles/themes';
+import {
+  MobileList,
+  ScrollableContainer,
+} from '../../common/ScrollableContainer';
 import { useTheme } from '../../themes/ThemeProvider';
-import { ScrollableContainer, MobileList } from '../../common/ScrollableContainer';
 
 /**
  * Process Data Interface
@@ -70,7 +73,7 @@ const ProcessListContainer = styled.div<{ theme: ThemeConfig }>`
     right: 0;
     bottom: 0;
     background: linear-gradient(
-      transparent 50%, 
+      transparent 50%,
       ${props => props.theme.colors.scanline} 50%
     );
     background-size: 100% 4px;
@@ -145,18 +148,25 @@ const SortControls = styled.div`
   }
 `;
 
-const SortButton = styled.button<{ 
+const SortButton = styled.button<{
   theme: ThemeConfig;
   $active: boolean;
 }>`
   padding: ${spacing.mobile.xs} ${spacing.mobile.sm};
-  background: ${props => props.$active ? 'rgba(0, 0, 0, 0.8)' : 'transparent'};
-  border: 1px solid ${props => props.$active ? props.theme.colors.primary : props.theme.colors.secondary};
-  color: ${props => props.$active ? props.theme.colors.primary : props.theme.colors.secondary};
+  background: ${props =>
+    props.$active ? 'rgba(0, 0, 0, 0.8)' : 'transparent'};
+  border: 1px solid
+    ${props =>
+      props.$active
+        ? props.theme.colors.primary
+        : props.theme.colors.secondary};
+  color: ${props =>
+    props.$active ? props.theme.colors.primary : props.theme.colors.secondary};
   font-family: ${props => props.theme.typography.fontFamily};
   font-size: ${props => props.theme.typography.fontSize.small};
   letter-spacing: ${props => props.theme.typography.letterSpacing};
-  text-shadow: ${props => props.$active ? props.theme.effects.phosphorGlow : 'none'};
+  text-shadow: ${props =>
+    props.$active ? props.theme.effects.phosphorGlow : 'none'};
   cursor: pointer;
   transition: all 0.2s ease-in-out;
   min-height: 32px;
@@ -174,7 +184,7 @@ const SortButton = styled.button<{
 /**
  * Process Item
  */
-const ProcessItem = styled.div<{ 
+const ProcessItem = styled.div<{
   theme: ThemeConfig;
   $status: string;
 }>`
@@ -212,22 +222,33 @@ const ProcessItem = styled.div<{
     width: 4px;
     background: ${props => {
       switch (props.$status) {
-        case 'Running': return '#44ff44';
-        case 'Sleeping': return '#ffff44';
-        case 'Stopped': return '#ff4444';
-        case 'Zombie': return '#ff8844';
-        default: return props.theme.colors.secondary;
+        case 'Running':
+          return '#44ff44';
+        case 'Sleeping':
+          return '#ffff44';
+        case 'Stopped':
+          return '#ff4444';
+        case 'Zombie':
+          return '#ff8844';
+        default:
+          return props.theme.colors.secondary;
       }
     }};
-    box-shadow: 0 0 8px ${props => {
-      switch (props.$status) {
-        case 'Running': return '#44ff4480';
-        case 'Sleeping': return '#ffff4480';
-        case 'Stopped': return '#ff444480';
-        case 'Zombie': return '#ff884480';
-        default: return props.theme.colors.glow;
-      }
-    }};
+    box-shadow: 0 0 8px
+      ${props => {
+        switch (props.$status) {
+          case 'Running':
+            return '#44ff4480';
+          case 'Sleeping':
+            return '#ffff4480';
+          case 'Stopped':
+            return '#ff444480';
+          case 'Zombie':
+            return '#ff884480';
+          default:
+            return props.theme.colors.glow;
+        }
+      }};
   }
 
   &:hover {
@@ -321,15 +342,16 @@ const ProcessStatLabel = styled.span<{ theme: ThemeConfig }>`
 /**
  * Process Stat Value
  */
-const ProcessStatValue = styled.span<{ 
+const ProcessStatValue = styled.span<{
   theme: ThemeConfig;
   $critical?: boolean;
 }>`
-  color: ${props => props.$critical ? '#ff4444' : props.theme.colors.primary};
+  color: ${props => (props.$critical ? '#ff4444' : props.theme.colors.primary)};
   font-family: ${props => props.theme.typography.fontFamily};
   font-size: ${props => props.theme.typography.fontSize.small};
   letter-spacing: ${props => props.theme.typography.letterSpacing};
-  text-shadow: ${props => props.$critical ? '0 0 8px #ff4444' : props.theme.effects.phosphorGlow};
+  text-shadow: ${props =>
+    props.$critical ? '0 0 8px #ff4444' : props.theme.effects.phosphorGlow};
   font-weight: bold;
 `;
 
@@ -387,10 +409,11 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
    * Handle sort change
    */
   const handleSortChange = (newSortBy: string) => {
-    const newSortOrder = newSortBy === localSortBy && localSortOrder === 'desc' ? 'asc' : 'desc';
+    const newSortOrder =
+      newSortBy === localSortBy && localSortOrder === 'desc' ? 'asc' : 'desc';
     setLocalSortBy(newSortBy);
     setLocalSortOrder(newSortOrder);
-    
+
     if (onSortChange) {
       onSortChange(newSortBy, newSortOrder);
     }
@@ -405,10 +428,12 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
     // Filter by search query
     if (localSearchQuery) {
       const query = localSearchQuery.toLowerCase();
-      filtered = processes.filter(process =>
-        process.name.toLowerCase().includes(query) ||
-        process.pid.toString().includes(query) ||
-        (process.commandLine && process.commandLine.toLowerCase().includes(query))
+      filtered = processes.filter(
+        process =>
+          process.name.toLowerCase().includes(query) ||
+          process.pid.toString().includes(query) ||
+          (process.commandLine &&
+            process.commandLine.toLowerCase().includes(query))
       );
     }
 
@@ -440,11 +465,11 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
       }
 
       if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return localSortOrder === 'asc' 
+        return localSortOrder === 'asc'
           ? aValue.localeCompare(bValue)
           : bValue.localeCompare(aValue);
       } else {
-        return localSortOrder === 'asc' 
+        return localSortOrder === 'asc'
           ? (aValue as number) - (bValue as number)
           : (bValue as number) - (aValue as number);
       }
@@ -494,28 +519,33 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
             $active={localSortBy === 'cpu'}
             onClick={() => handleSortChange('cpu')}
           >
-            CPU {localSortBy === 'cpu' && (localSortOrder === 'desc' ? '↓' : '↑')}
+            CPU{' '}
+            {localSortBy === 'cpu' && (localSortOrder === 'desc' ? '↓' : '↑')}
           </SortButton>
           <SortButton
             theme={themeConfig}
             $active={localSortBy === 'memory'}
             onClick={() => handleSortChange('memory')}
           >
-            MEM {localSortBy === 'memory' && (localSortOrder === 'desc' ? '↓' : '↑')}
+            MEM{' '}
+            {localSortBy === 'memory' &&
+              (localSortOrder === 'desc' ? '↓' : '↑')}
           </SortButton>
           <SortButton
             theme={themeConfig}
             $active={localSortBy === 'name'}
             onClick={() => handleSortChange('name')}
           >
-            NAME {localSortBy === 'name' && (localSortOrder === 'desc' ? '↓' : '↑')}
+            NAME{' '}
+            {localSortBy === 'name' && (localSortOrder === 'desc' ? '↓' : '↑')}
           </SortButton>
           <SortButton
             theme={themeConfig}
             $active={localSortBy === 'pid'}
             onClick={() => handleSortChange('pid')}
           >
-            PID {localSortBy === 'pid' && (localSortOrder === 'desc' ? '↓' : '↑')}
+            PID{' '}
+            {localSortBy === 'pid' && (localSortOrder === 'desc' ? '↓' : '↑')}
           </SortButton>
         </SortControls>
       </ProcessListHeader>
@@ -528,7 +558,7 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
         overscan={5}
       >
         <MobileList itemMinHeight="80px">
-          {filteredAndSortedProcesses.map((process) => (
+          {filteredAndSortedProcesses.map(process => (
             <ProcessItem
               key={process.pid}
               theme={themeConfig}
@@ -536,18 +566,14 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
               onClick={() => handleProcessSelect(process)}
             >
               <ProcessHeader>
-                <ProcessName theme={themeConfig}>
-                  {process.name}
-                </ProcessName>
-                <ProcessPID theme={themeConfig}>
-                  PID: {process.pid}
-                </ProcessPID>
+                <ProcessName theme={themeConfig}>{process.name}</ProcessName>
+                <ProcessPID theme={themeConfig}>PID: {process.pid}</ProcessPID>
               </ProcessHeader>
 
               <ProcessStats>
                 <ProcessStatItem>
                   <ProcessStatLabel theme={themeConfig}>CPU</ProcessStatLabel>
-                  <ProcessStatValue 
+                  <ProcessStatValue
                     theme={themeConfig}
                     $critical={process.cpuUsage >= 80}
                   >
@@ -556,8 +582,10 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
                 </ProcessStatItem>
 
                 <ProcessStatItem>
-                  <ProcessStatLabel theme={themeConfig}>MEMORY</ProcessStatLabel>
-                  <ProcessStatValue 
+                  <ProcessStatLabel theme={themeConfig}>
+                    MEMORY
+                  </ProcessStatLabel>
+                  <ProcessStatValue
                     theme={themeConfig}
                     $critical={process.memoryPercentage >= 80}
                   >
@@ -566,7 +594,9 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
                 </ProcessStatItem>
 
                 <ProcessStatItem>
-                  <ProcessStatLabel theme={themeConfig}>STATUS</ProcessStatLabel>
+                  <ProcessStatLabel theme={themeConfig}>
+                    STATUS
+                  </ProcessStatLabel>
                   <ProcessStatValue theme={themeConfig}>
                     {process.status}
                   </ProcessStatValue>
@@ -574,7 +604,9 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
 
                 {process.threadCount && (
                   <ProcessStatItem>
-                    <ProcessStatLabel theme={themeConfig}>THREADS</ProcessStatLabel>
+                    <ProcessStatLabel theme={themeConfig}>
+                      THREADS
+                    </ProcessStatLabel>
                     <ProcessStatValue theme={themeConfig}>
                       {process.threadCount}
                     </ProcessStatValue>
@@ -583,16 +615,21 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
               </ProcessStats>
 
               {/* Disk I/O Stats */}
-              {(process.diskUsage.readBytesPerSec > 0 || process.diskUsage.writeBytesPerSec > 0) && (
+              {(process.diskUsage.readBytesPerSec > 0 ||
+                process.diskUsage.writeBytesPerSec > 0) && (
                 <ProcessStats style={{ marginTop: spacing.mobile.xs }}>
                   <ProcessStatItem>
-                    <ProcessStatLabel theme={themeConfig}>READ</ProcessStatLabel>
+                    <ProcessStatLabel theme={themeConfig}>
+                      READ
+                    </ProcessStatLabel>
                     <ProcessStatValue theme={themeConfig}>
                       {formatBytesPerSec(process.diskUsage.readBytesPerSec)}
                     </ProcessStatValue>
                   </ProcessStatItem>
                   <ProcessStatItem>
-                    <ProcessStatLabel theme={themeConfig}>WRITE</ProcessStatLabel>
+                    <ProcessStatLabel theme={themeConfig}>
+                      WRITE
+                    </ProcessStatLabel>
                     <ProcessStatValue theme={themeConfig}>
                       {formatBytesPerSec(process.diskUsage.writeBytesPerSec)}
                     </ProcessStatValue>
@@ -605,14 +642,18 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
       </ScrollableContainer>
 
       {filteredAndSortedProcesses.length === 0 && (
-        <div style={{ 
-          padding: spacing.mobile.xl, 
-          textAlign: 'center',
-          position: 'relative',
-          z-index: 2
-        }}>
+        <div
+          style={{
+            padding: spacing.mobile.xl,
+            textAlign: 'center',
+            position: 'relative',
+            zIndex: 2,
+          }}
+        >
           <div className="crt-text">
-            {localSearchQuery ? 'No processes match your search' : 'No processes available'}
+            {localSearchQuery
+              ? 'No processes match your search'
+              : 'No processes available'}
           </div>
         </div>
       )}

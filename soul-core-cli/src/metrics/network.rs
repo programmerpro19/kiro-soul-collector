@@ -83,6 +83,7 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
 
 /// Estimate interface speed based on interface name patterns
 /// This is a heuristic approach since sysinfo doesn't provide speed on all platforms
+#[cfg(not(target_arch = "wasm32"))]
 fn estimate_interface_speed(interface_name: &str) -> Option<u64> {
     let name_lower = interface_name.to_lowercase();
 

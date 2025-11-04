@@ -51,6 +51,7 @@ pub fn collect_gpu_metrics() -> Result<GpuMetrics, SoulCollectorError> {
 }
 
 /// Attempt to detect integrated GPU (Intel, AMD APU, Apple Silicon)
+#[cfg(not(target_arch = "wasm32"))]
 fn detect_integrated_gpu() -> Result<GpuMetrics, SoulCollectorError> {
     // Check for Apple Silicon GPU
     #[cfg(target_os = "macos")]
@@ -76,6 +77,7 @@ fn detect_integrated_gpu() -> Result<GpuMetrics, SoulCollectorError> {
 }
 
 /// Attempt to detect discrete GPU (NVIDIA, AMD)
+#[cfg(not(target_arch = "wasm32"))]
 fn detect_discrete_gpu() -> Result<GpuMetrics, SoulCollectorError> {
     // Check for NVIDIA GPU
     if let Ok(gpu) = detect_nvidia_gpu() {
@@ -137,6 +139,7 @@ fn estimate_apple_gpu_memory() -> u64 {
 }
 
 /// Detect Intel integrated GPU
+#[cfg(not(target_arch = "wasm32"))]
 fn detect_intel_gpu() -> Result<GpuMetrics, SoulCollectorError> {
     // Intel GPU detection is complex and platform-specific
     // This is a placeholder implementation
@@ -146,6 +149,7 @@ fn detect_intel_gpu() -> Result<GpuMetrics, SoulCollectorError> {
 }
 
 /// Detect AMD APU (integrated graphics)
+#[cfg(not(target_arch = "wasm32"))]
 fn detect_amd_apu() -> Result<GpuMetrics, SoulCollectorError> {
     // AMD APU detection would require platform-specific APIs
     Err(SoulCollectorError::SystemMetricsError(
@@ -154,6 +158,7 @@ fn detect_amd_apu() -> Result<GpuMetrics, SoulCollectorError> {
 }
 
 /// Detect NVIDIA GPU
+#[cfg(not(target_arch = "wasm32"))]
 fn detect_nvidia_gpu() -> Result<GpuMetrics, SoulCollectorError> {
     // NVIDIA GPU detection would typically use NVML (NVIDIA Management Library)
     // This would require the nvidia-ml-py equivalent for Rust or direct NVML bindings
@@ -163,6 +168,7 @@ fn detect_nvidia_gpu() -> Result<GpuMetrics, SoulCollectorError> {
 }
 
 /// Detect AMD discrete GPU
+#[cfg(not(target_arch = "wasm32"))]
 fn detect_amd_gpu() -> Result<GpuMetrics, SoulCollectorError> {
     // AMD GPU detection would require ROCm or similar AMD-specific APIs
     Err(SoulCollectorError::SystemMetricsError(
