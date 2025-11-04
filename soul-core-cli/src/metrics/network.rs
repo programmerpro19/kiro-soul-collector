@@ -2,9 +2,32 @@
 //!
 //! Collects network interface traffic statistics including bytes and packets.
 
-use super::NetworkMetrics;
 use crate::SoulCollectorError;
+use serde::{Deserialize, Serialize};
 use sysinfo::{NetworkExt, System, SystemExt};
+
+/// Network interface metrics structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NetworkMetrics {
+    /// Network interface name
+    pub interface_name: String,
+    /// Total bytes received
+    pub bytes_received: u64,
+    /// Total bytes transmitted
+    pub bytes_transmitted: u64,
+    /// Total packets received
+    pub packets_received: u64,
+    /// Total packets transmitted
+    pub packets_transmitted: u64,
+    /// Receive errors count
+    pub errors_received: u64,
+    /// Transmit errors count
+    pub errors_transmitted: u64,
+    /// Whether the interface is currently up
+    pub is_up: bool,
+    /// Interface speed in bits per second (if available)
+    pub speed_bps: Option<u64>,
+}
 
 /// Collect network interface statistics for all active interfaces
 ///

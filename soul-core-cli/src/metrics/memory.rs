@@ -2,9 +2,30 @@
 //!
 //! Collects system memory usage including RAM and swap statistics.
 
-use super::MemoryMetrics;
 use crate::SoulCollectorError;
+use serde::{Deserialize, Serialize};
 use sysinfo::{System, SystemExt};
+
+/// Memory usage metrics structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MemoryMetrics {
+    /// Total physical memory in bytes
+    pub total: u64,
+    /// Used physical memory in bytes
+    pub used: u64,
+    /// Available physical memory in bytes
+    pub available: u64,
+    /// Free physical memory in bytes
+    pub free: u64,
+    /// Total swap memory in bytes
+    pub swap_total: u64,
+    /// Used swap memory in bytes
+    pub swap_used: u64,
+    /// Free swap memory in bytes
+    pub swap_free: u64,
+    /// Memory usage percentage (0.0 to 100.0)
+    pub usage_percentage: f32,
+}
 
 /// Collect memory usage statistics
 ///

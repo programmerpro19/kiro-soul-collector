@@ -6,11 +6,7 @@ use crate::metrics::SystemMetrics;
 use crate::process::ProcessMetrics;
 use crate::SoulCollectorError;
 
-impl From<std::io::Error> for SoulCollectorError {
-    fn from(error: std::io::Error) -> Self {
-        SoulCollectorError::SystemMetricsError(format!("IO error: {}", error))
-    }
-}
+
 
 /// Display system metrics in table format
 pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollectorError> {
@@ -43,7 +39,7 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
 
     // CPU Usage
     term.write_line(&format!("{}", style("CPU Usage:").bold().cyan()))?;
-    let overall_cpu = metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32;
+    let overall_cpu = metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
     term.write_line(&format!("  Overall: {:.1}%", overall_cpu))?;
     for (i, usage) in metrics.cpu_usage.iter().enumerate() {
         let bar = create_progress_bar(*usage, 20);
@@ -55,7 +51,7 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
     term.write_line(&format!("{}", style("Memory Usage:").bold().cyan()))?;
     let memory_gb = metrics.memory.total as f64 / 1_073_741_824.0;
     let used_gb = metrics.memory.used as f64 / 1_073_741_824.0;
-    let memory_bar = create_progress_bar(metrics.memory.usage_percentage, 20);
+    let memory_bar = create_progress_bar(metrics.memory.usage_percentage as f64, 20);
     term.write_line(&format!("  Total: {:.2} GB", memory_gb))?;
     term.write_line(&format!("  Used:  {:.2} GB", used_gb))?;
     term.write_line(&format!(
@@ -70,7 +66,7 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
         for disk in &metrics.disk {
             let disk_gb = disk.total_space as f64 / 1_073_741_824.0;
             let used_gb = disk.used_space as f64 / 1_073_741_824.0;
-            let disk_bar = create_progress_bar(disk.usage_percentage, 20);
+            let disk_bar = create_progress_bar(disk.usage_percentage as f64, 20);
             term.write_line(&format!(
                 "  {}: {} {:.1}% ({:.2}/{:.2} GB)",
                 disk.mount_point, disk_bar, disk.usage_percentage, used_gb, disk_gb
@@ -103,7 +99,7 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
         term.write_line(&format!("{}", style("GPU Information:").bold().cyan()))?;
         let gpu_memory_gb = gpu.memory_total as f64 / 1_073_741_824.0;
         let gpu_used_gb = gpu.memory_used as f64 / 1_073_741_824.0;
-        let gpu_bar = create_progress_bar(gpu.utilization, 20);
+        let gpu_bar = create_progress_bar(gpu.utilization as f64, 20);
         term.write_line(&format!("  Name: {}", gpu.name))?;
         term.write_line(&format!(
             "  Utilization: {} {:.1}%",
@@ -230,7 +226,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
 
     // CPU Usage with enhanced colors
     term.write_line(&format!("{}", style("🔥 CPU Usage").bold().cyan()))?;
-    let overall_cpu = metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32;
+    let overall_cpu = metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
     let cpu_color = get_usage_color(overall_cpu);
     term.write_line(&format!(
         "  {} {} {}",
@@ -264,7 +260,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
     let memory_gb = metrics.memory.total as f64 / 1_073_741_824.0;
     let used_gb = metrics.memory.used as f64 / 1_073_741_824.0;
     let available_gb = metrics.memory.available as f64 / 1_073_741_824.0;
-    let memory_color = get_usage_color(metrics.memory.usage_percentage);
+    let memory_color = get_usage_color(metrics.memory.usage_percentage as f64);
 
     term.write_line(&format!(
         "  {} {:.2} GB",
@@ -274,7 +270,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
     term.write_line(&format!(
         "  {} {} {:.2} GB",
         style("Used:").bold(),
-        create_colored_progress_bar(metrics.memory.usage_percentage, 30),
+        create_colored_progress_bar(metrics.memory.usage_percentage as f64, 30),
         style(format!("{:.2}", used_gb)).fg(memory_color).bold()
     ))?;
     term.write_line(&format!(
@@ -291,12 +287,12 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         } else {
             0.0
         };
-        let swap_color = get_usage_color(swap_usage as f32);
+        let swap_color = get_usage_color(swap_usage);
 
         term.write_line(&format!(
             "  {} {} {:.2} GB / {:.2} GB",
             style("Swap:").bold(),
-            create_colored_progress_bar(swap_usage as f32, 20),
+            create_colored_progress_bar(swap_usage, 20),
             style(format!("{:.2}", swap_used_gb)).fg(swap_color),
             style(format!("{:.2}", swap_gb)).dim()
         ))?;
@@ -309,12 +305,12 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         for disk in &metrics.disk {
             let disk_gb = disk.total_space as f64 / 1_073_741_824.0;
             let used_gb = disk.used_space as f64 / 1_073_741_824.0;
-            let disk_color = get_usage_color(disk.usage_percentage);
+            let disk_color = get_usage_color(disk.usage_percentage as f64);
 
             term.write_line(&format!(
                 "  {} {} {:.1}% ({:.1}/{:.1} GB)",
                 style(format!("{}:", &disk.mount_point)).bold(),
-                create_colored_progress_bar(disk.usage_percentage, 25),
+                create_colored_progress_bar(disk.usage_percentage as f64, 25),
                 style(format!("{:.1}", disk.usage_percentage))
                     .fg(disk_color)
                     .bold(),
@@ -364,7 +360,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         term.write_line(&format!("{}", style("🎮 GPU Information").bold().cyan()))?;
         let gpu_memory_gb = gpu.memory_total as f64 / 1_073_741_824.0;
         let gpu_used_gb = gpu.memory_used as f64 / 1_073_741_824.0;
-        let gpu_color = get_usage_color(gpu.utilization);
+        let gpu_color = get_usage_color(gpu.utilization as f64);
 
         term.write_line(&format!(
             "  {} {}",
@@ -374,7 +370,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         term.write_line(&format!(
             "  {} {} {:.1}%",
             style("Usage:").bold(),
-            create_colored_progress_bar(gpu.utilization, 25),
+            create_colored_progress_bar(gpu.utilization as f64, 25),
             style(format!("{:.1}", gpu.utilization))
                 .fg(gpu_color)
                 .bold()
@@ -425,8 +421,8 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
 }
 
 /// Create progress bar for resource usage
-pub fn create_progress_bar(usage: f32, max_width: usize) -> String {
-    let filled_width = ((usage / 100.0) * max_width as f32) as usize;
+pub fn create_progress_bar(usage: f64, max_width: usize) -> String {
+    let filled_width = ((usage / 100.0) * max_width as f64) as usize;
     let filled_width = filled_width.min(max_width);
     let empty_width = max_width - filled_width;
 
@@ -446,8 +442,8 @@ pub fn create_progress_bar(usage: f32, max_width: usize) -> String {
 }
 
 /// Create colored progress bar with gradient effect
-pub fn create_colored_progress_bar(usage: f32, max_width: usize) -> String {
-    let filled_width = ((usage / 100.0) * max_width as f32) as usize;
+pub fn create_colored_progress_bar(usage: f64, max_width: usize) -> String {
+    let filled_width = ((usage / 100.0) * max_width as f64) as usize;
     let filled_width = filled_width.min(max_width);
     let empty_width = max_width - filled_width;
 
@@ -469,8 +465,8 @@ pub fn create_colored_progress_bar(usage: f32, max_width: usize) -> String {
 }
 
 /// Create mini progress bar for compact display
-pub fn create_mini_progress_bar(usage: f32, max_width: usize) -> String {
-    let filled_width = ((usage / 100.0) * max_width as f32) as usize;
+pub fn create_mini_progress_bar(usage: f64, max_width: usize) -> String {
+    let filled_width = ((usage / 100.0) * max_width as f64) as usize;
     let filled_width = filled_width.min(max_width);
     let empty_width = max_width - filled_width;
 
@@ -484,7 +480,7 @@ pub fn create_mini_progress_bar(usage: f32, max_width: usize) -> String {
 }
 
 /// Get color based on usage percentage
-pub fn get_usage_color(usage: f32) -> console::Color {
+pub fn get_usage_color(usage: f64) -> console::Color {
     if usage < 30.0 {
         console::Color::Green
     } else if usage < 60.0 {
@@ -584,7 +580,7 @@ pub fn display_enhanced_process_table(
     // Process entries with color coding
     for process in processes_to_show {
         let memory_mb = process.memory_usage as f64 / 1_048_576.0;
-        let cpu_color = get_usage_color(process.cpu_usage);
+        let cpu_color = get_usage_color(process.cpu_usage as f64);
         let memory_color = if memory_mb > 1000.0 {
             console::Color::Red
         } else if memory_mb > 500.0 {
@@ -601,7 +597,7 @@ pub fn display_enhanced_process_table(
             crate::process::ProcessStatus::Unknown => style("Unknown").dim(),
         };
 
-        let cpu_bar = create_mini_progress_bar(process.cpu_usage, 8);
+        let cpu_bar = create_mini_progress_bar(process.cpu_usage as f64, 8);
 
         term.write_line(&format!(
             "{:<8} {:<25} {:<10} {:<12} {:<10} {}",

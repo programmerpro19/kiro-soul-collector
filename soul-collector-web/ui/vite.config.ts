@@ -1,6 +1,6 @@
-import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
+import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -15,8 +15,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom'],
-          wasm: ['soul-collector-wasm-bridge']
+          vendor: ['react', 'react-dom']
         }
       }
     }
@@ -46,8 +45,7 @@ export default defineConfig({
 
   // Dependency optimization
   optimizeDeps: {
-    include: ['react', 'react-dom', 'styled-components'],
-    exclude: ['soul-collector-wasm-bridge']
+    include: ['react', 'react-dom', 'styled-components']
   },
 
   // WASM support

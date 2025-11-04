@@ -1,37 +1,39 @@
 /**
  * Soul Collector WASM Bridge
- * 
+ *
  * TypeScript bridge layer for integrating the Rust WASM core with React components.
  * Provides type-safe interfaces and handles serialization between JavaScript and WASM.
  */
 
 // Re-export main bridge interface and implementation
-export { 
-  WasmBridgeImpl,
+export {
   WasmBridgeError,
-  createWasmBridge,
+  WasmBridgeImpl,
+  clearDiagnosticLogs,
   createDefaultWasmBridgeConfig,
-  handleWasmCall
-} from './wasm-loader';
+  createWasmBridge,
+  getDiagnosticLogs,
+  handleWasmCall,
+} from "./wasm-loader.js";
 
 // Re-export all type definitions
 export type {
-  SystemMetrics,
-  MetricsMetadata,
-  ProcessMetrics,
+  DiskMetrics,
+  DiskUsage,
+  GpuMetrics,
   HighUsageAlert,
   MemoryMetrics,
-  DiskMetrics,
+  MetricsMetadata,
   NetworkMetrics,
-  GpuMetrics,
-  SystemInfo,
-  DiskUsage,
+  ProcessMetrics,
   ProcessStatus,
-  ResourceType,
-  ResourceThreshold,
-  ResourceLog,
   ResourceEventType,
-  WasmError,
+  ResourceLog,
+  ResourceThreshold,
+  ResourceType,
+  SystemInfo,
+  SystemMetrics,
+  WasmBridge,
   WasmBridgeConfig,
-  WasmBridge
-} from './types';
+  WasmError,
+} from "./types.js";

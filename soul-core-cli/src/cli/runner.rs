@@ -163,7 +163,7 @@ pub async fn run_monitoring_loop(
                 // CSV output for monitoring (basic implementation)
                 println!("timestamp,cpu_avg,memory_used_gb,memory_percent");
                 let cpu_avg =
-                    metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32;
+                    metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
                 let memory_gb = metrics.memory.used as f64 / 1_073_741_824.0;
                 println!(
                     "{},{:.2},{:.2},{:.1}",
@@ -246,7 +246,7 @@ pub async fn take_snapshot(
             // System metrics
             println!(
                 "cpu,overall_usage,{:.2},percent,{}",
-                metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32,
+                metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64,
                 metrics.timestamp
             );
 

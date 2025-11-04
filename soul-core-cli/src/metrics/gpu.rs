@@ -6,8 +6,27 @@
 //! on all systems. This implementation provides basic detection and can be
 //! enhanced with platform-specific GPU libraries in the future.
 
-use super::GpuMetrics;
 use crate::SoulCollectorError;
+use serde::{Deserialize, Serialize};
+
+/// GPU metrics structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GpuMetrics {
+    /// GPU name/model
+    pub name: String,
+    /// Used GPU memory in bytes
+    pub memory_used: u64,
+    /// Total GPU memory in bytes
+    pub memory_total: u64,
+    /// GPU utilization percentage (0.0 to 100.0)
+    pub utilization: f32,
+    /// GPU temperature in Celsius (if available)
+    pub temperature: Option<f32>,
+    /// GPU power usage in watts (if available)
+    pub power_usage: Option<f32>,
+    /// GPU clock speed in MHz (if available)
+    pub clock_speed: Option<u32>,
+}
 
 /// Collect GPU usage and memory statistics
 ///

@@ -2,10 +2,39 @@
 //!
 //! Collects general system information including OS, kernel, hostname, and uptime.
 
-use super::SystemInfo;
 use crate::SoulCollectorError;
+use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
 use sysinfo::{ComponentExt, CpuExt, System, SystemExt};
+
+/// System information structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SystemInfo {
+    /// Operating system name
+    pub os_name: String,
+    /// Operating system version
+    pub os_version: String,
+    /// Kernel version
+    pub kernel_version: String,
+    /// System hostname
+    pub hostname: String,
+    /// System uptime in seconds
+    pub uptime: u64,
+    /// Boot time as Unix timestamp
+    pub boot_time: u64,
+    /// Number of CPU cores
+    pub cpu_count: u32,
+    /// CPU architecture
+    pub cpu_arch: String,
+    /// Number of running processes
+    pub process_count: u32,
+    /// System load average [1min, 5min, 15min] (if available)
+    pub load_average: Option<[f64; 3]>,
+    /// System temperature in Celsius (if available)
+    pub temperature: Option<f32>,
+    /// Battery level percentage (if available)
+    pub battery_level: Option<f32>,
+}
 
 /// Collect comprehensive system information
 ///

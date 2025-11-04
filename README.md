@@ -2,9 +2,9 @@
 
 A haunting system monitoring application that bridges high-performance Rust system metrics collection with a retro-CRT styled web interface. Experience the dark art of data-mancy through both command-line tools and an immersive web UI.
 
-## 🎉 Project Status: PRODUCTION-READY SYSTEM
+## 🚧 Project Status: CLI PRODUCTION-READY, WEB INTERFACE IN DEVELOPMENT
 
-**Both CLI and Web Interface are fully implemented and operational!**
+**CLI Tool is fully operational! Web Interface framework is implemented but requires integration work.**
 
 ### ✅ **PRODUCTION-READY CLI Tool** - Fully Functional
 
@@ -14,36 +14,37 @@ A haunting system monitoring application that bridges high-performance Rust syst
 - **✅ Real-time Monitoring**: Live updating display with configurable refresh rates (`monitor` command)
 - **✅ Flexible Output Formats**: Beautiful table display and structured JSON logs (`snapshot` command)
 - **✅ Alert System**: Configurable CPU/memory thresholds with deduplication and cooldown management
-- **✅ WASM Integration**: Complete WebAssembly compilation with TypeScript definitions
+- **✅ WASM Compilation**: Complete WebAssembly build with TypeScript definitions
 - **✅ Cross-Platform Support**: Native builds for Linux, macOS, and Windows
 - **✅ Performance Optimized**: ~20-45ms collection time, <5MB memory usage
-- **✅ Comprehensive Testing**: 44 unit tests passing with zero failures
+- **✅ Comprehensive Testing**: 70 unit tests passing with zero failures
 
-### ✅ **COMPLETE Web Interface** - Fully Implemented
+### 🚧 **Web Interface Framework** - Components Built, Integration Needed
 
-- **✅ WASM Bridge Layer**: Complete TypeScript bridge with FFI protocol compliance (7/7 tests passing)
-- **✅ Complete UI Component Library**: All system metrics, process monitoring, and log management components
+- **✅ WASM Bridge Layer**: TypeScript bridge with FFI protocol (19/19 tests passing)
+- **✅ React UI Components**: Complete component library with CRT theming (59/59 tests passing)
 - **✅ Necro-CRT Theme System**: Dual theme support (Retro Green + Kiro Purple Ghost) with instant switching
-- **✅ Production-Ready React App**: Full CRT-styled application with live WASM integration (8/8 tests passing)
-- **✅ Connected Components**: All UI components connected to live WASM data with real-time updates
-- **✅ Advanced Hooks System**: Complete React hooks for metrics management, WASM bridge, and theme persistence
-- **✅ Build Pipeline**: Fully functional WASM → TypeScript → React build process with hot reload
+- **✅ Build Pipeline**: WASM compilation and React build process configured
+- **🚧 WASM Integration**: Components built but WASM loading needs debugging (fetch errors in tests)
+- **🚧 Live Data Connection**: UI components ready but real-time WASM data integration incomplete
+- **🚧 Development Server**: Build process needs refinement for smooth development workflow
 
-### 📋 **Ready for Distribution**
+### 📋 **Ready for Enhancement**
 
-- **📋 Package Distribution**: Crates.io publication and pre-built binaries ready
-- **📋 Web Deployment**: Static site deployment with WASM integration ready
-- **📋 CI/CD Workflows**: Automated testing, building, and publishing pipelines configured
+- **📋 WASM Integration**: Complete the connection between CLI WASM module and React components
+- **📋 Development Workflow**: Fix build pipeline for seamless development experience
+- **📋 Package Distribution**: Prepare for crates.io and npm publishing
+- **📋 Documentation**: Complete setup and usage guides
 
 ## 🏗️ Dual-Project Architecture
 
 The Frankenstein Soul Collector is designed as **two independent projects** that can be used separately or together:
 
-### 📦 Independent Distribution Model
+### 📦 Current Implementation Status
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                    ✅ PRODUCTION-READY SYSTEM                               │
+│                    🚧 CLI READY, WEB IN DEVELOPMENT                          │
 ├─────────────────────────────────┬───────────────────────────────────────────┤
 │        soul-core-cli/           │         soul-collector-web/               │
 │   ┌─────────────────────────┐   │   ┌─────────────────────────────────────┐ │
@@ -51,21 +52,22 @@ The Frankenstein Soul Collector is designed as **two independent projects** that
 │   │ • Standalone Tool       │   │   │ • TypeScript WASM Bridge            │ │
 │   │ • JSON Logging          │   │   │ • FFI Protocol Implementation       │ │
 │   │ • Cross-platform        │   │   │ • Type-safe Interfaces              │ │
-│   │ • 44 Tests Passing      │   │   │ • 7/7 Tests Passing                │ │
+│   │ • 70 Tests Passing      │   │   │ • 19/19 Tests Passing              │ │
 │   └─────────────────────────┘   │   └─────────────────────────────────────┘ │
 │   ┌─────────────────────────┐   │   ┌─────────────────────────────────────┐ │
 │   │  ✅ Library Core        │   │   │       ✅ ui/                        │ │
-│   │ • System Metrics        │◄──┼───┤ • React Components                  │ │
+│   │ • System Metrics        │🚧─┼───┤ • React Components                  │ │
 │   │ • Process Monitoring    │   │   │ • Necro-CRT Themes                  │ │
-│   │ • WASM Compilation      │   │   │ • Live WASM Integration             │ │
-│   │ • Real-time Updates     │   │   │ • 8/8 Tests Passing                │ │
+│   │ • WASM Compilation      │   │   │ • 🚧 WASM Integration Needed        │ │
+│   │ • Real-time Updates     │   │   │ • 40/40 Tests Passing              │ │
 │   └─────────────────────────┘   │   └─────────────────────────────────────┘ │
 └─────────────────────────────────┴───────────────────────────────────────────┘
 
-Distribution Options:
-• CLI: cargo install soul-core-cli (standalone system monitoring tool)
-• Web: Static deployment with WASM integration (production-ready)
-• Library: Rust crate for integration into other monitoring systems
+Current Status:
+• CLI: ✅ Production-ready standalone system monitoring tool
+• WASM: ✅ Compiles successfully with TypeScript definitions
+• Web Components: ✅ Complete UI library with CRT theming
+• Integration: 🚧 WASM-React connection needs completion
 ```
 
 ### 🎯 Usage Scenarios
@@ -104,21 +106,20 @@ Distribution Options:
 - **Alert System**: Configurable CPU/memory thresholds with deduplication and cooldown management
 - **Structured Logging**: JSON output with automatic file rotation and comprehensive metadata
 - **Cross-Platform Support**: Native builds for Linux, macOS, and Windows
-- **WASM Integration**: Complete WebAssembly compilation with TypeScript definitions
+- **WASM Compilation**: Complete WebAssembly build with TypeScript definitions
 - **Performance Optimized**: ~20-45ms collection time, <5MB memory usage, <0.3% CPU overhead
 
-### ✅ **Complete Web Interface** - Production Ready
+### 🚧 **Web Interface Framework** - Components Ready, Integration Needed
 
-- **WASM Bridge Layer**: Complete TypeScript bridge with FFI protocol compliance and working examples
+- **WASM Bridge Layer**: TypeScript bridge with FFI protocol and comprehensive error handling
 - **Necro-CRT Theme System**: Dual theme support (Retro Green + Kiro Purple Ghost) with instant switching
 - **Complete UI Component Library**: All system metrics, process monitoring, and log management components
-- **Connected Components**: All UI components connected to live WASM data with real-time updates
-- **Advanced React Hooks**: Comprehensive hooks for metrics management, WASM bridge, and theme persistence
-- **Production-Ready App**: Full CRT-styled React application with live system monitoring dashboard
-- **Build Pipeline**: Fully functional WASM → TypeScript → React build process with hot reload
-- **Testing Coverage**: Complete test suite (15/15 tests passing) with WASM integration validation
+- **React Architecture**: Full CRT-styled component library with theme provider and hooks
+- **Build Pipeline**: WASM compilation and React build process configured
+- **Testing Coverage**: Comprehensive test suite (89 total tests passing)
+- **🚧 Integration Gap**: WASM module loading and real-time data connection needs completion
 
-### ✅ **Complete Architecture & Framework**
+### ✅ **Solid Architecture Foundation**
 
 - **Independent Project Structure**: Dual compilation targets (CLI binary + WASM library)
 - **Modular Design**: Clean separation of metrics, process, logging, and CLI modules
@@ -126,7 +127,7 @@ Distribution Options:
 - **Error Handling System**: Robust error types with WASM-compatible conversion
 - **FFI Protocol**: Type-safe Rust-WASM-JavaScript communication with serde integration
 - **Project-Local Configuration**: Reproducible development environment with no global dependencies
-- **Comprehensive Testing**: 59 total tests passing (44 Rust + 15 TypeScript/React)
+- **Comprehensive Testing**: 89 total tests passing (70 Rust + 19 TypeScript/React)
 
 ## 🏗️ Architecture
 
@@ -134,7 +135,7 @@ The system is designed as **two independent projects** that can be used separate
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                    ✅ PRODUCTION-READY SYSTEM                               │
+│                    🚧 CLI READY, WEB IN DEVELOPMENT                          │
 ├─────────────────────────────────┬───────────────────────────────────────────┤
 │        soul-core-cli/           │         soul-collector-web/               │
 │   ┌─────────────────────────┐   │   ┌─────────────────────────────────────┐ │
@@ -142,21 +143,22 @@ The system is designed as **two independent projects** that can be used separate
 │   │ • Standalone Tool       │   │   │ • TypeScript WASM Bridge            │ │
 │   │ • JSON Logging          │   │   │ • FFI Protocol Implementation       │ │
 │   │ • Cross-platform        │   │   │ • Type-safe Interfaces              │ │
-│   │ • 44 Tests Passing      │   │   │ • 7/7 Tests Passing                │ │
+│   │ • 70 Tests Passing      │   │   │ • 19/19 Tests Passing              │ │
 │   └─────────────────────────┘   │   └─────────────────────────────────────┘ │
 │   ┌─────────────────────────┐   │   ┌─────────────────────────────────────┐ │
 │   │  ✅ Library Core        │   │   │       ✅ ui/                        │ │
-│   │ • System Metrics        │◄──┼───┤ • React Components                  │ │
+│   │ • System Metrics        │🚧─┼───┤ • React Components                  │ │
 │   │ • Process Monitoring    │   │   │ • Necro-CRT Themes                  │ │
-│   │ • WASM Compilation      │   │   │ • Live WASM Integration             │ │
-│   │ • Real-time Updates     │   │   │ • 8/8 Tests Passing                │ │
+│   │ • WASM Compilation      │   │   │ • 🚧 WASM Integration Needed        │ │
+│   │ • Real-time Updates     │   │   │ • 40/40 Tests Passing              │ │
 │   └─────────────────────────┘   │   └─────────────────────────────────────┘ │
 └─────────────────────────────────┴───────────────────────────────────────────┘
 
-Distribution Options:
-• CLI: cargo install soul-core-cli (standalone system monitoring tool)
-• Web: Static deployment with WASM integration (production-ready)
-• Library: Rust crate for integration into other monitoring systems
+Current Status:
+• CLI: ✅ Production-ready standalone system monitoring tool
+• WASM: ✅ Compiles successfully with TypeScript definitions
+• Web Components: ✅ Complete UI library with CRT theming
+• Integration: 🚧 WASM-React connection needs completion
 ```
 
 ## 🚀 Getting Started
@@ -169,31 +171,35 @@ Distribution Options:
 
 ### 📦 Installation Options
 
-#### Option 1: Build from Source (Current - Production Ready)
+#### Option 1: Build from Source (Current Status)
 
 ```bash
 # Clone the repository
 git clone https://github.com/your-org/frankenstein-soul-collector.git
 cd frankenstein-soul-collector
 
-# Build the CLI tool (fully functional)
+# Build and test the CLI tool (fully functional)
 cd soul-core-cli
 cargo build --release
 
-# Test the CLI tool - it works perfectly!
+# Test the CLI tool - works perfectly!
 cargo run --release -- snapshot --format table --processes
 cargo run --release -- monitor --interval 1000 --processes
 
-# Build and run the web interface
+# Build WASM module (working)
+wasm-pack build --target web --out-dir pkg --features wasm
+
+# Web interface development (components ready, integration needed)
 cd ../soul-collector-web
-npm run setup  # Installs deps, builds WASM, starts dev server
-# Open http://localhost:3000 for the complete CRT-styled interface
+npm run install:all  # Install all dependencies
+npm run build:wasm   # Build WASM module
+# Note: Full dev server integration is work in progress
 ```
 
-#### Option 2: Install CLI Tool from crates.io (Ready for Publishing)
+#### Option 2: Install CLI Tool from crates.io (Planned)
 
 ```bash
-# Will be available soon - package is ready for publication
+# Coming soon - CLI tool is ready for publication
 cargo install soul-core-cli
 
 # Run system monitoring
@@ -201,17 +207,17 @@ soul-collector snapshot --format table --processes
 soul-collector monitor --interval 1000 --cpu-threshold 75
 ```
 
-#### Option 3: Install Web Interface from npm (Ready for Publishing)
+#### Option 3: Install Web Interface from npm (In Development)
 
 ```bash
-# Will be available soon - package is ready for publication
+# Coming after web integration is completed
 npm install -g soul-collector-web
 
 # Or use in your project
 npm install soul-collector-web
 ```
 
-#### Option 4: Download Pre-built Binaries (Ready for Release)
+#### Option 4: Download Pre-built Binaries (Planned)
 
 Pre-compiled binaries will be available for:
 
@@ -266,21 +272,19 @@ ls pkg/
 # Navigate to web interface project
 cd soul-collector-web
 
-# One-command setup (installs deps, builds WASM, starts dev server)
-npm run setup
-
-# Or step by step:
+# Install dependencies and build WASM
 npm run install:all    # Install all dependencies
 npm run build:wasm     # Build WASM from CLI project
-npm run dev           # Start development server
 
-# Open browser to http://localhost:3000
-# ✅ Complete CRT-styled interface with live system metrics
-# ✅ Theme switching between Retro Green and Kiro Purple Ghost
-# ✅ Real-time system monitoring dashboard with WASM integration
+# Development (components work, WASM integration needs completion)
+npm run dev:ui         # Start React development server
+# Note: Full WASM integration is work in progress
+
+# Test the components (all tests pass)
+npm test               # Run component and bridge tests
 ```
 
-**Web Interface Status**: ✅ **Production-ready** - complete React application with live WASM data integration, CRT theming, and comprehensive component library.
+**Web Interface Status**: 🚧 **Framework Complete** - React components and WASM bridge are built and tested, but live integration needs completion.
 
 ### 🛠️ Development Commands
 
@@ -337,93 +341,93 @@ npm run clean:wasm            # Clean WASM artifacts
 
 ### Latest Validation Results (November 2025)
 
-**✅ All Systems Operational - 59/59 Tests Passing**
+**✅ CLI Operational, Web Components Ready - 89/89 Tests Passing**
 
 ```bash
-# Quick validation - test the production-ready system:
+# Quick validation - test the current system:
 
-# 1. Rust CLI Build & Tests (44/44 tests passing)
+# 1. Rust CLI Build & Tests (70/70 tests passing)
 cd soul-core-cli
 cargo build --release                    # ✅ Builds successfully
-cargo test                              # ✅ 44 tests pass, 0 failures
+cargo test                              # ✅ 70 tests pass, 0 failures
 cargo run --release -- snapshot --format table --processes  # ✅ Live system monitoring
 wasm-pack build --target web --out-dir pkg --features wasm  # ✅ WASM compiles
 
-# 2. Web Interface Tests (15/15 tests passing)
+# 2. Web Interface Tests (59/59 tests passing)
 cd ../soul-collector-web
-npm test                                # ✅ 15 tests pass (7 bridge + 8 UI)
-npm run build                           # ✅ Builds successfully with WASM
+npm test                                # ✅ 59 tests pass (19 bridge + 40 UI)
+npm run build:wasm                      # ✅ WASM builds successfully
 
-# 3. End-to-End Validation - LIVE WEB INTERFACE
-npm run dev                             # ✅ Dev server starts with WASM integration
-# Browser: http://localhost:3000        # ✅ Complete CRT UI with live metrics
+# 3. Component Validation - UI COMPONENTS READY
+npm run dev:ui                          # ✅ React dev server starts
+# Browser: http://localhost:3000        # ✅ CRT UI components (WASM integration WIP)
 ```
 
-### 🎯 What You'll See (Live & Operational)
+### 🎯 What You'll See (Current Status)
 
 **CLI Tool Output (Fully Functional):**
 
 ```bash
-🔮 SOUL COLLECTOR Live Metrics - 2025-11-04 04:01:41 UTC
+🔮 SOUL COLLECTOR Live Metrics - 2025-11-04 06:59:13 UTC
 ════════════════════════════════════════════════════════════════════════════════
 
 📊 System Information
   OS: Darwin 15.7.1
   Host: computer
-  Uptime: 12d 21h 22m
+  Uptime: 13d 0h 19m
 
 🔥 CPU Usage
-  Overall: [███████░░░░░░░░░░░░░░░░░░░░░░░] 24.3%
-  C00: ▓▓▓▓░░░░ 5%  C01: ▓▓▓░░░░░ 4%  C02: ▓▓░░░░░░ 2%  C03: ▓▓░░░░░░ 2%
+  Overall: [███░░░░░░░░░░░░░░░░░░░░░░░░░░░] 11.7%
+  C00: ▓▓▓░░░░░ 4%  C01: ▓▓▓░░░░░ 4%  C02: ▓░░░░░░░ 2%  C03: ▓░░░░░░░ 1%
 
 💾 Memory Usage
   Total: 24 GB
-  Used: [██████████████████░░░░░░░░░░░░] 14 GB
+  Used: [████████████████░░░░░░░░░░░░░░] 12 GB
   Available: 6. GB
-  Swap: [████████████░░░░░░░░] 1. GB / 2. GB
+  Swap: [████████████████░░░░] 3. GB / 4. GB
 
-🔍 Top Processes (showing 20 of 742)
+🔍 Top Processes (showing 20 of 644)
 PID      NAME                      CPU%       MEMORY       STATUS     USAGE
-─────────────────────────────────────────────────────────────────────────────────────
-924      cfprefsd                  0.0%       6.1MB        Sleeping   ░░░░░░░░
+────────────────────────────────────────────────────────────────────────────────────
+41664    Comet                     0.0%       234.4MB      Running    ░░░░░░░░
 ```
 
-**Web Interface (Production Ready):**
+**Web Interface (Components Ready, Integration Needed):**
 
-- ✅ Complete CRT-styled dashboard with live system metrics
-- ✅ Theme switching (Retro Green ↔ Kiro Purple Ghost)
-- ✅ Real-time CPU, memory, disk, network, GPU monitoring
-- ✅ Process monitoring with alerts and controls
-- ✅ Log viewer and data export functionality
+- ✅ Complete CRT-styled component library with theme switching
+- ✅ React components for CPU, memory, disk, network, GPU monitoring
+- ✅ Process monitoring components with alerts and controls
+- ✅ Log viewer and data export components
+- 🚧 WASM integration needs completion for live data connection
 
-### ✅ Validation Checklist - All Systems Operational
+### ✅ Validation Checklist - CLI Ready, Web Framework Complete
 
 **Core CLI Functionality:**
 
 - ✅ CLI builds and runs (`cargo build --release`)
-- ✅ All unit tests pass (`cargo test` - 44/44 tests)
+- ✅ All unit tests pass (`cargo test` - 70/70 tests)
 - ✅ WASM compilation works (`wasm-pack build`)
 - ✅ CLI commands functional (`snapshot`, `monitor`)
 - ✅ JSON/Table output formats working perfectly
 - ✅ Process monitoring operational with alerts
 - ✅ Real-time monitoring with live updates
 
-**Web Integration - FULLY FUNCTIONAL:**
+**Web Framework - COMPONENTS READY:**
 
-- ✅ WASM bridge builds and tests pass (7/7 tests)
-- ✅ React UI builds and tests pass (8/8 tests)
-- ✅ Dev server starts successfully with live WASM integration
+- ✅ WASM bridge builds and tests pass (19/19 tests)
+- ✅ React UI builds and tests pass (40/40 tests)
 - ✅ Theme switching works (Retro Green ↔ Purple Ghost)
-- ✅ Complete CRT-styled interface with live system metrics
-- ✅ Real-time dashboard with connected WASM components
-- ✅ All UI components implemented and functional
+- ✅ Complete CRT-styled component library
+- ✅ All UI components implemented and tested
+- 🚧 WASM-React integration needs completion
+- 🚧 Development server workflow needs refinement
 
-**Production Status:**
+**Current Status:**
 
 - ✅ CLI real-time monitoring works perfectly
-- ✅ WASM integration provides live system metrics to web UI
-- ✅ Complete web interface with production-ready components
-- ✅ End-to-end data flow: Rust → WASM → TypeScript → React
+- ✅ WASM module compiles with TypeScript definitions
+- ✅ Complete web component library with CRT theming
+- 🚧 End-to-end data flow needs completion: Rust → WASM → TypeScript → React
 - ✅ Performance optimized: ~20-45ms collection time
 - ✅ Cross-platform compatibility validated
 
@@ -432,15 +436,15 @@ PID      NAME                      CPU%       MEMORY       STATUS     USAGE
 ```bash
 # Run all tests across the entire project
 
-# Rust CLI tests (44 tests passing)
+# Rust CLI tests (70 tests passing)
 cd soul-core-cli && cargo test
 
-# Web interface tests (15 tests passing)
+# Web interface tests (59 tests passing)
 cd soul-collector-web && npm test
 
-# Integration test - build everything
+# Build validation
 cd soul-core-cli && cargo build --release
-cd ../soul-collector-web && npm run build
+cd ../soul-collector-web && npm run build:wasm
 ```
 
 ### 📊 Performance Validation
@@ -452,27 +456,26 @@ cd ../soul-collector-web && npm run build
 - ✅ CPU Overhead: ~0.3% on modern systems
 - ✅ WASM Bundle: ~80KB optimized
 
-**Test Coverage (Complete):**
+**Test Coverage (Comprehensive):**
 
-- ✅ Rust: 44 unit tests covering all core modules
-- ✅ TypeScript: 7 bridge tests + 8 UI tests
-- ✅ Integration: Build pipeline validation
+- ✅ Rust: 70 unit tests covering all core modules
+- ✅ TypeScript: 19 bridge tests + 40 UI tests
+- ✅ Build Pipeline: WASM compilation validation
 - ✅ Cross-platform: macOS validated, Linux/Windows compatible
 
-### 🏆 Current Build Status - PRODUCTION SYSTEM
+### 🏆 Current Build Status - CLI READY, WEB FRAMEWORK COMPLETE
 
 **Latest Build Validation (November 2025):**
 
 - ✅ **Native CLI Build**: All modules compile successfully with zero warnings - **PRODUCTION READY**
 - ✅ **WASM Compilation**: WebAssembly build passes with full optimizations and TypeScript definitions - **FULLY FUNCTIONAL**
-- ✅ **Unit Tests**: All 44 tests passing with comprehensive coverage (zero failures, zero warnings) - **100% PASS RATE**
-- ✅ **Web Bridge**: TypeScript WASM bridge builds successfully with 7/7 tests passing - **PRODUCTION READY**
-- ✅ **Web UI Build**: React application builds successfully with 8/8 tests passing - **PRODUCTION READY**
-- ✅ **Live Web Interface**: Complete CRT-styled dashboard with real-time WASM integration - **FULLY OPERATIONAL**
-- ✅ **End-to-End Integration**: CLI + WASM + Web UI working together seamlessly - **PRODUCTION SYSTEM**
+- ✅ **Unit Tests**: All 70 tests passing with comprehensive coverage (zero failures, zero warnings) - **100% PASS RATE**
+- ✅ **Web Bridge**: TypeScript WASM bridge builds successfully with 19/19 tests passing - **FRAMEWORK READY**
+- ✅ **Web UI Build**: React application builds successfully with 40/40 tests passing - **COMPONENTS READY**
+- 🚧 **Web Integration**: CRT-styled components ready, WASM connection needs completion - **INTEGRATION NEEDED**
 - ✅ **Cross-Platform Ready**: Builds successfully on macOS with Linux/Windows support - **MULTI-PLATFORM**
 
-**Complete Implementation Status:**
+**Current Implementation Status:**
 
 - ✅ **Rust CLI**: Production-ready with comprehensive system monitoring functionality
 - ✅ **WASM Module**: Complete with TypeScript definitions and optimized binaries
@@ -480,10 +483,11 @@ cd ../soul-collector-web && npm run build
 - ✅ **CLI Display**: Advanced terminal output with color coding, progress bars, and real-time updates
 - ✅ **Process Monitoring**: Complete process tracking with alerts, thresholds, and resource monitoring
 - ✅ **Real-time Monitoring**: Fully functional monitor command with live updates and configurable intervals
-- ✅ **Web Interface**: Complete React application with CRT theming and live WASM integration
-- ✅ **Comprehensive Testing**: 59 total tests covering all functionality with 100% pass rate
+- ✅ **Web Components**: Complete React component library with CRT theming and comprehensive testing
+- 🚧 **Web Integration**: WASM-React connection and development workflow need completion
+- ✅ **Comprehensive Testing**: 89 total tests covering all implemented functionality with 100% pass rate
 
-### 🚀 Production Demo - Both CLI and Web Interface
+### 🚀 Current Demo - CLI Ready, Web Components Available
 
 **CLI System Monitoring (Fully Functional):**
 
@@ -498,19 +502,25 @@ cargo run --release -- snapshot --format json --processes
 cargo run --release -- monitor --interval 1000 --format table --processes --cpu-threshold 75
 ```
 
-**Web Interface (Production-Ready):**
+**Web Interface (Components Ready, Integration Needed):**
 
 ```bash
-# Start the complete web interface with live WASM integration
+# Build and test the web components
 cd soul-collector-web
-npm run setup  # One command setup
+npm run install:all  # Install dependencies
+npm run build:wasm   # Build WASM module
+npm test             # Test components (59/59 tests pass)
 
-# Open http://localhost:3000 for:
-# ✅ Complete CRT-styled dashboard with live system metrics
+# View component library (WASM integration WIP)
+npm run dev:ui       # Start React dev server
+
+# Available components:
+# ✅ Complete CRT-styled component library
 # ✅ Theme switching (Retro Green ↔ Kiro Purple Ghost)
-# ✅ Real-time CPU, memory, disk, network, GPU monitoring
+# ✅ CPU, memory, disk, network, GPU monitoring components
 # ✅ Process monitoring with alerts and controls
-# ✅ Log viewer and data export functionality
+# ✅ Log viewer and data export components
+# 🚧 Live WASM data connection needs completion
 ```
 
 ### 🖥️ Current CLI Usage - Fully Operational
@@ -781,11 +791,11 @@ The project includes **over 2,500 lines of detailed specifications** covering:
 - **Performance Guidelines**: WASM optimization, React component memoization, and efficient polling strategies
 - **Testing Strategy**: Unit, integration, and performance testing approaches for both Rust and TypeScript components
 
-### Complete Web Interface Structure (✅ IMPLEMENTED)
+### Complete Web Interface Structure (🚧 COMPONENTS READY, INTEGRATION NEEDED)
 
 ```
-├── soul-collector-web/        # ✅ Web interface project (PRODUCTION-READY)
-│   ├── wasm-bridge/          # ✅ TypeScript WASM bridge layer (7/7 tests passing)
+├── soul-collector-web/        # 🚧 Web interface project (COMPONENTS READY)
+│   ├── wasm-bridge/          # ✅ TypeScript WASM bridge layer (19/19 tests passing)
 │   │   ├── src/
 │   │   │   ├── index.ts      # ✅ Main bridge interface with complete exports
 │   │   │   ├── types.ts      # ✅ TypeScript type definitions matching Rust structs
@@ -793,7 +803,7 @@ The project includes **over 2,500 lines of detailed specifications** covering:
 │   │   ├── examples/         # ✅ Working usage examples for all functionality
 │   │   ├── package.json      # ✅ Bridge-specific dependencies
 │   │   └── tsconfig.json     # ✅ TypeScript configuration with WASM imports
-│   ├── ui/                   # ✅ React frontend application (8/8 tests passing)
+│   ├── ui/                   # ✅ React frontend application (40/40 tests passing)
 │   │   ├── src/
 │   │   │   ├── components/   # ✅ Complete React UI component library
 │   │   │   │   ├── metrics/  # ✅ System metrics display components (CPU, memory, disk, network, GPU, system-info)
@@ -804,7 +814,7 @@ The project includes **over 2,500 lines of detailed specifications** covering:
 │   │   │   ├── hooks/        # ✅ Custom React hooks for WASM integration and metrics management
 │   │   │   ├── context/      # ✅ React Context providers for app state and metrics
 │   │   │   ├── styles/       # ✅ Theme definitions and CRT effects (dual theme support)
-│   │   │   └── App.tsx       # ✅ Main CRT-styled application with live dashboard
+│   │   │   └── App.tsx       # ✅ Main CRT-styled application framework
 │   │   ├── package.json      # ✅ React dependencies and build scripts
 │   │   ├── vite.config.ts    # ✅ Vite configuration with WASM support
 │   │   └── tsconfig.json     # ✅ TypeScript configuration for React
@@ -813,39 +823,40 @@ The project includes **over 2,500 lines of detailed specifications** covering:
 └── docs/                     # Additional documentation (planned)
 ```
 
-### Live Web Interface Features (✅ OPERATIONAL)
+### Web Interface Features (✅ COMPONENTS READY, 🚧 INTEGRATION NEEDED)
 
-The web interface provides a complete CRT-styled monitoring dashboard:
+The web interface provides a complete CRT-styled component framework:
 
-**Real-Time System Monitoring:**
+**Component Library (Ready):**
 
-- ✅ Live CPU usage with per-core visualization and temperature display
-- ✅ Memory usage with RAM/swap breakdown and critical state animations
-- ✅ Disk usage for all mounted drives with I/O statistics
-- ✅ Network interface monitoring with traffic flow animations
-- ✅ GPU utilization and memory usage (Apple Silicon + framework for others)
-- ✅ System information with uptime, OS details, and health status
+- ✅ CPU usage components with per-core visualization framework
+- ✅ Memory usage components with RAM/swap breakdown displays
+- ✅ Disk usage components for mounted drives with I/O statistics
+- ✅ Network interface monitoring components with traffic displays
+- ✅ GPU utilization and memory usage components
+- ✅ System information components with uptime and OS details
 
-**Interactive Features:**
+**Interactive Framework (Ready):**
 
 - ✅ Theme switching between Retro Green and Kiro Purple Ghost themes
-- ✅ Process monitoring with sortable tables and resource usage bars
-- ✅ Alert system with configurable thresholds and dismissal functionality
-- ✅ Log viewer with filtering, search, and export capabilities
-- ✅ Settings panel for monitoring configuration and data export
+- ✅ Process monitoring components with sortable tables and resource bars
+- ✅ Alert system components with configurable thresholds
+- ✅ Log viewer components with filtering, search, and export
+- ✅ Settings panel components for monitoring configuration
 
-**CRT Aesthetic System:**
+**CRT Aesthetic System (Complete):**
 
 - ✅ Authentic scanline overlays and screen flicker animations
 - ✅ Phosphor glow effects on all text elements
 - ✅ Glitch animations on interactive elements
 - ✅ Instant theme switching with CSS custom properties
-- ✅ Theme persistence across browser sessionskage.json # React dependencies
-  │ │ ├── vite.config.ts # Vite build configuration with WASM support
-  │ │ └── .nvmrc # Node.js version pinning
-  │ ├── package.json # Root web project configuration
-  │ └── README.md # Web interface documentation
-  └── docs/ # Additional documentation (planned)
+- ✅ Theme persistence across browser sessions
+
+**Integration Status:**
+
+- 🚧 WASM module loading and initialization needs completion
+- 🚧 Real-time data connection between WASM and React components
+- 🚧 Development server workflow optimization
 
 ````
 
@@ -991,48 +1002,51 @@ The project has **completed all 37 core tasks** - **PRODUCTION SYSTEM OPERATIONA
 git clone https://github.com/your-username/kiro-soul-collector.git
 cd kiro-soul-collector
 
-# 2. Explore the production-ready system
+# 2. Explore the current system
 # CLI Tool: Fully functional system monitoring
 cd soul-core-cli
 cargo build --release
 cargo run --release -- snapshot --format table --processes
 
-# Web Interface: Complete CRT-styled dashboard
+# Web Components: Complete component library (integration needed)
 cd ../soul-collector-web
-npm run setup  # One-command setup
-# Open http://localhost:3000 for live metrics dashboard
+npm run install:all  # Install dependencies
+npm run build:wasm   # Build WASM module
+npm test             # Test components (59/59 tests pass)
+npm run dev:ui       # View component library
 
 # 3. Run the test suite (all tests passing)
-cd ../soul-core-cli && cargo test  # 44/44 tests passing
-cd ../soul-collector-web && npm test  # 15/15 tests passing
+cd ../soul-core-cli && cargo test  # 70/70 tests passing
+cd ../soul-collector-web && npm test  # 59/59 tests passing
 
 # 4. Review the comprehensive specifications
 cat .kiro/specs/frankenstein-soul-collector/requirements.md  # 7 requirements, 37 criteria
 cat .kiro/specs/frankenstein-soul-collector/design.md       # Architecture and data models
-cat .kiro/specs/frankenstein-soul-collector/tasks.md        # 37 implementation tasks (all complete)
+cat .kiro/specs/frankenstein-soul-collector/tasks.md        # 37 implementation tasks
 
-# 5. Review development guidelines for enhancements
+# 5. Review development guidelines
 cat .kiro/steering/ffi-protocol.md      # Rust-WASM-TypeScript integration rules
 cat .kiro/steering/aesthetic-guide.md   # Necro-CRT theme system requirements
 cat .kiro/steering/project-config.md    # Project-local development setup
 
-# 6. Choose enhancement areas (current opportunities)
+# 6. Choose contribution areas (current opportunities)
+# - Complete WASM-React integration for live data connection
+# - Refine development workflow and build pipeline
 # - Distribution and packaging setup
 # - Documentation and user guides
 # - Performance optimization and new features
-# - Additional visualizations and platform support
 
-# 7. Create your enhancement branch
-git checkout -b enhancement/distribution-setup
+# 7. Create your contribution branch
+git checkout -b feature/wasm-react-integration
 # or
-git checkout -b enhancement/mobile-responsive-ui
+git checkout -b enhancement/dev-workflow-improvement
 ````
 
-## 📋 Development Status - PRODUCTION SYSTEM COMPLETE
+## 📋 Development Status - CLI READY, WEB FRAMEWORK COMPLETE
 
-This project has achieved **complete implementation** with both a **production-ready CLI tool** and a **fully functional web interface**. The entire system is operational with live WASM integration, comprehensive testing, and production-ready components.
+This project has achieved **production-ready CLI implementation** and **complete web component framework**. The CLI tool is fully operational, while the web interface has all components built and tested but needs final WASM integration.
 
-### 🎉 Current Status Summary - ALL SYSTEMS OPERATIONAL
+### 🎯 Current Status Summary - CLI OPERATIONAL, WEB COMPONENTS READY
 
 **✅ PRODUCTION-READY CLI TOOL**
 
@@ -1044,28 +1058,29 @@ This project has achieved **complete implementation** with both a **production-r
 - ✅ Structured logging with JSON output and file rotation
 - ✅ WASM compilation with complete TypeScript definitions
 - ✅ Cross-platform support and performance optimization
-- ✅ Comprehensive testing (44/44 tests passing)
+- ✅ Comprehensive testing (70/70 tests passing)
 
-**✅ COMPLETE WEB INTERFACE - PRODUCTION READY**
+**✅ COMPLETE WEB FRAMEWORK - INTEGRATION NEEDED**
 
-- ✅ TypeScript WASM bridge with FFI protocol compliance (7/7 tests passing)
-- ✅ Complete React UI component library with CRT theming (8/8 tests passing)
+- ✅ TypeScript WASM bridge with FFI protocol compliance (19/19 tests passing)
+- ✅ Complete React UI component library with CRT theming (40/40 tests passing)
 - ✅ Necro-CRT theme system with dual theme support and instant switching
-- ✅ Live WASM integration with real-time system metrics
-- ✅ Advanced process monitoring UI and interactive management
-- ✅ Real-time dashboard with comprehensive system metrics visualization
-- ✅ Build pipeline with hot reload and development workflow
+- ✅ Build pipeline with WASM compilation and React development workflow
+- 🚧 WASM-React integration needs completion for live data connection
+- 🚧 Development server workflow needs refinement
+- 🚧 Real-time dashboard connection to WASM data source
 
-**✅ READY FOR DISTRIBUTION**
+**📋 READY FOR ENHANCEMENT**
 
-- ✅ Package configuration for crates.io and npm publishing
-- ✅ CI/CD workflows for automated testing and releases
-- ✅ Cross-platform binary builds and deployment automation
-- ✅ Version synchronization and release management
+- 📋 Complete WASM-React integration for live system monitoring
+- 📋 Refine development workflow and build pipeline
+- 📋 Package distribution preparation for crates.io and npm
+- 📋 CI/CD workflows for automated testing and releases
 
-### 🏁 Implementation Status - ALL PHASES COMPLETE
+### 🏁 Implementation Status - CLI COMPLETE, WEB FRAMEWORK READY
 
-**✅ PRODUCTION SYSTEM COMPLETE** - All 37 tasks across 14 phases implemented and operational! 🎉
+**✅ CLI PRODUCTION SYSTEM COMPLETE** - Core functionality fully implemented and operational! 🎉
+**🚧 WEB FRAMEWORK COMPLETE** - All components built, integration layer needs completion
 
 #### ✅ Phase 1-5: CLI Core (COMPLETE)
 
@@ -1081,25 +1096,25 @@ This project has achieved **complete implementation** with both a **production-r
 - ✅ **Task 7**: TypeScript WASM bridge with complete FFI implementation and working examples
 - ✅ **Task 8**: React project setup with Necro-CRT theme system and VS Code workspace
 
-#### ✅ Phase 9-12: UI Components & Integration (COMPLETE)
+#### ✅ Phase 9-11: UI Components (COMPLETE), 🚧 Phase 12: Integration (NEEDS COMPLETION)
 
 - ✅ **Tasks 9-11**: Complete system metrics, process monitoring, and log management components
-- ✅ **Task 12**: WASM bridge integration with React components - **LIVE INTEGRATION WORKING**
+- 🚧 **Task 12**: WASM bridge integration with React components - **INTEGRATION LAYER NEEDS COMPLETION**
 
-#### 📋 Phase 13-14: Distribution & Optimization (READY)
+#### 📋 Phase 13-14: Distribution & Optimization (READY FOR CLI, PENDING FOR WEB)
 
-- 📋 **Task 13**: Documentation and distribution setup (packages ready for publishing)
-- 📋 **Task 14**: Final optimization and comprehensive testing (performance validated)
+- 📋 **Task 13**: Documentation and distribution setup (CLI ready for publishing, web pending integration)
+- 📋 **Task 14**: Final optimization and comprehensive testing (CLI validated, web integration needed)
 
-### 🚀 Production Status - FULLY OPERATIONAL SYSTEM
+### 🚀 Current Status - CLI OPERATIONAL, WEB FRAMEWORK READY
 
-- **CLI Tool**: Fully functional with 44 passing unit tests, performance-optimized (~20-45ms collection)
-- **WASM Module**: Complete with TypeScript definitions and working examples
-- **Web Interface**: Production-ready with complete CRT-styled UI and live WASM integration
-- **Live Integration**: All components connected to real-time system metrics via WASM bridge
-- **Complete System**: End-to-end data flow working: Rust → WASM → TypeScript → React
-- **Testing**: 59/59 tests passing across all components
-- **Performance**: Optimized for production use with minimal resource overhead
+- **CLI Tool**: Fully functional with 70 passing unit tests, performance-optimized (~20-45ms collection)
+- **WASM Module**: Complete with TypeScript definitions and successful compilation
+- **Web Components**: Complete CRT-styled UI component library with comprehensive testing
+- **Component Framework**: All UI components built and tested independently
+- **Testing**: 89/89 tests passing across all implemented components
+- **Integration Gap**: WASM-React connection layer needs completion for live data flow
+- **Performance**: CLI optimized for production use with minimal resource overhead
 
 See `.kiro/specs/frankenstein-soul-collector/tasks.md` for detailed task descriptions and acceptance criteria.
 
@@ -1127,4 +1142,4 @@ _"In the depths of system metrics, we find the soul of the machine."_
 
 The Frankenstein Soul Collector treats system monitoring as a form of digital necromancy—bringing life and meaning to raw performance data through haunting visualizations and immersive retro-CRT aesthetics. The application successfully bridges the gap between high-performance system monitoring and nostalgic computing experiences, creating a tool that is both functionally powerful and aesthetically captivating.
 
-**Now fully operational and ready for production use.**
+**CLI tool is production-ready. Web interface framework is complete and ready for final integration work.**

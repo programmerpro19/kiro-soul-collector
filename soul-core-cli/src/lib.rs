@@ -14,27 +14,18 @@ use std::sync::{
 };
 
 pub mod cli;
+pub mod error;
 pub mod logging;
 pub mod metrics;
 pub mod process;
 
 // Re-export core types for library users
+pub use error::SoulCollectorError;
 pub use logging::{LogConfig, MetricLogger};
 pub use metrics::{DiskMetrics, MemoryMetrics, NetworkMetrics, SystemMetrics};
 pub use process::{HighUsageAlert, ProcessMetrics, ResourceThreshold};
 
-/// Core error type for the Soul Collector system
-#[derive(Debug, Clone, thiserror::Error)]
-pub enum SoulCollectorError {
-    #[error("System metrics collection failed: {0}")]
-    SystemMetricsError(String),
-    #[error("Serialization error: {0}")]
-    SerializationError(String),
-    #[error("Process monitoring error: {0}")]
-    ProcessingError(String),
-    #[error("Resource threshold exceeded: {0}")]
-    ThresholdExceededError(String),
-}
+
 
 /// Resource logging event structure for FFI protocol compliance
 #[cfg(target_arch = "wasm32")]
@@ -75,24 +66,7 @@ const PROCESSING_THRESHOLD_MS: u32 = 100; // 100ms processing time threshold
 #[cfg(target_arch = "wasm32")]
 const MEMORY_THRESHOLD_BYTES: u64 = 100 * 1024 * 1024; // 100MB memory threshold
 
-#[cfg(target_arch = "wasm32")]
-impl From<SoulCollectorError> for JsValue {
-    fn from(error: SoulCollectorError) -> Self {
-        let error_obj = js_sys::Object::new();
 
-        let (error_type, message) = match error {
-            SoulCollectorError::SystemMetricsError(msg) => ("SystemMetricsError", msg),
-            SoulCollectorError::SerializationError(msg) => ("SerializationError", msg),
-            SoulCollectorError::ProcessingError(msg) => ("ProcessingError", msg),
-            SoulCollectorError::ThresholdExceededError(msg) => ("ThresholdExceededError", msg),
-        };
-
-        js_sys::Reflect::set(&error_obj, &"type".into(), &error_type.into()).unwrap();
-        js_sys::Reflect::set(&error_obj, &"message".into(), &message.into()).unwrap();
-
-        error_obj.into()
-    }
-}
 
 // WASM memory allocator for smaller bundle size
 #[cfg(target_arch = "wasm32")]
@@ -288,7 +262,7 @@ pub fn process_system_data_with_logging(data_size_bytes: u64) -> Result<f64, JsV
 
     // Check for system resource alerts (example: high CPU usage)
     if let Ok(metrics) = metrics::collect_system_metrics() {
-        let avg_cpu_usage = metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32;
+        let avg_cpu_usage = metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
 
         if avg_cpu_usage > 80.0 {
             let alert_event = ResourceLog {
@@ -309,7 +283,7 @@ pub fn process_system_data_with_logging(data_size_bytes: u64) -> Result<f64, JsV
                 process_name: "System".to_string(),
                 pid: 0,
                 resource_type: process::ResourceType::CPU,
-                usage_percentage: avg_cpu_usage,
+                usage_percentage: avg_cpu_usage as f32,
                 threshold: 80.0,
                 timestamp,
             };
@@ -361,6 +335,9 @@ pub fn handle_error_with_callback(error: SoulCollectorError) {
             SoulCollectorError::SerializationError(_) => "SerializationError",
             SoulCollectorError::ProcessingError(_) => "ProcessingError",
             SoulCollectorError::ThresholdExceededError(_) => "ThresholdExceededError",
+            SoulCollectorError::IoError(_) => "SystemMetricsError",
+            SoulCollectorError::JsonError(_) => "SerializationError",
+            SoulCollectorError::SystemTimeError(_) => "SystemMetricsError",
         },
         "message": error.to_string(),
         "timestamp": std::time::SystemTime::now()
@@ -432,7 +409,7 @@ mod tests {
         let metrics = metrics::create_test_metrics();
         assert_eq!(metrics.metadata.library_version, "0.1.0");
         assert_eq!(metrics.metadata.platform, "test");
-        assert!(metrics.metadata.collection_time_ms > 0);
+        assert!(metrics.metadata.collection_time_ms > 0.0);
         assert!(metrics.metadata.metrics_count > 0);
     }
 }

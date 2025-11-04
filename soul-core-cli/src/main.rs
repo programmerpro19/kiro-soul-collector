@@ -7,8 +7,8 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use clap::{Parser, Subcommand};
-use soul_core::cli::CliRunner;
-// use soul_core::SoulCollectorError; // Will be used in future tasks
+use soul_core::cli::runner;
+use soul_core::process::ResourceThreshold;
 use std::process;
 
 #[derive(Parser)]
@@ -74,22 +74,29 @@ async fn main() {
             cpu_threshold,
             memory_threshold,
         } => {
-            let runner = CliRunner::new();
-            runner
-                .run_monitor(
-                    interval,
-                    &format,
-                    output.as_deref(),
-                    processes,
-                    cpu_threshold,
-                    memory_threshold,
-                )
-                .await
+            let thresholds = ResourceThreshold {
+                cpu_threshold,
+                memory_threshold,
+                disk_threshold: 95.0, // Default disk threshold
+                monitor_cpu: true,
+                monitor_memory: true,
+                monitor_disk: true,
+                alert_cooldown_seconds: 60,
+                max_alerts_history: 100,
+            };
+            
+            runner::run_monitoring_loop(
+                interval,
+                &format,
+                output.as_deref(),
+                processes,
+                &thresholds,
+            )
+            .await
         }
 
         Commands::Snapshot { format, processes } => {
-            let runner = CliRunner::new();
-            runner.run_snapshot(&format, processes).await
+            runner::take_snapshot(&format, processes).await
         }
     };
 

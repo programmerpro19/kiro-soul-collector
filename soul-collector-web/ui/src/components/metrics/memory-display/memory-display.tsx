@@ -58,148 +58,163 @@ export interface MemoryDisplayProps {
  * Memory Display Component
  * Renders memory usage data with theme-aware CRT styling
  */
-export const MemoryDisplay: React.FC<MemoryDisplayProps> = ({
-  memory,
-  isLoading = false,
-  className,
-}) => {
-  const { themeConfig } = useTheme();
+export const MemoryDisplay: React.FC<MemoryDisplayProps> = React.memo(
+  ({ memory, isLoading = false, className }) => {
+    const { themeConfig } = useTheme();
 
-  /**
-   * Format bytes to human readable format
-   */
-  const formatBytes = (bytes: number): string => {
-    if (bytes === 0) return '0 B';
+    /**
+     * Format bytes to human readable format
+     */
+    const formatBytes = (bytes: number): string => {
+      if (bytes === 0) return '0 B';
 
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
-  };
+      return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+    };
 
-  /**
-   * Calculate usage percentage
-   */
-  const getUsagePercentage = (used: number, total: number): number => {
-    if (total === 0) return 0;
-    return (used / total) * 100;
-  };
+    /**
+     * Calculate usage percentage
+     */
+    const getUsagePercentage = (used: number, total: number): number => {
+      if (total === 0) return 0;
+      return (used / total) * 100;
+    };
 
-  /**
-   * Get usage color based on percentage
-   */
-  const getUsageColor = (percentage: number): string => {
-    if (percentage >= 90) return '#ff4444'; // Critical - red
-    if (percentage >= 80) return '#ffaa44'; // High - orange
-    if (percentage >= 70) return '#ffff44'; // Medium-high - yellow
-    return themeConfig.colors.primary; // Normal - theme color
-  };
+    /**
+     * Get usage color based on percentage
+     */
+    const getUsageColor = (percentage: number): string => {
+      if (percentage >= 90) return '#ff4444'; // Critical - red
+      if (percentage >= 80) return '#ffaa44'; // High - orange
+      if (percentage >= 70) return '#ffff44'; // Medium-high - yellow
+      return themeConfig.colors.primary; // Normal - theme color
+    };
 
-  /**
-   * Render loading state
-   */
-  if (isLoading) {
+    /**
+     * Render loading state
+     */
+    if (isLoading) {
+      return (
+        <MemoryContainer className={`crt-loading ${className || ''}`}>
+          <MemoryHeader>MEMORY MONITOR</MemoryHeader>
+          <div className="crt-text">Collecting memory metrics...</div>
+        </MemoryContainer>
+      );
+    }
+
+    const usagePercentage = getUsagePercentage(memory.used, memory.total);
+    const swapPercentage = memory.swapTotal
+      ? getUsagePercentage(memory.swapUsed || 0, memory.swapTotal)
+      : 0;
+
     return (
-      <MemoryContainer className={`crt-loading ${className || ''}`}>
+      <MemoryContainer className={className}>
         <MemoryHeader>MEMORY MONITOR</MemoryHeader>
-        <div className="crt-text">Collecting memory metrics...</div>
+
+        {/* Main Memory Usage Bar */}
+        <MemoryUsageBar>
+          <MemoryUsageFill
+            $progress={usagePercentage}
+            $color={getUsageColor(usagePercentage)}
+          />
+          <MemoryUsageLabel>
+            RAM: {formatBytes(memory.used)} / {formatBytes(memory.total)} (
+            {Math.round(usagePercentage)}%)
+          </MemoryUsageLabel>
+        </MemoryUsageBar>
+
+        {/* Memory Statistics Grid */}
+        <MemoryStatsGrid>
+          <MemoryStatItem>
+            <MemoryStatLabel>TOTAL:</MemoryStatLabel>
+            <MemoryStatValue $critical={false}>
+              {formatBytes(memory.total)}
+            </MemoryStatValue>
+          </MemoryStatItem>
+
+          <MemoryStatItem>
+            <MemoryStatLabel>USED:</MemoryStatLabel>
+            <MemoryStatValue $critical={usagePercentage >= 80}>
+              {formatBytes(memory.used)}
+            </MemoryStatValue>
+          </MemoryStatItem>
+
+          <MemoryStatItem>
+            <MemoryStatLabel>FREE:</MemoryStatLabel>
+            <MemoryStatValue $critical={false}>
+              {formatBytes(memory.available)}
+            </MemoryStatValue>
+          </MemoryStatItem>
+
+          <MemoryStatItem>
+            <MemoryStatLabel>USAGE:</MemoryStatLabel>
+            <MemoryStatValue $critical={usagePercentage >= 80}>
+              {Math.round(usagePercentage)}%
+            </MemoryStatValue>
+          </MemoryStatItem>
+        </MemoryStatsGrid>
+
+        {/* Memory Breakdown */}
+        {(memory.cached || memory.buffers) && (
+          <MemoryBreakdown>
+            {memory.cached && (
+              <MemoryBreakdownItem>
+                <MemoryBreakdownColor $color={themeConfig.colors.accent} />
+                <MemoryBreakdownLabel>CACHED:</MemoryBreakdownLabel>
+                <MemoryBreakdownValue>
+                  {formatBytes(memory.cached)}
+                </MemoryBreakdownValue>
+              </MemoryBreakdownItem>
+            )}
+
+            {memory.buffers && (
+              <MemoryBreakdownItem>
+                <MemoryBreakdownColor $color={themeConfig.colors.secondary} />
+                <MemoryBreakdownLabel>BUFFERS:</MemoryBreakdownLabel>
+                <MemoryBreakdownValue>
+                  {formatBytes(memory.buffers)}
+                </MemoryBreakdownValue>
+              </MemoryBreakdownItem>
+            )}
+          </MemoryBreakdown>
+        )}
+
+        {/* Swap Memory (if available) */}
+        {memory.swapTotal && memory.swapTotal > 0 && (
+          <>
+            <MemoryUsageBar style={{ marginTop: '16px' }}>
+              <MemoryUsageFill
+                $progress={swapPercentage}
+                $color={getUsageColor(swapPercentage)}
+              />
+              <MemoryUsageLabel>
+                SWAP: {formatBytes(memory.swapUsed || 0)} /{' '}
+                {formatBytes(memory.swapTotal)} ({Math.round(swapPercentage)}%)
+              </MemoryUsageLabel>
+            </MemoryUsageBar>
+          </>
+        )}
       </MemoryContainer>
     );
+  },
+  (prevProps, nextProps) => {
+    // Custom comparison for performance optimization
+    const prevMem = prevProps.memory;
+    const nextMem = nextProps.memory;
+
+    return (
+      prevProps.isLoading === nextProps.isLoading &&
+      prevProps.className === nextProps.className &&
+      prevMem.total === nextMem.total &&
+      prevMem.used === nextMem.used &&
+      prevMem.available === nextMem.available &&
+      prevMem.cached === nextMem.cached &&
+      prevMem.buffers === nextMem.buffers &&
+      prevMem.swapTotal === nextMem.swapTotal &&
+      prevMem.swapUsed === nextMem.swapUsed
+    );
   }
-
-  const usagePercentage = getUsagePercentage(memory.used, memory.total);
-  const swapPercentage = memory.swapTotal
-    ? getUsagePercentage(memory.swapUsed || 0, memory.swapTotal)
-    : 0;
-
-  return (
-    <MemoryContainer className={className}>
-      <MemoryHeader>MEMORY MONITOR</MemoryHeader>
-
-      {/* Main Memory Usage Bar */}
-      <MemoryUsageBar>
-        <MemoryUsageFill
-          $progress={usagePercentage}
-          $color={getUsageColor(usagePercentage)}
-        />
-        <MemoryUsageLabel>
-          RAM: {formatBytes(memory.used)} / {formatBytes(memory.total)} (
-          {Math.round(usagePercentage)}%)
-        </MemoryUsageLabel>
-      </MemoryUsageBar>
-
-      {/* Memory Statistics Grid */}
-      <MemoryStatsGrid>
-        <MemoryStatItem>
-          <MemoryStatLabel>TOTAL:</MemoryStatLabel>
-          <MemoryStatValue $critical={false}>
-            {formatBytes(memory.total)}
-          </MemoryStatValue>
-        </MemoryStatItem>
-
-        <MemoryStatItem>
-          <MemoryStatLabel>USED:</MemoryStatLabel>
-          <MemoryStatValue $critical={usagePercentage >= 80}>
-            {formatBytes(memory.used)}
-          </MemoryStatValue>
-        </MemoryStatItem>
-
-        <MemoryStatItem>
-          <MemoryStatLabel>FREE:</MemoryStatLabel>
-          <MemoryStatValue $critical={false}>
-            {formatBytes(memory.available)}
-          </MemoryStatValue>
-        </MemoryStatItem>
-
-        <MemoryStatItem>
-          <MemoryStatLabel>USAGE:</MemoryStatLabel>
-          <MemoryStatValue $critical={usagePercentage >= 80}>
-            {Math.round(usagePercentage)}%
-          </MemoryStatValue>
-        </MemoryStatItem>
-      </MemoryStatsGrid>
-
-      {/* Memory Breakdown */}
-      {(memory.cached || memory.buffers) && (
-        <MemoryBreakdown>
-          {memory.cached && (
-            <MemoryBreakdownItem>
-              <MemoryBreakdownColor $color={themeConfig.colors.accent} />
-              <MemoryBreakdownLabel>CACHED:</MemoryBreakdownLabel>
-              <MemoryBreakdownValue>
-                {formatBytes(memory.cached)}
-              </MemoryBreakdownValue>
-            </MemoryBreakdownItem>
-          )}
-
-          {memory.buffers && (
-            <MemoryBreakdownItem>
-              <MemoryBreakdownColor $color={themeConfig.colors.secondary} />
-              <MemoryBreakdownLabel>BUFFERS:</MemoryBreakdownLabel>
-              <MemoryBreakdownValue>
-                {formatBytes(memory.buffers)}
-              </MemoryBreakdownValue>
-            </MemoryBreakdownItem>
-          )}
-        </MemoryBreakdown>
-      )}
-
-      {/* Swap Memory (if available) */}
-      {memory.swapTotal && memory.swapTotal > 0 && (
-        <>
-          <MemoryUsageBar style={{ marginTop: '16px' }}>
-            <MemoryUsageFill
-              $progress={swapPercentage}
-              $color={getUsageColor(swapPercentage)}
-            />
-            <MemoryUsageLabel>
-              SWAP: {formatBytes(memory.swapUsed || 0)} /{' '}
-              {formatBytes(memory.swapTotal)} ({Math.round(swapPercentage)}%)
-            </MemoryUsageLabel>
-          </MemoryUsageBar>
-        </>
-      )}
-    </MemoryContainer>
-  );
-};
+);

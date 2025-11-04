@@ -12,7 +12,7 @@ use sysinfo::{CpuExt, System, SystemExt};
 /// This function performs two measurements with a small interval to calculate
 /// accurate CPU usage percentages. The first call to refresh_cpu() initializes
 /// the CPU data, and the second call after a brief sleep provides the actual usage.
-pub fn collect_cpu_usage() -> Result<Vec<f32>, SoulCollectorError> {
+pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
     let mut system = System::new();
 
     // First refresh to initialize CPU data
@@ -24,7 +24,7 @@ pub fn collect_cpu_usage() -> Result<Vec<f32>, SoulCollectorError> {
     // Second refresh to get actual CPU usage
     system.refresh_cpu();
 
-    let cpu_usage: Vec<f32> = system.cpus().iter().map(|cpu| cpu.cpu_usage()).collect();
+    let cpu_usage: Vec<f64> = system.cpus().iter().map(|cpu| cpu.cpu_usage() as f64).collect();
 
     if cpu_usage.is_empty() {
         return Err(SoulCollectorError::SystemMetricsError(
@@ -70,13 +70,13 @@ pub fn get_cpu_frequency() -> Result<u64, SoulCollectorError> {
 }
 
 /// Calculate overall CPU usage percentage from per-core usage
-pub fn calculate_overall_cpu_usage(per_core_usage: &[f32]) -> f32 {
+pub fn calculate_overall_cpu_usage(per_core_usage: &[f64]) -> f64 {
     if per_core_usage.is_empty() {
         return 0.0;
     }
 
-    let total: f32 = per_core_usage.iter().sum();
-    total / per_core_usage.len() as f32
+    let total: f64 = per_core_usage.iter().sum();
+    total / per_core_usage.len() as f64
 }
 
 #[cfg(test)]
@@ -110,7 +110,7 @@ mod tests {
         let overall = calculate_overall_cpu_usage(&per_core);
         assert_eq!(overall, 25.0);
 
-        let empty: Vec<f32> = vec![];
+        let empty: Vec<f64> = vec![];
         let overall_empty = calculate_overall_cpu_usage(&empty);
         assert_eq!(overall_empty, 0.0);
     }

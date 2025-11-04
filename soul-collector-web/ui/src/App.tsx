@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ConnectedMetricsDashboard } from './components/metrics/connected';
 import { ThemeSwitcher } from './components/themes';
 import { AppProvider } from './context/AppProvider';
@@ -54,13 +55,39 @@ const AppContent: React.FC = () => {
 };
 
 /**
- * Main App Component with All Providers
+ * Main App Component with All Providers and Error Boundary
  */
 function App() {
+  const handleError = (error: Error, errorInfo: React.ErrorInfo) => {
+    // Log error to console for development
+    console.error('App Error Boundary caught error:', error, errorInfo);
+
+    // Report to global error handler if available
+    if (typeof window !== 'undefined' && (window as any).reportError) {
+      (window as any).reportError({
+        type: 'AppError',
+        message: error.message,
+        stack: error.stack,
+        componentStack: errorInfo.componentStack,
+        timestamp: Date.now(),
+        userAgent: navigator.userAgent,
+        url: window.location.href,
+      });
+    }
+  };
+
   return (
-    <AppProvider>
-      <AppContent />
-    </AppProvider>
+    <ErrorBoundary
+      onError={handleError}
+      resetOnPropsChange={true}
+      resetKeys={[]}
+    >
+      <AppProvider>
+        <ErrorBoundary onError={handleError} resetOnPropsChange={true}>
+          <AppContent />
+        </ErrorBoundary>
+      </AppProvider>
+    </ErrorBoundary>
   );
 }
 

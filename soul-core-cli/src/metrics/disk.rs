@@ -2,9 +2,34 @@
 //!
 //! Collects disk usage and I/O statistics for all mounted drives.
 
-use super::DiskMetrics;
 use crate::SoulCollectorError;
+use serde::{Deserialize, Serialize};
 use sysinfo::{DiskExt, System, SystemExt};
+
+/// Disk usage metrics structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiskMetrics {
+    /// Disk name or device identifier
+    pub name: String,
+    /// Mount point path
+    pub mount_point: String,
+    /// Total disk space in bytes
+    pub total_space: u64,
+    /// Available disk space in bytes
+    pub available_space: u64,
+    /// Used disk space in bytes
+    pub used_space: u64,
+    /// File system type
+    pub file_system: String,
+    /// Bytes read from disk (I/O statistics)
+    pub read_bytes: u64,
+    /// Bytes written to disk (I/O statistics)
+    pub write_bytes: u64,
+    /// Disk usage percentage (0.0 to 100.0)
+    pub usage_percentage: f32,
+    /// Whether this is a removable disk
+    pub is_removable: bool,
+}
 
 /// Collect disk usage and I/O statistics for all mounted drives
 ///

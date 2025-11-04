@@ -46,7 +46,7 @@ pub fn format_metrics(
             output.push_str(&format!("Timestamp: {}\n", metrics.timestamp));
             output.push_str(&format!(
                 "CPU Usage: {:.1}%\n",
-                metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32
+                metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64
             ));
             output.push_str(&format!(
                 "Memory Usage: {:.1}%\n",
@@ -63,7 +63,7 @@ pub fn format_metrics(
             csv.push_str("metric_type,name,value,unit,timestamp\n");
 
             // CPU metrics
-            let cpu_avg = metrics.cpu_usage.iter().sum::<f32>() / metrics.cpu_usage.len() as f32;
+            let cpu_avg = metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
             csv.push_str(&format!(
                 "cpu,overall_usage,{:.2},percent,{}\n",
                 cpu_avg, metrics.timestamp
