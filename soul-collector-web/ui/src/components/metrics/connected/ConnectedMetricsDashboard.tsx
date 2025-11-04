@@ -192,7 +192,7 @@ export const ConnectedMetricsDashboard: React.FC<
   className,
   showGpu = true,
   showSystemInfo = true,
-  pollingInterval = 1000,
+  pollingInterval: _pollingInterval = 1000,
 }) => {
   const { themeConfig } = useTheme();
   const [autoRefresh, setAutoRefresh] = useState(true);

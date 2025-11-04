@@ -6,6 +6,7 @@
 import React, { createContext, ReactNode, useContext, useEffect } from 'react';
 import { ThemeProvider as StyledThemeProvider } from 'styled-components';
 import { useThemePersistence } from '../../hooks/useThemePersistence';
+import { applyResponsivePropertiesToDOM } from '../../styles/responsive';
 import {
   applyThemeToDOM,
   ThemeConfig,

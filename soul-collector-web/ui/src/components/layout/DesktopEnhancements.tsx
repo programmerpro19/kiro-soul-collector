@@ -144,7 +144,10 @@ export const ResizablePanel: React.FC<ResizablePanelProps> = ({
   /**
    * Handle mouse down on resize handle
    */
-  const handleMouseDown = (e: React.MouseEvent, position: 'left' | 'right') => {
+  const handleMouseDown = (
+    e: React.MouseEvent,
+    _position: 'left' | 'right'
+  ) => {
     e.preventDefault();
     setIsDragging(true);
     setDragStart({

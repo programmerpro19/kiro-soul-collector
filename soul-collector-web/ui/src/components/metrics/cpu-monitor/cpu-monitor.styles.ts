@@ -4,6 +4,7 @@
  */
 
 import styled from 'styled-components';
+import { media, spacing } from '../../../styles/responsive';
 import { ThemeConfig } from '../../../styles/themes';
 
 /**

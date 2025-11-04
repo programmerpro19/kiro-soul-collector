@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { ResponsiveHeading, ResponsiveText } from '../../../styles/responsive';
 import { useTheme } from '../../themes';
 import {
   MemoryBreakdown,

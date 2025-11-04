@@ -411,7 +411,7 @@ export const MobileProcessList: React.FC<MobileProcessListProps> = ({
   const handleSortChange = (newSortBy: string) => {
     const newSortOrder =
       newSortBy === localSortBy && localSortOrder === 'desc' ? 'asc' : 'desc';
-    setLocalSortBy(newSortBy);
+    setLocalSortBy(newSortBy as 'cpu' | 'memory' | 'name' | 'pid');
     setLocalSortOrder(newSortOrder);
 
     if (onSortChange) {
