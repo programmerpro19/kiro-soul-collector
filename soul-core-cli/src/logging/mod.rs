@@ -1,13 +1,13 @@
 //! Structured Logging System
-//! 
+//!
 //! Provides JSON-formatted logging with rotation and configurable output.
 
-use serde::{Deserialize, Serialize};
 use crate::SoulCollectorError;
+use serde::{Deserialize, Serialize};
 
+pub mod config;
 pub mod logger;
 pub mod rotation;
-pub mod config;
 
 /// Log configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -66,9 +66,12 @@ impl MetricLogger {
         }
         Self { config }
     }
-    
+
     /// Log system metrics
-    pub fn log_metrics(&self, metrics: &crate::metrics::SystemMetrics) -> Result<(), SoulCollectorError> {
+    pub fn log_metrics(
+        &self,
+        metrics: &crate::metrics::SystemMetrics,
+    ) -> Result<(), SoulCollectorError> {
         let entry = logger::create_metrics_log_entry(metrics)?;
         logger::write_log_entry(
             &entry,
@@ -76,13 +79,16 @@ impl MetricLogger {
             self.config.output_path.as_deref(),
         )
     }
-    
+
     /// Log process metrics
-    pub fn log_processes(&self, processes: &[crate::process::ProcessMetrics]) -> Result<(), SoulCollectorError> {
+    pub fn log_processes(
+        &self,
+        processes: &[crate::process::ProcessMetrics],
+    ) -> Result<(), SoulCollectorError> {
         if processes.is_empty() {
             return Ok(());
         }
-        
+
         let entry = logger::create_process_log_entry(processes)?;
         logger::write_log_entry(
             &entry,
@@ -90,9 +96,12 @@ impl MetricLogger {
             self.config.output_path.as_deref(),
         )
     }
-    
+
     /// Log high usage alert
-    pub fn log_alert(&self, alert: &crate::process::HighUsageAlert) -> Result<(), SoulCollectorError> {
+    pub fn log_alert(
+        &self,
+        alert: &crate::process::HighUsageAlert,
+    ) -> Result<(), SoulCollectorError> {
         let entry = logger::create_alert_log_entry(alert)?;
         logger::write_log_entry(
             &entry,
@@ -100,7 +109,7 @@ impl MetricLogger {
             self.config.output_path.as_deref(),
         )
     }
-    
+
     /// Log custom event
     pub fn log_event(
         &self,
@@ -115,19 +124,19 @@ impl MetricLogger {
             source: "soul-core-rs".to_string(),
             data,
         };
-        
+
         logger::write_log_entry(
             &entry,
             &self.config.format,
             self.config.output_path.as_deref(),
         )
     }
-    
+
     /// Get current configuration
     pub fn get_config(&self) -> &LogConfig {
         &self.config
     }
-    
+
     /// Update configuration
     pub fn update_config(&mut self, config: LogConfig) -> Result<(), SoulCollectorError> {
         config::validate_config(&config)?;

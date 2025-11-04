@@ -267,17 +267,17 @@
     - Add offline handling and error recovery
     - _Requirements: 3.1_
 
-- [ ] 13. Create project documentation and distribution setup
+- [x] 13. Create project documentation and distribution setup
 
-  - [ ] 13.1 Create comprehensive README files
+  - [x] 13.1 Create comprehensive README files
 
-    - Write root README.md explaining the dual-project architecture and usage scenarios
+    - Write root README.md explaining the dual-project architecture and usage scenarios, read existing documentation if it exists and determine what's missing and update it to improve it.
     - Create soul-core-cli/README.md with CLI installation, usage examples, and API documentation
     - Write soul-collector-web/README.md with web development setup and deployment instructions
     - Add docs/ directory with architecture diagrams and development guides
     - _Requirements: 2.1, 2.5_
 
-  - [ ] 13.2 Set up distribution and publishing configuration
+  - [x] 13.2 Set up distribution and publishing configuration
     - Configure CLI project for crates.io publishing with proper metadata and keywords
     - Set up web project for npm publishing or static deployment
     - Create GitHub Actions workflows for automated testing and releases

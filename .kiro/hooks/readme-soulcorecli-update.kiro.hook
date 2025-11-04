@@ -4,16 +4,7 @@
   "description": "Automatically monitors changes in the soul-core-cli directory and updates the soul-core-cli/README.md to reflect current implementation status, features, and usage",
   "version": "1",
   "when": {
-    "type": "fileChange",
-    "patterns": [
-      "soul-core-cli/**/*.rs",
-      "soul-core-cli/**/*.toml",
-      "soul-core-cli/**/*.json",
-      "soul-core-cli/src/**/*",
-      "soul-core-cli/Cargo.toml",
-      "soul-core-cli/rust-toolchain.toml",
-      "soul-core-cli/.cargo/**/*"
-    ]
+    "type": "userTriggered"
   },
   "then": {
     "type": "askAgent",

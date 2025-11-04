@@ -1,42 +1,42 @@
 //! Memory Metrics Collection
-//! 
+//!
 //! Collects system memory usage including RAM and swap statistics.
 
-use sysinfo::{System, SystemExt};
-use crate::SoulCollectorError;
 use super::MemoryMetrics;
+use crate::SoulCollectorError;
+use sysinfo::{System, SystemExt};
 
 /// Collect memory usage statistics
-/// 
+///
 /// Gathers comprehensive memory information including physical RAM and swap usage.
 /// All values are returned in bytes.
 pub fn collect_memory_metrics() -> Result<MemoryMetrics, SoulCollectorError> {
     let mut system = System::new();
     system.refresh_memory();
-    
+
     let total = system.total_memory();
     let available = system.available_memory();
     let used = system.used_memory();
     let free = system.free_memory();
-    
+
     let swap_total = system.total_swap();
     let swap_used = system.used_swap();
     let swap_free = system.free_swap();
-    
+
     // Calculate usage percentage
     let usage_percentage = if total > 0 {
         (used as f64 / total as f64 * 100.0) as f32
     } else {
         0.0
     };
-    
+
     // Validate that we got reasonable memory values
     if total == 0 {
         return Err(SoulCollectorError::SystemMetricsError(
-            "Failed to collect memory information: total memory is 0".to_string()
+            "Failed to collect memory information: total memory is 0".to_string(),
         ));
     }
-    
+
     Ok(MemoryMetrics {
         total,
         used,
@@ -54,12 +54,12 @@ pub fn format_bytes(bytes: u64) -> String {
     const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB"];
     let mut size = bytes as f64;
     let mut unit_index = 0;
-    
+
     while size >= 1024.0 && unit_index < UNITS.len() - 1 {
         size /= 1024.0;
         unit_index += 1;
     }
-    
+
     if unit_index == 0 {
         format!("{} {}", bytes, UNITS[unit_index])
     } else {
@@ -92,17 +92,28 @@ mod tests {
     #[test]
     fn test_memory_metrics_collection() {
         let memory = collect_memory_metrics().unwrap();
-        
+
         // Basic sanity checks
         assert!(memory.total > 0, "Total memory should be greater than 0");
-        assert!(memory.used <= memory.total, "Used memory should not exceed total");
-        assert!(memory.available <= memory.total, "Available memory should not exceed total");
-        assert!(memory.usage_percentage >= 0.0 && memory.usage_percentage <= 100.0, 
-            "Usage percentage should be between 0 and 100");
-        
+        assert!(
+            memory.used <= memory.total,
+            "Used memory should not exceed total"
+        );
+        assert!(
+            memory.available <= memory.total,
+            "Available memory should not exceed total"
+        );
+        assert!(
+            memory.usage_percentage >= 0.0 && memory.usage_percentage <= 100.0,
+            "Usage percentage should be between 0 and 100"
+        );
+
         // Swap might be 0 on some systems - u64 is always non-negative by type
         // assert!(memory.swap_total >= 0, "Swap total should not be negative"); // Removed useless comparison
-        assert!(memory.swap_used <= memory.swap_total, "Swap used should not exceed total");
+        assert!(
+            memory.swap_used <= memory.swap_total,
+            "Swap used should not exceed total"
+        );
     }
 
     #[test]

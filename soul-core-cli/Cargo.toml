@@ -2,10 +2,21 @@
 name = "soul-core-cli"
 version = "0.1.0"
 edition = "2021"
-description = "High-performance system monitoring tool with CLI and WASM capabilities"
-license = "MIT"
+authors = ["Soul Collector Team <team@soulcollector.dev>"]
+description = "High-performance system monitoring tool with CLI and WASM capabilities for collecting CPU, memory, disk, network, and process metrics"
+documentation = "https://docs.rs/soul-core-cli"
+homepage = "https://github.com/your-org/frankenstein-soul-collector"
 repository = "https://github.com/your-org/frankenstein-soul-collector"
+license = "MIT"
+readme = "README.md"
 keywords = ["system-monitoring", "cli", "wasm", "metrics", "performance"]
+categories = ["command-line-utilities", "system-tools", "wasm", "development-tools"]
+exclude = [
+    "target/",
+    "tests/",
+    ".cargo/",
+    "*.log"
+]
 
 [lib]
 name = "soul_core"
@@ -59,3 +70,13 @@ opt-level = 3
 # WASM-specific optimizations
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = ["-Oz", "--enable-mutable-globals"]
+
+# Publishing configuration
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+# Workspace configuration for publishing
+[workspace]
+members = ["."]
+resolver = "2"

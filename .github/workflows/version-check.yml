@@ -1,0 +1,36 @@
+name: Version Synchronization Check
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "soul-core-cli/Cargo.toml"
+      - "soul-collector-web/package.json"
+      - "soul-collector-web/*/package.json"
+
+jobs:
+  check-version-sync:
+    name: Check Version Synchronization
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18.17.0"
+
+      - name: Check version synchronization
+        run: node scripts/sync-versions.js check
+
+      - name: Show current versions
+        if: failure()
+        run: |
+          echo "Current versions:"
+          node scripts/sync-versions.js
+          echo ""
+          echo "To fix version synchronization, run:"
+          echo "  node scripts/sync-versions.js set <version>"
+          echo "  # or"
+          echo "  node scripts/sync-versions.js bump <major|minor|patch>"

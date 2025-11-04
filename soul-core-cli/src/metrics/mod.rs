@@ -1,20 +1,20 @@
 //! System Metrics Collection Module
-//! 
+//!
 //! This module provides comprehensive system metrics collection including
 //! CPU, memory, disk, network, GPU, and system information.
 
+use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
-use crate::SoulCollectorError;
 
 #[cfg(target_arch = "wasm32")]
 use js_sys;
 
 pub mod cpu;
-pub mod memory;
 pub mod disk;
-pub mod network;
 pub mod gpu;
+pub mod memory;
+pub mod network;
 pub mod system_info;
 
 /// Complete system metrics snapshot with metadata
@@ -176,12 +176,14 @@ pub fn collect_system_metrics() -> Result<SystemMetrics, SoulCollectorError> {
     let start_time = std::time::Instant::now();
     #[cfg(target_arch = "wasm32")]
     let start_time = js_sys::Date::now();
-    
+
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to get timestamp: {}", e)))?
+        .map_err(|e| {
+            SoulCollectorError::SystemMetricsError(format!("Failed to get timestamp: {}", e))
+        })?
         .as_millis() as u64;
-    
+
     // Collect metrics - CPU and memory are now fully implemented
     let cpu_usage = cpu::collect_cpu_usage()?;
     let memory = memory::collect_memory_metrics()?;
@@ -189,21 +191,29 @@ pub fn collect_system_metrics() -> Result<SystemMetrics, SoulCollectorError> {
     let network = network::collect_network_metrics()?;
     let gpu = gpu::collect_gpu_metrics().ok(); // GPU is optional - may not be available
     let system_info = system_info::collect_system_info()?;
-    
+
     #[cfg(not(target_arch = "wasm32"))]
     let collection_time = start_time.elapsed().as_millis() as u32;
     #[cfg(target_arch = "wasm32")]
     let collection_time = (js_sys::Date::now() - start_time) as u32;
-    
+
     // Count non-empty metric types
     let mut metrics_count = 0;
-    if !cpu_usage.is_empty() { metrics_count += 1; }
+    if !cpu_usage.is_empty() {
+        metrics_count += 1;
+    }
     metrics_count += 1; // memory is always collected
-    if !disk.is_empty() { metrics_count += 1; }
-    if !network.is_empty() { metrics_count += 1; }
-    if gpu.is_some() { metrics_count += 1; }
+    if !disk.is_empty() {
+        metrics_count += 1;
+    }
+    if !network.is_empty() {
+        metrics_count += 1;
+    }
+    if gpu.is_some() {
+        metrics_count += 1;
+    }
     metrics_count += 1; // system_info is always collected
-    
+
     let metadata = MetricsMetadata {
         collection_time_ms: collection_time,
         metrics_count,
@@ -211,7 +221,7 @@ pub fn collect_system_metrics() -> Result<SystemMetrics, SoulCollectorError> {
         platform: std::env::consts::OS.to_string(),
         collection_interval_ms: None, // Will be set by monitoring functions
     };
-    
+
     Ok(SystemMetrics {
         timestamp,
         metadata,
@@ -225,7 +235,9 @@ pub fn collect_system_metrics() -> Result<SystemMetrics, SoulCollectorError> {
 }
 
 /// Collect system metrics with specified collection interval metadata
-pub fn collect_system_metrics_with_interval(interval_ms: u32) -> Result<SystemMetrics, SoulCollectorError> {
+pub fn collect_system_metrics_with_interval(
+    interval_ms: u32,
+) -> Result<SystemMetrics, SoulCollectorError> {
     let mut metrics = collect_system_metrics()?;
     metrics.metadata.collection_interval_ms = Some(interval_ms);
     Ok(metrics)
@@ -233,14 +245,16 @@ pub fn collect_system_metrics_with_interval(interval_ms: u32) -> Result<SystemMe
 
 /// Serialize system metrics to JSON string
 pub fn serialize_metrics_to_json(metrics: &SystemMetrics) -> Result<String, SoulCollectorError> {
-    serde_json::to_string_pretty(metrics)
-        .map_err(|e| SoulCollectorError::SerializationError(format!("JSON serialization failed: {}", e)))
+    serde_json::to_string_pretty(metrics).map_err(|e| {
+        SoulCollectorError::SerializationError(format!("JSON serialization failed: {}", e))
+    })
 }
 
 /// Deserialize system metrics from JSON string
 pub fn deserialize_metrics_from_json(json: &str) -> Result<SystemMetrics, SoulCollectorError> {
-    serde_json::from_str(json)
-        .map_err(|e| SoulCollectorError::SerializationError(format!("JSON deserialization failed: {}", e)))
+    serde_json::from_str(json).map_err(|e| {
+        SoulCollectorError::SerializationError(format!("JSON deserialization failed: {}", e))
+    })
 }
 
 /// Create a minimal test metrics instance for testing

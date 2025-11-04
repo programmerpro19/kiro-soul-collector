@@ -1,22 +1,22 @@
 //! Network Metrics Collection
-//! 
+//!
 //! Collects network interface traffic statistics including bytes and packets.
 
-use sysinfo::{System, SystemExt, NetworkExt};
-use crate::SoulCollectorError;
 use super::NetworkMetrics;
+use crate::SoulCollectorError;
+use sysinfo::{NetworkExt, System, SystemExt};
 
 /// Collect network interface statistics for all active interfaces
-/// 
+///
 /// This function gathers comprehensive network statistics including traffic
 /// data and interface status for all network interfaces.
 pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
     let mut system = System::new();
     system.refresh_networks();
     system.refresh_networks_list();
-    
+
     let mut network_metrics = Vec::new();
-    
+
     for (interface_name, network) in system.networks() {
         let bytes_received = network.received();
         let bytes_transmitted = network.transmitted();
@@ -24,14 +24,16 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
         let packets_transmitted = network.packets_transmitted();
         let errors_received = network.errors_on_received();
         let errors_transmitted = network.errors_on_transmitted();
-        
+
         // Determine if interface is up (heuristic based on traffic)
-        let is_up = bytes_received > 0 || bytes_transmitted > 0 || 
-                   packets_received > 0 || packets_transmitted > 0;
-        
+        let is_up = bytes_received > 0
+            || bytes_transmitted > 0
+            || packets_received > 0
+            || packets_transmitted > 0;
+
         // Try to determine interface speed (not available in sysinfo for all platforms)
         let speed_bps = estimate_interface_speed(interface_name);
-        
+
         let network_metric = NetworkMetrics {
             interface_name: interface_name.clone(),
             bytes_received,
@@ -43,13 +45,13 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
             is_up,
             speed_bps,
         };
-        
+
         network_metrics.push(network_metric);
     }
-    
+
     // Sort by interface name for consistent ordering
     network_metrics.sort_by(|a, b| a.interface_name.cmp(&b.interface_name));
-    
+
     Ok(network_metrics)
 }
 
@@ -57,18 +59,22 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
 /// This is a heuristic approach since sysinfo doesn't provide speed on all platforms
 fn estimate_interface_speed(interface_name: &str) -> Option<u64> {
     let name_lower = interface_name.to_lowercase();
-    
+
     // Common interface speed estimates (in bits per second)
     if name_lower.contains("eth") || name_lower.contains("en") {
         // Ethernet interfaces - assume Gigabit
         Some(1_000_000_000) // 1 Gbps
-    } else if name_lower.contains("wlan") || name_lower.contains("wifi") || name_lower.contains("wl") {
+    } else if name_lower.contains("wlan")
+        || name_lower.contains("wifi")
+        || name_lower.contains("wl")
+    {
         // WiFi interfaces - assume 802.11ac
         Some(866_700_000) // ~867 Mbps
     } else if name_lower.contains("lo") || name_lower == "loopback" {
         // Loopback interface - very high speed
         Some(10_000_000_000) // 10 Gbps
-    } else if name_lower.contains("ppp") || name_lower.contains("tun") || name_lower.contains("tap") {
+    } else if name_lower.contains("ppp") || name_lower.contains("tun") || name_lower.contains("tap")
+    {
         // VPN/tunnel interfaces - variable speed
         None
     } else {
@@ -82,7 +88,7 @@ pub fn calculate_network_utilization(bytes_per_second: u64, interface_speed_bps:
     if interface_speed_bps == 0 {
         return 0.0;
     }
-    
+
     let bits_per_second = bytes_per_second * 8;
     (bits_per_second as f64 / interface_speed_bps as f64 * 100.0) as f32
 }
@@ -92,12 +98,12 @@ pub fn format_network_traffic(bytes: u64) -> String {
     const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB"];
     let mut size = bytes as f64;
     let mut unit_index = 0;
-    
+
     while size >= 1024.0 && unit_index < UNITS.len() - 1 {
         size /= 1024.0;
         unit_index += 1;
     }
-    
+
     if unit_index == 0 {
         format!("{} {}", bytes, UNITS[unit_index])
     } else {
@@ -117,14 +123,18 @@ pub enum InterfaceType {
 
 pub fn get_interface_type(interface_name: &str) -> InterfaceType {
     let name_lower = interface_name.to_lowercase();
-    
+
     if name_lower.contains("eth") || name_lower.contains("en") {
         InterfaceType::Ethernet
-    } else if name_lower.contains("wlan") || name_lower.contains("wifi") || name_lower.contains("wl") {
+    } else if name_lower.contains("wlan")
+        || name_lower.contains("wifi")
+        || name_lower.contains("wl")
+    {
         InterfaceType::WiFi
     } else if name_lower.contains("lo") || name_lower == "loopback" {
         InterfaceType::Loopback
-    } else if name_lower.contains("ppp") || name_lower.contains("tun") || name_lower.contains("tap") {
+    } else if name_lower.contains("ppp") || name_lower.contains("tun") || name_lower.contains("tap")
+    {
         InterfaceType::VPN
     } else {
         InterfaceType::Unknown
@@ -137,13 +147,15 @@ pub fn filter_active_interfaces(interfaces: &[NetworkMetrics]) -> Vec<&NetworkMe
 }
 
 pub fn filter_ethernet_interfaces(interfaces: &[NetworkMetrics]) -> Vec<&NetworkMetrics> {
-    interfaces.iter()
+    interfaces
+        .iter()
         .filter(|iface| get_interface_type(&iface.interface_name) == InterfaceType::Ethernet)
         .collect()
 }
 
 pub fn filter_wifi_interfaces(interfaces: &[NetworkMetrics]) -> Vec<&NetworkMetrics> {
-    interfaces.iter()
+    interfaces
+        .iter()
         .filter(|iface| get_interface_type(&iface.interface_name) == InterfaceType::WiFi)
         .collect()
 }
@@ -162,13 +174,19 @@ mod tests {
     #[test]
     fn test_network_metrics_collection() {
         let interfaces = collect_network_metrics().unwrap();
-        
+
         // We should have at least the loopback interface
-        assert!(!interfaces.is_empty(), "Should have at least one network interface");
-        
+        assert!(
+            !interfaces.is_empty(),
+            "Should have at least one network interface"
+        );
+
         for interface in &interfaces {
             // Basic validation
-            assert!(!interface.interface_name.is_empty(), "Interface name should not be empty");
+            assert!(
+                !interface.interface_name.is_empty(),
+                "Interface name should not be empty"
+            );
             // Traffic counters should not be negative (they're u64, so this is always true)
             // But we check they're reasonable values
             assert!(interface.bytes_received < u64::MAX);
@@ -200,7 +218,7 @@ mod tests {
         // 100 MB/s on a 1 Gbps interface should be 80% utilization
         let utilization = calculate_network_utilization(100_000_000, 1_000_000_000);
         assert!((utilization - 80.0).abs() < 0.1);
-        
+
         // Zero speed should return 0% utilization
         let utilization_zero = calculate_network_utilization(100_000_000, 0);
         assert_eq!(utilization_zero, 0.0);
@@ -242,7 +260,7 @@ mod tests {
                 speed_bps: Some(866_700_000),
             },
         ];
-        
+
         let (total_rx, total_tx) = calculate_total_traffic(&interfaces);
         assert_eq!(total_rx, 4000);
         assert_eq!(total_tx, 6000);

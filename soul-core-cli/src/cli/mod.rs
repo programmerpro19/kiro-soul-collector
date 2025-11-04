@@ -1,17 +1,23 @@
 //! CLI Interface Implementation
-//! 
+//!
 //! Provides command-line interface functionality for the Soul Collector tool.
 
+use crate::logging::{LogConfig, MetricLogger};
 use crate::SoulCollectorError;
-use crate::logging::{MetricLogger, LogConfig};
 
-pub mod runner;
 pub mod display;
 pub mod output;
+pub mod runner;
 
 /// CLI runner for executing commands
 pub struct CliRunner {
     logger: Option<MetricLogger>,
+}
+
+impl Default for CliRunner {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl CliRunner {
@@ -19,7 +25,7 @@ impl CliRunner {
     pub fn new() -> Self {
         Self { logger: None }
     }
-    
+
     /// Run monitoring command
     pub async fn run_monitor(
         &self,
@@ -41,17 +47,11 @@ impl CliRunner {
             alert_cooldown_seconds: 60,
             max_alerts_history: 100,
         };
-        
+
         // Run the monitoring loop
-        runner::run_monitoring_loop(
-            interval,
-            format,
-            output,
-            processes,
-            &thresholds,
-        ).await
+        runner::run_monitoring_loop(interval, format, output, processes, &thresholds).await
     }
-    
+
     /// Run snapshot command
     pub async fn run_snapshot(
         &self,
@@ -60,7 +60,7 @@ impl CliRunner {
     ) -> Result<(), SoulCollectorError> {
         runner::take_snapshot(format, processes).await
     }
-    
+
     /// Set up logging
     pub fn setup_logging(&mut self, config: LogConfig) -> Result<(), SoulCollectorError> {
         self.logger = Some(MetricLogger::new(config));

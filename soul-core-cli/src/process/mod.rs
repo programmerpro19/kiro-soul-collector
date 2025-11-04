@@ -1,13 +1,13 @@
 //! Process Monitoring and Alerting Module
-//! 
+//!
 //! This module provides process-level metrics collection and configurable
 //! alerting for high resource usage.
 
-use serde::{Deserialize, Serialize};
 use crate::SoulCollectorError;
+use serde::{Deserialize, Serialize};
 
-pub mod monitor;
 pub mod alerts;
+pub mod monitor;
 pub mod thresholds;
 
 /// Process-level metrics
@@ -105,19 +105,15 @@ pub fn collect_process_metrics_filtered(
     sort_by: ProcessSortBy,
 ) -> Result<Vec<ProcessMetrics>, SoulCollectorError> {
     match sort_by {
-        ProcessSortBy::CpuUsage => {
-            monitor::get_top_cpu_processes(limit.unwrap_or(50))
-        },
-        ProcessSortBy::MemoryUsage => {
-            monitor::get_top_memory_processes(limit.unwrap_or(50))
-        },
+        ProcessSortBy::CpuUsage => monitor::get_top_cpu_processes(limit.unwrap_or(50)),
+        ProcessSortBy::MemoryUsage => monitor::get_top_memory_processes(limit.unwrap_or(50)),
         ProcessSortBy::None => {
             let mut processes = monitor::collect_all_processes()?;
             if let Some(limit) = limit {
                 processes.truncate(limit);
             }
             Ok(processes)
-        },
+        }
     }
 }
 
@@ -138,6 +134,6 @@ pub fn check_high_usage_alerts(
 }
 
 // Re-export key types and functions for easier access
-pub use monitor::{ProcessSummary};
 pub use alerts::{AlertManager, AlertStats};
-pub use thresholds::{ThresholdArgs};
+pub use monitor::ProcessSummary;
+pub use thresholds::ThresholdArgs;

@@ -10,8 +10,8 @@
     "pkg"
   ],
   "scripts": {
-    "build:wasm": "cd ../../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
-    "build:wasm:dev": "cd ../../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --dev",
+    "build:wasm": "cd ../../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "build:wasm:dev": "cd ../../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --dev",
     "build:ts": "npx tsc --build",
     "build": "npm run build:wasm && npm run build:ts",
     "dev:wasm": "npm run build:wasm:dev",
@@ -36,8 +36,7 @@
     "@typescript-eslint/parser": "^6.21.0",
     "eslint": "8.50.0",
     "typescript": "^5.2.2",
-    "vitest": "^4.0.6",
-    "wasm-pack": "^0.0.0"
+    "vitest": "^4.0.6"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"

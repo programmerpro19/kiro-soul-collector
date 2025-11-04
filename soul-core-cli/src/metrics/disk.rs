@@ -1,41 +1,41 @@
 //! Disk Metrics Collection
-//! 
+//!
 //! Collects disk usage and I/O statistics for all mounted drives.
 
-use sysinfo::{System, SystemExt, DiskExt};
-use crate::SoulCollectorError;
 use super::DiskMetrics;
+use crate::SoulCollectorError;
+use sysinfo::{DiskExt, System, SystemExt};
 
 /// Collect disk usage and I/O statistics for all mounted drives
-/// 
+///
 /// This function gathers comprehensive disk information including usage statistics
 /// and I/O metrics for all mounted storage devices.
 pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
     let mut system = System::new();
     system.refresh_disks();
     system.refresh_disks_list();
-    
+
     let mut disk_metrics = Vec::new();
-    
+
     for disk in system.disks() {
         let name = disk.name().to_string_lossy().to_string();
         let mount_point = disk.mount_point().to_string_lossy().to_string();
         let file_system = String::from_utf8_lossy(disk.file_system()).to_string();
-        
+
         let total_space = disk.total_space();
         let available_space = disk.available_space();
         let used_space = total_space.saturating_sub(available_space);
-        
+
         // Calculate usage percentage
         let usage_percentage = if total_space > 0 {
             (used_space as f64 / total_space as f64 * 100.0) as f32
         } else {
             0.0
         };
-        
+
         // Check if disk is removable (basic heuristic based on name/mount point)
         let is_removable = is_removable_disk(&name, &mount_point);
-        
+
         let disk_metric = DiskMetrics {
             name,
             mount_point,
@@ -48,13 +48,13 @@ pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
             usage_percentage,
             is_removable,
         };
-        
+
         disk_metrics.push(disk_metric);
     }
-    
+
     // Sort by mount point for consistent ordering
     disk_metrics.sort_by(|a, b| a.mount_point.cmp(&b.mount_point));
-    
+
     Ok(disk_metrics)
 }
 
@@ -62,16 +62,16 @@ pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
 fn is_removable_disk(name: &str, mount_point: &str) -> bool {
     let name_lower = name.to_lowercase();
     let mount_lower = mount_point.to_lowercase();
-    
+
     // Common patterns for removable media
-    name_lower.contains("usb") ||
-    name_lower.contains("removable") ||
-    mount_lower.contains("media") ||
-    mount_lower.contains("mnt") ||
-    mount_lower.contains("volumes") ||
-    mount_lower.starts_with("/media/") ||
-    mount_lower.starts_with("/mnt/") ||
-    mount_lower.starts_with("/run/media/")
+    name_lower.contains("usb")
+        || name_lower.contains("removable")
+        || mount_lower.contains("media")
+        || mount_lower.contains("mnt")
+        || mount_lower.contains("volumes")
+        || mount_lower.starts_with("/media/")
+        || mount_lower.starts_with("/mnt/")
+        || mount_lower.starts_with("/run/media/")
 }
 
 /// Calculate disk space in human-readable format
@@ -79,12 +79,12 @@ pub fn format_disk_space(bytes: u64) -> String {
     const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB", "PB"];
     let mut size = bytes as f64;
     let mut unit_index = 0;
-    
+
     while size >= 1024.0 && unit_index < UNITS.len() - 1 {
         size /= 1024.0;
         unit_index += 1;
     }
-    
+
     if unit_index == 0 {
         format!("{} {}", bytes, UNITS[unit_index])
     } else {
@@ -95,10 +95,10 @@ pub fn format_disk_space(bytes: u64) -> String {
 /// Determine disk health status based on usage percentage
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum DiskHealthStatus {
-    Healthy,   // < 80%
-    Warning,   // 80-90%
-    Critical,  // 90-95%
-    Full,      // > 95%
+    Healthy,  // < 80%
+    Warning,  // 80-90%
+    Critical, // 90-95%
+    Full,     // > 95%
 }
 
 pub fn get_disk_health_status(usage_percentage: f32) -> DiskHealthStatus {
@@ -126,19 +126,30 @@ mod tests {
     #[test]
     fn test_disk_metrics_collection() {
         let disks = collect_disk_metrics().unwrap();
-        
+
         // We should have at least one disk (the root filesystem)
         assert!(!disks.is_empty(), "Should have at least one disk");
-        
+
         for disk in &disks {
             // Basic validation
             assert!(!disk.name.is_empty(), "Disk name should not be empty");
-            assert!(!disk.mount_point.is_empty(), "Mount point should not be empty");
+            assert!(
+                !disk.mount_point.is_empty(),
+                "Mount point should not be empty"
+            );
             assert!(disk.total_space > 0, "Total space should be greater than 0");
-            assert!(disk.available_space <= disk.total_space, "Available space should not exceed total");
-            assert!(disk.used_space <= disk.total_space, "Used space should not exceed total");
-            assert!(disk.usage_percentage >= 0.0 && disk.usage_percentage <= 100.0, 
-                "Usage percentage should be between 0 and 100");
+            assert!(
+                disk.available_space <= disk.total_space,
+                "Available space should not exceed total"
+            );
+            assert!(
+                disk.used_space <= disk.total_space,
+                "Used space should not exceed total"
+            );
+            assert!(
+                disk.usage_percentage >= 0.0 && disk.usage_percentage <= 100.0,
+                "Usage percentage should be between 0 and 100"
+            );
         }
     }
 
@@ -196,10 +207,10 @@ mod tests {
                 is_removable: true,
             },
         ];
-        
+
         let system_disks = filter_system_disks(&disks);
         let removable_disks = filter_removable_disks(&disks);
-        
+
         assert_eq!(system_disks.len(), 1);
         assert_eq!(removable_disks.len(), 1);
         assert_eq!(system_disks[0].mount_point, "/");

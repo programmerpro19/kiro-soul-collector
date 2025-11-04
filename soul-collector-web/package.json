@@ -1,15 +1,25 @@
 {
   "name": "soul-collector-web",
   "version": "0.1.0",
-  "description": "Web interface for Frankenstein Soul Collector system monitoring",
+  "description": "Web interface for Frankenstein Soul Collector system monitoring with retro-CRT aesthetic",
   "type": "module",
-  "private": true,
+  "private": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/",
+    "wasm-bridge/pkg/",
+    "ui/dist/",
+    "README.md",
+    "LICENSE"
+  ],
   "workspaces": [
     "wasm-bridge",
     "ui"
   ],
   "scripts": {
-    "build:wasm": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "setup": "npm run install:all && npm run build:wasm && npm run dev",
+    "build:wasm": "cd ../soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
     "build:wasm:dev": "cd ../soul-core-cli && npx wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm --dev",
     "build:bridge": "npm run build --workspace=wasm-bridge",
     "build:ui": "npm run build --workspace=ui",
@@ -25,11 +35,18 @@
     "lint": "npm run lint --workspace=wasm-bridge && npm run lint --workspace=ui",
     "test": "npm run test --workspace=wasm-bridge && npm run test --workspace=ui",
     "prebuild": "npm run clean:wasm",
-    "predev": "npm run clean:wasm"
+    "predev": "npm run clean:wasm",
+    "prepublishOnly": "npm run build && npm run test",
+    "postpublish": "echo 'Published soul-collector-web successfully!'",
+    "pack": "npm pack --dry-run",
+    "publish:npm": "npm publish --access public",
+    "publish:beta": "npm publish --tag beta --access public",
+    "version:check": "node ../scripts/sync-versions.js check",
+    "version:set": "node ../scripts/sync-versions.js set",
+    "version:bump": "node ../scripts/sync-versions.js bump"
   },
   "devDependencies": {
-    "concurrently": "8.2.0",
-    "wasm-pack": "^0.0.0"
+    "concurrently": "8.2.0"
   },
   "engines": {
     "node": ">=18.17.0",
@@ -41,10 +58,26 @@
     "wasm",
     "react",
     "typescript",
-    "retro-crt"
+    "retro-crt",
+    "metrics",
+    "dashboard",
+    "performance"
   ],
-  "author": "Soul Collector Team",
+  "author": {
+    "name": "Soul Collector Team",
+    "email": "team@soulcollector.dev",
+    "url": "https://github.com/your-org/frankenstein-soul-collector"
+  },
   "license": "MIT",
+  "homepage": "https://github.com/your-org/frankenstein-soul-collector",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/frankenstein-soul-collector.git",
+    "directory": "soul-collector-web"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/frankenstein-soul-collector/issues"
+  },
   "dependencies": {
     "vite": "7.1.12",
     "vitest": "^4.0.6"

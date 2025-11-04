@@ -1,5 +1,5 @@
 //! Soul Collector CLI - System Monitoring Tool
-//! 
+//!
 //! A high-performance system monitoring CLI tool that collects comprehensive
 //! system metrics including CPU, memory, disk, network, and process information.
 
@@ -27,34 +27,34 @@ enum Commands {
         /// Monitoring interval in milliseconds
         #[arg(short, long, default_value = "1000")]
         interval: u64,
-        
+
         /// Output format (table, json)
         #[arg(short, long, default_value = "table")]
         format: String,
-        
+
         /// Output file for logging (optional)
         #[arg(short, long)]
         output: Option<String>,
-        
+
         /// Enable process monitoring
         #[arg(short, long)]
         processes: bool,
-        
+
         /// CPU usage threshold for alerts (percentage)
         #[arg(long, default_value = "80")]
         cpu_threshold: f32,
-        
+
         /// Memory usage threshold for alerts (percentage)
         #[arg(long, default_value = "90")]
         memory_threshold: f32,
     },
-    
+
     /// Take a one-time snapshot of system metrics
     Snapshot {
         /// Output format (table, json)
         #[arg(short, long, default_value = "table")]
         format: String,
-        
+
         /// Include process information
         #[arg(short, long)]
         processes: bool,
@@ -64,33 +64,35 @@ enum Commands {
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
-    
+
     let result = match cli.command {
-        Commands::Monitor { 
-            interval, 
-            format, 
-            output, 
-            processes, 
-            cpu_threshold, 
-            memory_threshold 
+        Commands::Monitor {
+            interval,
+            format,
+            output,
+            processes,
+            cpu_threshold,
+            memory_threshold,
         } => {
             let runner = CliRunner::new();
-            runner.run_monitor(
-                interval, 
-                &format, 
-                output.as_deref(), 
-                processes, 
-                cpu_threshold, 
-                memory_threshold
-            ).await
-        },
-        
+            runner
+                .run_monitor(
+                    interval,
+                    &format,
+                    output.as_deref(),
+                    processes,
+                    cpu_threshold,
+                    memory_threshold,
+                )
+                .await
+        }
+
         Commands::Snapshot { format, processes } => {
             let runner = CliRunner::new();
             runner.run_snapshot(&format, processes).await
-        },
+        }
     };
-    
+
     if let Err(e) = result {
         eprintln!("Error: {}", e);
         process::exit(1);

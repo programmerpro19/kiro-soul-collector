@@ -1,50 +1,54 @@
 //! System Information Collection
-//! 
+//!
 //! Collects general system information including OS, kernel, hostname, and uptime.
 
-use sysinfo::{System, SystemExt, CpuExt, ComponentExt};
-use crate::SoulCollectorError;
 use super::SystemInfo;
+use crate::SoulCollectorError;
 use std::time::{SystemTime, UNIX_EPOCH};
+use sysinfo::{ComponentExt, CpuExt, System, SystemExt};
 
 /// Collect comprehensive system information
-/// 
+///
 /// Gathers system details including OS information, hardware specs,
 /// and current system status.
 pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
     let mut system = System::new_all();
     system.refresh_all();
-    
+
     // Basic system information
     let os_name = system.name().unwrap_or_else(|| "Unknown".to_string());
     let os_version = system.os_version().unwrap_or_else(|| "Unknown".to_string());
-    let kernel_version = system.kernel_version().unwrap_or_else(|| "Unknown".to_string());
+    let kernel_version = system
+        .kernel_version()
+        .unwrap_or_else(|| "Unknown".to_string());
     let hostname = system.host_name().unwrap_or_else(|| "Unknown".to_string());
-    
+
     // Uptime and boot time
     let uptime = system.uptime();
     let boot_time = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to get current time: {}", e)))?
+        .map_err(|e| {
+            SoulCollectorError::SystemMetricsError(format!("Failed to get current time: {}", e))
+        })?
         .as_secs()
         .saturating_sub(uptime);
-    
+
     // CPU information
     let cpu_count = system.cpus().len() as u32;
     let cpu_arch = std::env::consts::ARCH.to_string();
-    
+
     // Process count
     let process_count = system.processes().len() as u32;
-    
+
     // Load average (Unix systems only)
     let load_average = get_load_average(&system);
-    
+
     // System temperature (if available)
     let temperature = get_system_temperature(&system);
-    
+
     // Battery level (if available)
     let battery_level = get_battery_level();
-    
+
     Ok(SystemInfo {
         os_name,
         os_version,
@@ -71,7 +75,7 @@ fn get_load_average(_system: &System) -> Option<[f64; 3]> {
         // For now, we'll return None and this can be enhanced later
         None
     }
-    
+
     #[cfg(not(unix))]
     {
         None
@@ -88,13 +92,12 @@ fn get_system_temperature(system: &System) -> Option<f32> {
             return Some(component.temperature());
         }
     }
-    
+
     // If no CPU temperature found, try to get any temperature
-    if let Some(component) = system.components().first() {
-        Some(component.temperature())
-    } else {
-        None
-    }
+    system
+        .components()
+        .first()
+        .map(|component| component.temperature())
 }
 
 /// Get battery level if available
@@ -113,16 +116,12 @@ pub fn get_cpu_info(system: &System) -> CpuInfo {
     } else {
         "Unknown".to_string()
     };
-    
-    let cpu_frequency = if let Some(cpu) = cpus.first() {
-        Some(cpu.frequency())
-    } else {
-        None
-    };
-    
+
+    let cpu_frequency = cpus.first().map(|cpu| cpu.frequency());
+
     let physical_cores = system.physical_core_count().unwrap_or(cpus.len());
     let logical_cores = cpus.len();
-    
+
     CpuInfo {
         name: cpu_name,
         physical_cores,
@@ -146,7 +145,7 @@ pub fn get_memory_summary(system: &System) -> MemorySummary {
     let used_memory = system.used_memory();
     let total_swap = system.total_swap();
     let used_swap = system.used_swap();
-    
+
     MemorySummary {
         total_ram_gb: (total_memory as f64 / 1_073_741_824.0), // Convert to GB
         used_ram_gb: (used_memory as f64 / 1_073_741_824.0),
@@ -170,7 +169,7 @@ pub fn format_uptime(uptime_seconds: u64) -> String {
     let hours = (uptime_seconds % 86400) / 3600;
     let minutes = (uptime_seconds % 3600) / 60;
     let seconds = uptime_seconds % 60;
-    
+
     if days > 0 {
         format!("{}d {}h {}m {}s", days, hours, minutes, seconds)
     } else if hours > 0 {
@@ -189,38 +188,72 @@ mod tests {
     #[test]
     fn test_system_info_collection() {
         let system_info = collect_system_info().unwrap();
-        
+
         // Basic validation
-        assert!(!system_info.os_name.is_empty(), "OS name should not be empty");
-        assert!(!system_info.hostname.is_empty(), "Hostname should not be empty");
-        assert!(system_info.cpu_count > 0, "CPU count should be greater than 0");
-        assert!(!system_info.cpu_arch.is_empty(), "CPU architecture should not be empty");
+        assert!(
+            !system_info.os_name.is_empty(),
+            "OS name should not be empty"
+        );
+        assert!(
+            !system_info.hostname.is_empty(),
+            "Hostname should not be empty"
+        );
+        assert!(
+            system_info.cpu_count > 0,
+            "CPU count should be greater than 0"
+        );
+        assert!(
+            !system_info.cpu_arch.is_empty(),
+            "CPU architecture should not be empty"
+        );
         assert!(system_info.uptime > 0, "Uptime should be greater than 0");
-        assert!(system_info.boot_time > 0, "Boot time should be greater than 0");
-        assert!(system_info.process_count > 0, "Process count should be greater than 0");
+        assert!(
+            system_info.boot_time > 0,
+            "Boot time should be greater than 0"
+        );
+        assert!(
+            system_info.process_count > 0,
+            "Process count should be greater than 0"
+        );
     }
 
     #[test]
     fn test_cpu_info() {
         let system = System::new_all();
         let cpu_info = get_cpu_info(&system);
-        
+
         assert!(!cpu_info.name.is_empty(), "CPU name should not be empty");
-        assert!(cpu_info.physical_cores > 0, "Physical cores should be greater than 0");
-        assert!(cpu_info.logical_cores > 0, "Logical cores should be greater than 0");
-        assert!(cpu_info.logical_cores >= cpu_info.physical_cores, 
-            "Logical cores should be >= physical cores");
+        assert!(
+            cpu_info.physical_cores > 0,
+            "Physical cores should be greater than 0"
+        );
+        assert!(
+            cpu_info.logical_cores > 0,
+            "Logical cores should be greater than 0"
+        );
+        assert!(
+            cpu_info.logical_cores >= cpu_info.physical_cores,
+            "Logical cores should be >= physical cores"
+        );
     }
 
     #[test]
     fn test_memory_summary() {
         let system = System::new_all();
         let memory_summary = get_memory_summary(&system);
-        
-        assert!(memory_summary.total_ram_gb > 0.0, "Total RAM should be greater than 0");
-        assert!(memory_summary.used_ram_gb >= 0.0, "Used RAM should be non-negative");
-        assert!(memory_summary.used_ram_gb <= memory_summary.total_ram_gb, 
-            "Used RAM should not exceed total RAM");
+
+        assert!(
+            memory_summary.total_ram_gb > 0.0,
+            "Total RAM should be greater than 0"
+        );
+        assert!(
+            memory_summary.used_ram_gb >= 0.0,
+            "Used RAM should be non-negative"
+        );
+        assert!(
+            memory_summary.used_ram_gb <= memory_summary.total_ram_gb,
+            "Used RAM should not exceed total RAM"
+        );
     }
 
     #[test]

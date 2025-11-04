@@ -1,0 +1,69 @@
+{
+  "name": "frankenstein-soul-collector",
+  "version": "0.1.0",
+  "description": "Frankenstein Soul Collector: Data-Mancy Bridge - System monitoring with Rust CLI and React web interface",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "soul-collector-web",
+    "soul-collector-web/wasm-bridge",
+    "soul-collector-web/ui"
+  ],
+  "scripts": {
+    "version:check": "node scripts/sync-versions.js check",
+    "version:show": "node scripts/sync-versions.js",
+    "version:set": "node scripts/sync-versions.js set",
+    "version:bump": "node scripts/sync-versions.js bump",
+    "release:prepare": "scripts/prepare-release.sh",
+    "release:dry-run": "scripts/prepare-release.sh --dry-run",
+    "build:cli": "cd soul-core-cli && cargo build --release",
+    "build:wasm": "cd soul-core-cli && wasm-pack build --target web --out-dir ../soul-collector-web/wasm-bridge/pkg --features wasm",
+    "build:web": "cd soul-collector-web && npm run build",
+    "build:all": "npm run build:cli && npm run build:wasm && npm run build:web",
+    "test:cli": "cd soul-core-cli && cargo test --all-features",
+    "test:web": "cd soul-collector-web && npm run test",
+    "test:all": "npm run test:cli && npm run test:web",
+    "clean": "cd soul-core-cli && cargo clean && cd ../soul-collector-web && npm run clean",
+    "setup": "cd soul-collector-web && npm run install:all",
+    "dev": "cd soul-collector-web && npm run dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/frankenstein-soul-collector.git"
+  },
+  "keywords": [
+    "system-monitoring",
+    "rust",
+    "wasm",
+    "react",
+    "typescript",
+    "cli",
+    "dashboard",
+    "metrics",
+    "performance"
+  ],
+  "author": {
+    "name": "Soul Collector Team",
+    "email": "team@soulcollector.dev",
+    "url": "https://github.com/your-org/frankenstein-soul-collector"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17.0",
+    "npm": ">=9.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  },
+  "files": [
+    "soul-core-cli/",
+    "soul-collector-web/",
+    "scripts/",
+    ".github/",
+    "docs/",
+    "README.md",
+    "CHANGELOG.md",
+    "DISTRIBUTION.md",
+    "LICENSE"
+  ]
+}
