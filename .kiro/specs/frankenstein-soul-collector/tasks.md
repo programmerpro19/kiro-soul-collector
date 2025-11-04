@@ -208,23 +208,23 @@
     - Add theme switching validation to ensure immediate visual updates
     - _Requirements: 3.1_
 
-- [ ] 10. Implement process monitoring and alert UI
+- [x] 10. Implement process monitoring and alert UI
 
-  - [ ] 10.1 Create process list component
+  - [x] 10.1 Create process list component
 
     - Build sortable table/list of running processes with resource usage
     - Implement filtering and search functionality for process names
     - Add process status indicators and resource usage bars
     - _Requirements: 7.4_
 
-  - [ ] 10.2 Build high usage alert system
+  - [x] 10.2 Build high usage alert system
 
     - Create alert notification component with process details
     - Implement alert history and dismissal functionality
     - Add visual indicators for different alert severity levels
     - _Requirements: 7.5_
 
-  - [ ] 10.3 Add process monitoring controls
+  - [x] 10.3 Add process monitoring controls
     - Create threshold configuration UI for CPU, memory, and disk limits
     - Implement process monitoring toggle and settings panel
     - Add export functionality for process data and alerts

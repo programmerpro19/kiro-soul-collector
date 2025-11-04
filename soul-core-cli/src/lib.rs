@@ -3,7 +3,7 @@
 //! This library provides system metrics collection capabilities for both
 //! native CLI usage and WebAssembly compilation for web integration.
 
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
 // Note: Atomic types imported for future WASM monitoring features
@@ -36,7 +36,7 @@ pub enum SoulCollectorError {
 }
 
 /// Resource logging event structure for FFI protocol compliance
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ResourceLog {
     /// Unix timestamp in milliseconds when the event occurred
@@ -52,7 +52,7 @@ pub struct ResourceLog {
 }
 
 /// Types of resource events that can trigger callbacks
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum ResourceEventType {
     /// Processing time exceeded the configured threshold
@@ -68,13 +68,13 @@ pub enum ResourceEventType {
 }
 
 // Resource thresholds for callback triggers
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 const PROCESSING_THRESHOLD_MS: u32 = 100; // 100ms processing time threshold
 
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 const MEMORY_THRESHOLD_BYTES: u64 = 100 * 1024 * 1024; // 100MB memory threshold
 
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 impl From<SoulCollectorError> for JsValue {
     fn from(error: SoulCollectorError) -> Self {
         let error_obj = js_sys::Object::new();
@@ -94,22 +94,29 @@ impl From<SoulCollectorError> for JsValue {
 }
 
 // WASM memory allocator for smaller bundle size
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[global_allocator]
 static ALLOC: wee_alloc::WeeAlloc = wee_alloc::WeeAlloc::INIT;
 
 // Removed unused imports - these were for future monitoring state management
 
 // Global monitoring state for WASM
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 static MONITORING_ACTIVE: AtomicBool = AtomicBool::new(false);
 
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 static MONITORING_INTERVAL: Mutex<Option<u32>> = Mutex::new(None);
+
+/// Simple test function to verify WASM exports work
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn test_wasm_export() -> String {
+    "WASM export working!".to_string()
+}
 
 /// WASM exported function to get system metrics
 /// Returns serialized SystemMetrics as JsValue using serde-wasm-bindgen
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn get_system_metrics() -> Result<JsValue, JsValue> {
     let metrics = match metrics::collect_system_metrics() {
@@ -134,7 +141,7 @@ pub fn get_system_metrics() -> Result<JsValue, JsValue> {
 
 /// WASM exported function to start monitoring with specified interval
 /// Returns Result<(), JsValue> following FFI protocol
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn start_monitoring(interval_ms: u32) -> Result<(), JsValue> {
     // Validate interval
@@ -181,7 +188,7 @@ pub fn start_monitoring(interval_ms: u32) -> Result<(), JsValue> {
 
 /// WASM exported function to stop monitoring
 /// Returns Result<(), JsValue> following FFI protocol
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn stop_monitoring() -> Result<(), JsValue> {
     // Clear monitoring state
@@ -209,14 +216,14 @@ pub fn stop_monitoring() -> Result<(), JsValue> {
 }
 
 /// Check if monitoring is currently active
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn is_monitoring_active() -> bool {
     MONITORING_ACTIVE.load(Ordering::SeqCst)
 }
 
 /// Get current monitoring interval in milliseconds
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn get_monitoring_interval() -> Option<u32> {
     MONITORING_INTERVAL.lock().ok().and_then(|interval| *interval)
@@ -224,7 +231,7 @@ pub fn get_monitoring_interval() -> Option<u32> {
 
 /// Process system data with resource threshold monitoring
 /// This function demonstrates the FFI callback protocol for resource logging
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn process_system_data_with_logging(data_size_bytes: u64) -> Result<f64, JsValue> {
     let start_time = std::time::Instant::now();
@@ -312,7 +319,7 @@ pub fn process_system_data_with_logging(data_size_bytes: u64) -> Result<f64, JsV
 }
 
 /// Simulate data processing for demonstration
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 fn simulate_data_processing(data_size_bytes: u64) -> f64 {
     // Simulate some computational work based on data size
     let iterations = (data_size_bytes / 1024).min(10000) as usize;
@@ -326,7 +333,7 @@ fn simulate_data_processing(data_size_bytes: u64) -> f64 {
 }
 
 /// Get current memory usage (simplified implementation for WASM)
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 fn get_current_memory_usage() -> u64 {
     // In WASM, we can't directly access system memory usage
     // This is a placeholder that would be replaced with actual memory tracking
@@ -337,7 +344,7 @@ fn get_current_memory_usage() -> u64 {
 }
 
 /// Handle errors with structured error reporting via callbacks
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 pub fn handle_error_with_callback(error: SoulCollectorError) {
     let error_report = serde_json::json!({
         "error_type": match error {
@@ -360,7 +367,7 @@ pub fn handle_error_with_callback(error: SoulCollectorError) {
 }
 
 // JavaScript callback imports for FFI protocol
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
@@ -377,7 +384,7 @@ extern "C" {
 }
 
 /// Initialize the WASM module
-#[cfg(feature = "wasm")]
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen(start)]
 pub fn init() {
     // Set up panic hook for better error reporting
