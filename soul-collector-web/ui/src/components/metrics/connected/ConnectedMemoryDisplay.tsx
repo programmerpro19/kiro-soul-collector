@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { useMetricsManager } from '../../../hooks';
+import { useMetricsContext } from '../../../context/MetricsContext';
 import { MemoryData, MemoryDisplay } from '../memory-display';
 
 /**
@@ -26,10 +26,7 @@ export interface ConnectedMemoryDisplayProps {
 export const ConnectedMemoryDisplay: React.FC<ConnectedMemoryDisplayProps> = ({
   className,
 }) => {
-  const metricsManager = useMetricsManager({
-    pollingInterval: 1000,
-    enableMonitoring: true,
-  });
+  const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM memory data to component format

@@ -289,9 +289,10 @@ export class WasmBridgeImpl implements WasmBridge {
       let wasmModule: any;
 
       try {
-        // Try to import from the generated pkg directory
-        wasmModule = await import("../pkg/soul_core.js");
+        // Try to import from the UI src/wasm directory (copied during build)
+        wasmModule = await import("../../ui/src/wasm/soul_core.js");
       } catch (importError) {
+        console.error("WASM import error:", importError);
         throw new WasmBridgeError(
           'WASM module not found. Ensure the CLI project has been compiled to WASM using "npm run build:wasm"',
           "MODULE_NOT_FOUND",
@@ -307,6 +308,9 @@ export class WasmBridgeImpl implements WasmBridge {
 
       console.log("WASM Bridge initialized successfully");
       console.log("Callbacks registered and ready for WASM communication");
+
+      // Expose bridge for testing
+      (window as any).testWasmBridge = this;
     }, "WASM module initialization");
   }
 
@@ -314,8 +318,12 @@ export class WasmBridgeImpl implements WasmBridge {
     this.ensureInitialized();
 
     return handleWasmCall(async () => {
+      console.log("Calling WASM get_system_metrics...");
       const result = await this.wasmModule!.get_system_metrics();
-      return this.handleWasmResult(result);
+      console.log("WASM get_system_metrics result:", result);
+      const processedResult = this.handleWasmResult(result);
+      console.log("Processed result:", processedResult);
+      return processedResult;
     }, "Get system metrics");
   }
 

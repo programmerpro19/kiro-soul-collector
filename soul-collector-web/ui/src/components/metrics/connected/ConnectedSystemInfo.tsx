@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { useMetricsManager } from '../../../hooks';
+import { useMetricsContext } from '../../../context/MetricsContext';
 import { SystemData, SystemInfo } from '../system-info';
 
 /**
@@ -32,10 +32,7 @@ export const ConnectedSystemInfo: React.FC<ConnectedSystemInfoProps> = ({
   showLoadAverage = true,
   showProcessCount = true,
 }) => {
-  const metricsManager = useMetricsManager({
-    pollingInterval: 5000, // Slower polling for system info (less frequently changing)
-    enableMonitoring: true,
-  });
+  const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM system data to component format

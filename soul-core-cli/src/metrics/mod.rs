@@ -46,7 +46,11 @@ pub struct MetricsMetadata {
 impl SystemMetrics {
     /// Collect all system metrics
     pub fn collect() -> Result<Self, crate::SoulCollectorError> {
+        #[cfg(not(target_arch = "wasm32"))]
         let start_time = std::time::Instant::now();
+        
+        #[cfg(target_arch = "wasm32")]
+        let start_time = Date::now();
         
         let timestamp = get_current_timestamp()?;
 
@@ -57,7 +61,12 @@ impl SystemMetrics {
         let gpu = gpu::collect_gpu_metrics().ok();
         let system_info = system_info::collect_system_info()?;
 
+        #[cfg(not(target_arch = "wasm32"))]
         let collection_time = start_time.elapsed().as_millis() as f64;
+        
+        #[cfg(target_arch = "wasm32")]
+        let collection_time = Date::now() - start_time;
+        
         let metrics_count = 1 + disk.len() + network.len() + if gpu.is_some() { 1 } else { 0 };
 
         let metadata = MetricsMetadata {

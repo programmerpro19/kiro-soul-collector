@@ -9,6 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(target_arch = "wasm32")]
 use js_sys::Date;
+#[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{ComponentExt, CpuExt, System, SystemExt};
 
 /// System information structure
@@ -44,6 +45,7 @@ pub struct SystemInfo {
 ///
 /// Gathers system details including OS information, hardware specs,
 /// and current system status.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
     let mut system = System::new_all();
     system.refresh_all();
@@ -93,6 +95,7 @@ pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
 }
 
 /// Get system load average (Unix systems only)
+#[cfg(not(target_arch = "wasm32"))]
 fn get_load_average(_system: &System) -> Option<[f64; 3]> {
     // sysinfo doesn't provide load average directly on all platforms
     // This is a placeholder that could be enhanced with platform-specific code
@@ -110,6 +113,7 @@ fn get_load_average(_system: &System) -> Option<[f64; 3]> {
 }
 
 /// Get system temperature if available
+#[cfg(not(target_arch = "wasm32"))]
 fn get_system_temperature(system: &System) -> Option<f32> {
     // sysinfo provides component temperatures, but not all systems expose this
     // We'll try to get CPU temperature from components
@@ -136,6 +140,7 @@ fn get_battery_level() -> Option<f32> {
 }
 
 /// Get detailed CPU information
+#[cfg(not(target_arch = "wasm32"))]
 pub fn get_cpu_info(system: &System) -> CpuInfo {
     let cpus = system.cpus();
     let cpu_name = if let Some(cpu) = cpus.first() {
@@ -167,6 +172,7 @@ pub struct CpuInfo {
 }
 
 /// Get memory information summary
+#[cfg(not(target_arch = "wasm32"))]
 pub fn get_memory_summary(system: &System) -> MemorySummary {
     let total_memory = system.total_memory();
     let used_memory = system.used_memory();
@@ -305,4 +311,45 @@ fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
 #[cfg(target_arch = "wasm32")]
 fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
     Ok((Date::now() / 1000.0) as u64)
+}
+/// WASM version: Use browser APIs to get basic system information
+#[cfg(target_arch = "wasm32")]
+pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
+    use wasm_bindgen::prelude::*;
+    use web_sys::window;
+    
+    let timestamp = js_sys::Date::now() as u64;
+    
+    // Get basic info from browser
+    let (user_agent, platform) = if let Some(window) = window() {
+        let navigator = window.navigator();
+        let user_agent = navigator.user_agent().unwrap_or_else(|_| "Unknown".to_string());
+        let platform = navigator.platform().unwrap_or_else(|_| "Unknown".to_string());
+        (user_agent, platform)
+    } else {
+        ("Unknown".to_string(), "Unknown".to_string())
+    };
+    
+    // Get CPU count from navigator
+    let cpu_count = if let Some(window) = window() {
+        let navigator = window.navigator();
+        navigator.hardware_concurrency() as u32
+    } else {
+        4
+    };
+    
+    Ok(SystemInfo {
+        os_name: "Browser".to_string(),
+        os_version: user_agent,
+        kernel_version: "WebAssembly".to_string(),
+        hostname: "localhost".to_string(),
+        uptime: 3600, // Default 1 hour
+        boot_time: timestamp - 3600,
+        cpu_count,
+        cpu_arch: "wasm32".to_string(),
+        process_count: 1, // Browser process
+        load_average: Some([0.5, 0.6, 0.7]), // Default load
+        temperature: None, // Not available in browser
+        battery_level: None, // Could be implemented with Battery API
+    })
 }

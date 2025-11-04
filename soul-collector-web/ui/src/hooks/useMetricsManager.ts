@@ -110,13 +110,25 @@ export const useMetricsManager = (
   // Initialize WASM bridge
   const wasmBridge = useWasmBridge(fullConfig.wasmConfig);
 
-  // Initialize system metrics
-  const systemMetrics = useSystemMetrics(wasmBridge.bridge, {
-    pollingInterval: fullConfig.pollingInterval,
-    autoStart: fullConfig.autoInitialize && wasmBridge.isInitialized,
-    enableMonitoring: fullConfig.enableMonitoring,
-    maxRetries: fullConfig.maxRetries,
-  });
+  // Initialize system metrics with stable config
+  const systemMetricsConfig = useMemo(
+    () => ({
+      pollingInterval: fullConfig.pollingInterval,
+      autoStart: false, // We'll handle initialization manually to avoid lifecycle issues
+      enableMonitoring: fullConfig.enableMonitoring,
+      maxRetries: fullConfig.maxRetries,
+    }),
+    [
+      fullConfig.pollingInterval,
+      fullConfig.enableMonitoring,
+      fullConfig.maxRetries,
+    ]
+  );
+
+  const systemMetrics = useSystemMetrics(
+    wasmBridge.bridge,
+    systemMetricsConfig
+  );
 
   // Initialize resource events
   const resourceEvents = useResourceEvents({
@@ -163,9 +175,15 @@ export const useMetricsManager = (
    * Fetch metrics once
    */
   const fetchMetrics = useCallback(async (): Promise<void> => {
+    console.log('MetricsManager fetchMetrics called');
+    console.log('WASM bridge initialized:', wasmBridge.isInitialized);
+    console.log('WASM bridge instance:', wasmBridge.bridge);
+
     if (!wasmBridge.isInitialized) {
+      console.log('Initializing WASM bridge...');
       await initialize();
     }
+    console.log('Calling systemMetrics.fetchMetrics...');
     await systemMetrics.fetchMetrics();
   }, [wasmBridge.isInitialized, initialize, systemMetrics]);
 
@@ -194,7 +212,7 @@ export const useMetricsManager = (
   }, [systemMetrics, resourceEvents, wasmBridge]);
 
   /**
-   * Auto-initialize if configured
+   * Auto-initialize if configured and fetch initial data
    */
   useEffect(() => {
     if (
@@ -203,9 +221,14 @@ export const useMetricsManager = (
       !wasmBridge.isInitialized &&
       !wasmBridge.isInitializing
     ) {
-      initialize().catch(error => {
-        console.error('Auto-initialization failed:', error);
-      });
+      initialize()
+        .then(() => {
+          // After successful initialization, fetch initial metrics
+          return fetchMetrics();
+        })
+        .catch(error => {
+          console.error('Auto-initialization or initial fetch failed:', error);
+        });
     }
   }, [
     fullConfig.autoInitialize,
@@ -213,6 +236,7 @@ export const useMetricsManager = (
     wasmBridge.isInitialized,
     wasmBridge.isInitializing,
     initialize,
+    fetchMetrics,
   ]);
 
   /**

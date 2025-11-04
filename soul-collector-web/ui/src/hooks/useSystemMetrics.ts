@@ -107,14 +107,37 @@ export const useSystemMetrics = (
   const retryTimeoutRef = useRef<number | null>(null);
   const isUnmountedRef = useRef(false);
 
+  // Reset unmounted flag on mount and when bridge changes
+  useEffect(() => {
+    isUnmountedRef.current = false;
+  }, [bridge]);
+
   /**
    * Fetch metrics with error handling and retry logic
    */
   const fetchMetrics = useCallback(async (): Promise<void> => {
-    if (!bridge || isUnmountedRef.current) {
+    console.log(
+      'useSystemMetrics fetchMetrics - bridge:',
+      !!bridge,
+      'unmounted:',
+      isUnmountedRef.current,
+      'bridge object:',
+      bridge
+    );
+
+    if (!bridge) {
+      console.log('useSystemMetrics fetchMetrics - no bridge available');
       return;
     }
 
+    if (isUnmountedRef.current) {
+      console.log(
+        'useSystemMetrics fetchMetrics - component unmounted, resetting flag'
+      );
+      isUnmountedRef.current = false; // Reset the flag if we're being called
+    }
+
+    console.log('useSystemMetrics fetchMetrics - setting loading state');
     // Set loading state only for initial fetch
     setState(prev => ({
       ...prev,
@@ -124,7 +147,11 @@ export const useSystemMetrics = (
     }));
 
     try {
+      console.log(
+        'useSystemMetrics fetchMetrics - calling bridge.getSystemMetrics()'
+      );
       const metrics = await bridge.getSystemMetrics();
+      console.log('useSystemMetrics fetchMetrics - got metrics:', metrics);
 
       if (!isUnmountedRef.current) {
         setState(prev => ({

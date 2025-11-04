@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Git Commit",
+  "description": "Automatically adds all files (changed and staged), analyzes git diff to generate meaningful conventional commit messages, and commits changes locally without pushing to remote repository",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Analyze the current git status and diff to create a meaningful conventional commit message. Add all files including changed and staged ones, then commit the changes locally. Use conventional commit format (feat:, fix:, docs:, style:, refactor:, test:, chore:) based on the nature of changes. Generate a clear, descriptive commit message that explains what was changed and why. DO NOT push to remote repository - only commit locally. Use git --no-pager for all git commands to avoid interactive mode."
+  }
+}

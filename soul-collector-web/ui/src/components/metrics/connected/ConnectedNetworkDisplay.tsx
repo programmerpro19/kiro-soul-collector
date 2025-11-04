@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { useMetricsManager } from '../../../hooks';
+import { useMetricsContext } from '../../../context/MetricsContext';
 import { NetworkData, NetworkDisplay } from '../network-display';
 
 /**
@@ -30,10 +30,7 @@ export interface ConnectedNetworkDisplayProps {
 export const ConnectedNetworkDisplay: React.FC<
   ConnectedNetworkDisplayProps
 > = ({ className, maxInterfaces = 10, showActiveOnly = true }) => {
-  const metricsManager = useMetricsManager({
-    pollingInterval: 1500, // Moderate polling for network metrics
-    enableMonitoring: true,
-  });
+  const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM network data to component format

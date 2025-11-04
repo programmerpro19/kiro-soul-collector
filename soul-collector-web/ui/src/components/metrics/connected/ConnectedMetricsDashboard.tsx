@@ -7,7 +7,7 @@
 
 import React, { useCallback, useState } from 'react';
 import styled from 'styled-components';
-import { useMetricsManager, useMetricsStatus } from '../../../hooks';
+import { useMetricsContext } from '../../../context/MetricsContext';
 import { useTheme } from '../../themes';
 import {
   ConnectedCpuMonitor,
@@ -197,14 +197,8 @@ export const ConnectedMetricsDashboard: React.FC<
   const { themeConfig } = useTheme();
   const [autoRefresh, setAutoRefresh] = useState(true);
 
-  // Initialize metrics manager with shared configuration
-  const metricsManager = useMetricsManager({
-    pollingInterval,
-    enableMonitoring: autoRefresh,
-    autoInitialize: true,
-  });
-
-  const metricsStatus = useMetricsStatus(metricsManager);
+  // Get metrics manager from context
+  const { metricsManager, metricsStatus } = useMetricsContext();
 
   /**
    * Get status indicator type

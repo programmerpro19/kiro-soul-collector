@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { useMetricsManager } from '../../../hooks';
+import { useMetricsContext } from '../../../context/MetricsContext';
 import { DiskData, DiskMonitor } from '../disk-monitor';
 
 /**
@@ -29,10 +29,7 @@ export const ConnectedDiskMonitor: React.FC<ConnectedDiskMonitorProps> = ({
   className,
   maxDisks = 10,
 }) => {
-  const metricsManager = useMetricsManager({
-    pollingInterval: 2000, // Slightly slower for disk metrics
-    enableMonitoring: true,
-  });
+  const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM disk data to component format

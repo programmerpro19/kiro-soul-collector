@@ -4,6 +4,8 @@
 
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
+
+#[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{NetworkExt, System, SystemExt};
 
 /// Network interface metrics structure
@@ -33,6 +35,7 @@ pub struct NetworkMetrics {
 ///
 /// This function gathers comprehensive network statistics including traffic
 /// data and interface status for all network interfaces.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
     let mut system = System::new();
     system.refresh_networks();
@@ -288,4 +291,11 @@ mod tests {
         assert_eq!(total_rx, 4000);
         assert_eq!(total_tx, 6000);
     }
+}
+/// WASM version: Return empty network metrics (network interface access not available in browser)
+#[cfg(target_arch = "wasm32")]
+pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
+    // Network interface access is not available in browser environment
+    // Return empty vector
+    Ok(vec![])
 }

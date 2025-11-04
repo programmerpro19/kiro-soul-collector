@@ -4,6 +4,8 @@
 
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
+
+#[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{DiskExt, System, SystemExt};
 
 /// Disk usage metrics structure
@@ -35,6 +37,7 @@ pub struct DiskMetrics {
 ///
 /// This function gathers comprehensive disk information including usage statistics
 /// and I/O metrics for all mounted storage devices.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
     let mut system = System::new();
     system.refresh_disks();
@@ -241,4 +244,12 @@ mod tests {
         assert_eq!(system_disks[0].mount_point, "/");
         assert_eq!(removable_disks[0].mount_point, "/media/usb");
     }
+}
+
+/// WASM version: Return empty disk metrics (disk access not available in browser)
+#[cfg(target_arch = "wasm32")]
+pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
+    // Disk access is not available in browser environment
+    // Return empty vector
+    Ok(vec![])
 }

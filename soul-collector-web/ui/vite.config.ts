@@ -1,11 +1,11 @@
-import react from '@vitejs/plugin-react'
-import { resolve } from 'path'
-import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react';
+import { resolve } from 'path';
+import { defineConfig } from 'vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  
+
   // Build configuration
   build: {
     outDir: 'dist',
@@ -15,10 +15,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom']
-        }
-      }
-    }
+          vendor: ['react', 'react-dom'],
+        },
+      },
+    },
   },
 
   // Development server configuration
@@ -27,9 +27,12 @@ export default defineConfig({
     host: true,
     fs: {
       // Allow access to WASM files and bridge layer
-      allow: ['..', '../..']
-    }
+      allow: ['..', '../..'],
+    },
   },
+
+  // Static file serving
+  publicDir: 'public',
 
   // Path resolution
   resolve: {
@@ -39,20 +42,26 @@ export default defineConfig({
       '@hooks': resolve(__dirname, './src/hooks'),
       '@styles': resolve(__dirname, './src/styles'),
       '@utils': resolve(__dirname, './src/utils'),
-      '@wasm-bridge': resolve(__dirname, '../wasm-bridge/src')
-    }
+      '@wasm-bridge': resolve(__dirname, '../wasm-bridge/src'),
+      '@wasm-pkg': resolve(__dirname, '../wasm-bridge/pkg'),
+    },
   },
 
   // Dependency optimization
   optimizeDeps: {
-    include: ['react', 'react-dom', 'styled-components']
+    include: ['react', 'react-dom', 'styled-components'],
   },
 
   // WASM support
   assetsInclude: ['**/*.wasm'],
-  
+
+  // Worker and WASM configuration
+  worker: {
+    format: 'es',
+  },
+
   // Environment variables
   define: {
-    __DEV__: JSON.stringify(process.env.NODE_ENV === 'development')
-  }
-})
+    __DEV__: JSON.stringify(process.env.NODE_ENV === 'development'),
+  },
+});

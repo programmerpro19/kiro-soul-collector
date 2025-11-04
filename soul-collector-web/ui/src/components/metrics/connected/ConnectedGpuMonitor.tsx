@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { useMetricsManager } from '../../../hooks';
+import { useMetricsContext } from '../../../context/MetricsContext';
 import { GpuData, GpuMonitor } from '../gpu-monitor';
 
 /**
@@ -32,10 +32,7 @@ export const ConnectedGpuMonitor: React.FC<ConnectedGpuMonitorProps> = ({
   showTemperature = true,
   showPowerUsage = true,
 }) => {
-  const metricsManager = useMetricsManager({
-    pollingInterval: 1500, // Moderate polling for GPU metrics
-    enableMonitoring: true,
-  });
+  const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM GPU data to component format

@@ -1,0 +1,32 @@
+{
+  "name": "soul-core-cli",
+  "type": "module",
+  "collaborators": [
+    "Soul Collector Team <team@soulcollector.dev>"
+  ],
+  "description": "High-performance system monitoring tool with CLI and WASM capabilities for collecting CPU, memory, disk, network, and process metrics",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/frankenstein-soul-collector"
+  },
+  "files": [
+    "soul_core_bg.wasm",
+    "soul_core.js",
+    "soul_core.d.ts"
+  ],
+  "main": "soul_core.js",
+  "homepage": "https://github.com/your-org/frankenstein-soul-collector",
+  "types": "soul_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ],
+  "keywords": [
+    "system-monitoring",
+    "cli",
+    "wasm",
+    "metrics",
+    "performance"
+  ]
+}

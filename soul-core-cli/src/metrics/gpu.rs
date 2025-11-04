@@ -33,6 +33,7 @@ pub struct GpuMetrics {
 /// This function attempts to detect and collect GPU information.
 /// GPU metrics are highly platform-dependent and may not be available
 /// on all systems or require additional libraries/drivers.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn collect_gpu_metrics() -> Result<GpuMetrics, SoulCollectorError> {
     // Try different methods to detect GPU information
     if let Ok(gpu) = detect_integrated_gpu() {
@@ -293,4 +294,12 @@ mod tests {
             }
         }
     }
+}
+/// WASM version: GPU metrics not available in browser
+#[cfg(target_arch = "wasm32")]
+pub fn collect_gpu_metrics() -> Result<GpuMetrics, SoulCollectorError> {
+    // GPU metrics are not available in browser environment
+    Err(SoulCollectorError::SystemMetricsError(
+        "GPU metrics not available in browser environment".to_string(),
+    ))
 }

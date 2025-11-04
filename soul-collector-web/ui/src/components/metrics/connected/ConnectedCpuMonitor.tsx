@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { useMetricsManager } from '../../../hooks';
+import { useMetricsContext } from '../../../context/MetricsContext';
 import { CpuCoreData, CpuMonitor } from '../cpu-monitor';
 
 /**
@@ -32,10 +32,7 @@ export const ConnectedCpuMonitor: React.FC<ConnectedCpuMonitorProps> = ({
   showTemperature = true,
   showFrequency = true,
 }) => {
-  const metricsManager = useMetricsManager({
-    pollingInterval: 1000,
-    enableMonitoring: true,
-  });
+  const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM CPU data to component format
