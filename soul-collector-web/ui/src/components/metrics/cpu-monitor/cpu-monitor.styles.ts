@@ -11,11 +11,32 @@ import { ThemeConfig } from '../../../styles/themes';
  */
 export const CpuContainer = styled.div<{ theme: ThemeConfig }>`
   position: relative;
-  padding: 20px;
+  padding: ${spacing.mobile.md};
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(1px);
-  margin: 8px 0;
+  margin: ${spacing.mobile.sm} 0;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+
+  ${media.tablet} {
+    padding: ${spacing.tablet.md};
+    margin: ${spacing.tablet.sm} 0;
+    min-height: 220px;
+  }
+
+  ${media.desktop} {
+    padding: ${spacing.desktop.lg};
+    margin: ${spacing.desktop.sm} 0;
+    min-height: 240px;
+  }
+
+  ${media.wide} {
+    padding: ${spacing.wide.xl};
+    margin: ${spacing.wide.sm} 0;
+    min-height: 260px;
+  }
 
   /* Scanline overlay effect */
   &::before {
@@ -78,11 +99,33 @@ export const CpuOverallStats = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: ${spacing.mobile.md};
   flex-wrap: wrap;
-  gap: 16px;
+  gap: ${spacing.mobile.sm};
   position: relative;
   z-index: 2;
+
+  ${media.tablet} {
+    margin-bottom: ${spacing.tablet.md};
+    gap: ${spacing.tablet.sm};
+  }
+
+  ${media.desktop} {
+    margin-bottom: ${spacing.desktop.lg};
+    gap: ${spacing.desktop.md};
+  }
+
+  ${media.wide} {
+    margin-bottom: ${spacing.wide.xl};
+    gap: ${spacing.wide.lg};
+  }
+
+  /* Mobile: Stack vertically */
+  ${media.maxMobile} {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ${spacing.mobile.xs};
+  }
 `;
 
 /**
@@ -137,9 +180,47 @@ export const CpuStatValue = styled.span<{
 export const CpuCoresList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: ${spacing.mobile.sm};
   position: relative;
   z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 400px;
+
+  ${media.tablet} {
+    gap: ${spacing.tablet.sm};
+    max-height: 450px;
+  }
+
+  ${media.desktop} {
+    gap: ${spacing.desktop.md};
+    max-height: 500px;
+  }
+
+  ${media.wide} {
+    gap: ${spacing.wide.lg};
+    max-height: 600px;
+  }
+
+  /* Custom scrollbar for CRT aesthetic */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid ${props => props.theme?.colors?.secondary || '#008f11'};
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: ${props => props.theme?.colors?.secondary || '#008f11'};
+    border-radius: 0;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: ${props => props.theme?.colors?.primary || '#00ff41'};
+    box-shadow: 0 0 5px ${props => props.theme?.colors?.glow || '#00ff4180'};
+  }
 `;
 
 /**
@@ -148,8 +229,35 @@ export const CpuCoresList = styled.div`
 export const CpuCoreItem = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
+  gap: ${spacing.mobile.sm};
+  padding: ${spacing.mobile.xs} 0;
+  min-height: 32px;
+
+  ${media.tablet} {
+    gap: ${spacing.tablet.sm};
+    padding: ${spacing.tablet.xs} 0;
+    min-height: 36px;
+  }
+
+  ${media.desktop} {
+    gap: ${spacing.desktop.md};
+    padding: ${spacing.desktop.xs} 0;
+    min-height: 40px;
+  }
+
+  ${media.wide} {
+    gap: ${spacing.wide.lg};
+    padding: ${spacing.wide.xs} 0;
+    min-height: 44px;
+  }
+
+  /* Mobile: Stack vertically for very small screens */
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ${spacing.mobile.xs};
+    padding: ${spacing.mobile.sm} 0;
+  }
 `;
 
 /**

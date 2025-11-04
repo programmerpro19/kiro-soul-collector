@@ -26,6 +26,16 @@ import {
 export interface CpuCoreData {
   coreId: number;
   usage: number; // Percentage 0-100
+  frequency?: number; // Core frequency in MHz
+}
+
+/**
+ * CPU Load Average Data Interface
+ */
+export interface CpuLoadAverage {
+  oneMinute: number;
+  fiveMinute: number;
+  fifteenMinute: number;
 }
 
 /**
@@ -40,6 +50,20 @@ export interface CpuMonitorProps {
   temperature?: number;
   /** CPU frequency in GHz (optional) */
   frequency?: number;
+  /** CPU model name (optional) */
+  modelName?: string;
+  /** CPU vendor (optional) */
+  vendor?: string;
+  /** CPU load averages (optional) */
+  loadAverage?: CpuLoadAverage;
+  /** CPU cache sizes in KB (optional) */
+  cacheSize?: {
+    l1?: number;
+    l2?: number;
+    l3?: number;
+  };
+  /** Number of threads (optional) */
+  threadCount?: number;
   /** Whether the component is in loading state */
   isLoading?: boolean;
   /** Custom class name */
@@ -56,6 +80,11 @@ export const CpuMonitor: React.FC<CpuMonitorProps> = React.memo(
     overallUsage = 0,
     temperature,
     frequency,
+    modelName,
+    vendor,
+    loadAverage,
+    cacheSize,
+    threadCount,
     isLoading = false,
     className,
   }) => {
@@ -91,7 +120,28 @@ export const CpuMonitor: React.FC<CpuMonitorProps> = React.memo(
 
     return (
       <CpuContainer className={className}>
-        <CpuHeader>CPU MONITOR</CpuHeader>
+        <ResponsiveHeading level={2} theme={themeConfig}>
+          CPU MONITOR
+        </ResponsiveHeading>
+
+        {/* CPU Information */}
+        {(modelName || vendor) && (
+          <div style={{ marginBottom: '16px', textAlign: 'center' }}>
+            <ResponsiveText theme={themeConfig} size="medium">
+              {vendor && `${vendor} `}
+              {modelName}
+            </ResponsiveText>
+            {threadCount && (
+              <ResponsiveText
+                theme={themeConfig}
+                size="small"
+                style={{ display: 'block', opacity: 0.8 }}
+              >
+                {cores.length} Cores • {threadCount} Threads
+              </ResponsiveText>
+            )}
+          </div>
+        )}
 
         {/* Overall CPU Statistics */}
         <CpuOverallStats>
@@ -117,7 +167,62 @@ export const CpuMonitor: React.FC<CpuMonitorProps> = React.memo(
               <CpuStatValue $usage={0}>{frequency.toFixed(2)}GHz</CpuStatValue>
             </CpuStatItem>
           )}
+
+          {cores.length > 0 && (
+            <CpuStatItem>
+              <CpuStatLabel>CORES:</CpuStatLabel>
+              <CpuStatValue $usage={0}>{cores.length}</CpuStatValue>
+            </CpuStatItem>
+          )}
         </CpuOverallStats>
+
+        {/* Load Average (if available) */}
+        {loadAverage && (
+          <CpuOverallStats style={{ marginTop: '12px' }}>
+            <CpuStatItem>
+              <CpuStatLabel>LOAD 1M:</CpuStatLabel>
+              <CpuStatValue $usage={loadAverage.oneMinute > 1 ? 70 : 0}>
+                {loadAverage.oneMinute.toFixed(2)}
+              </CpuStatValue>
+            </CpuStatItem>
+            <CpuStatItem>
+              <CpuStatLabel>LOAD 5M:</CpuStatLabel>
+              <CpuStatValue $usage={loadAverage.fiveMinute > 1 ? 70 : 0}>
+                {loadAverage.fiveMinute.toFixed(2)}
+              </CpuStatValue>
+            </CpuStatItem>
+            <CpuStatItem>
+              <CpuStatLabel>LOAD 15M:</CpuStatLabel>
+              <CpuStatValue $usage={loadAverage.fifteenMinute > 1 ? 70 : 0}>
+                {loadAverage.fifteenMinute.toFixed(2)}
+              </CpuStatValue>
+            </CpuStatItem>
+          </CpuOverallStats>
+        )}
+
+        {/* Cache Information (if available) */}
+        {cacheSize && (cacheSize.l1 || cacheSize.l2 || cacheSize.l3) && (
+          <CpuOverallStats style={{ marginTop: '12px' }}>
+            {cacheSize.l1 && (
+              <CpuStatItem>
+                <CpuStatLabel>L1:</CpuStatLabel>
+                <CpuStatValue $usage={0}>{cacheSize.l1}KB</CpuStatValue>
+              </CpuStatItem>
+            )}
+            {cacheSize.l2 && (
+              <CpuStatItem>
+                <CpuStatLabel>L2:</CpuStatLabel>
+                <CpuStatValue $usage={0}>{cacheSize.l2}KB</CpuStatValue>
+              </CpuStatItem>
+            )}
+            {cacheSize.l3 && (
+              <CpuStatItem>
+                <CpuStatLabel>L3:</CpuStatLabel>
+                <CpuStatValue $usage={0}>{cacheSize.l3}KB</CpuStatValue>
+              </CpuStatItem>
+            )}
+          </CpuOverallStats>
+        )}
 
         {/* Individual CPU Cores */}
         <CpuCoresList>
@@ -125,6 +230,15 @@ export const CpuMonitor: React.FC<CpuMonitorProps> = React.memo(
             <CpuCoreItem key={core.coreId}>
               <CpuCoreLabel>
                 CORE {core.coreId.toString().padStart(2, '0')}:
+                {core.frequency && (
+                  <ResponsiveText
+                    theme={themeConfig}
+                    size="small"
+                    style={{ marginLeft: '8px', opacity: 0.7 }}
+                  >
+                    {core.frequency}MHz
+                  </ResponsiveText>
+                )}
               </CpuCoreLabel>
 
               <CpuCoreBar>
@@ -146,7 +260,9 @@ export const CpuMonitor: React.FC<CpuMonitorProps> = React.memo(
             className="crt-text"
             style={{ textAlign: 'center', padding: '20px' }}
           >
-            No CPU core data available
+            <ResponsiveText theme={themeConfig} size="medium">
+              No CPU core data available
+            </ResponsiveText>
           </div>
         )}
       </CpuContainer>

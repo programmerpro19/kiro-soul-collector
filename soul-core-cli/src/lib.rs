@@ -21,17 +21,27 @@ pub mod error;
 pub mod logging;
 pub mod metrics;
 pub mod process;
-pub mod test_percentage_fix;
-pub mod test_disk_percentage_fix;
-pub mod test_display_consistency;
-pub mod test_csv_generation;
-pub mod test_cpu_percentage_unit;
-pub mod test_disk_percentage_unit;
-pub mod test_display_integration;
-pub mod test_output_format_consistency;
 pub mod utils;
 pub mod performance_benchmark;
 pub mod performance_optimization;
+
+// Test modules - only included during testing
+#[cfg(test)]
+pub mod test_percentage_fix;
+#[cfg(test)]
+pub mod test_disk_percentage_fix;
+#[cfg(test)]
+pub mod test_display_consistency;
+#[cfg(test)]
+pub mod test_csv_generation;
+#[cfg(test)]
+pub mod test_cpu_percentage_unit;
+#[cfg(test)]
+pub mod test_disk_percentage_unit;
+#[cfg(test)]
+pub mod test_display_integration;
+#[cfg(test)]
+pub mod test_output_format_consistency;
 
 // Re-export core types for library users
 pub use error::SoulCollectorError;

@@ -3,15 +3,15 @@
  * Manages theme state and provides CRT effects across the application
  */
 
-import React, { createContext, useContext, useEffect, ReactNode } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect } from 'react';
 import { ThemeProvider as StyledThemeProvider } from 'styled-components';
-import { 
-  ThemeType, 
-  ThemeConfig, 
-  themeConfigs, 
-  applyThemeToDOM 
-} from '../../styles/themes';
 import { useThemePersistence } from '../../hooks/useThemePersistence';
+import {
+  applyThemeToDOM,
+  ThemeConfig,
+  themeConfigs,
+  ThemeType,
+} from '../../styles/themes';
 
 /**
  * Theme Context Interface
@@ -40,9 +40,9 @@ interface ThemeProviderProps {
  * Theme Provider Component
  * Provides theme state management and applies CRT effects
  */
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({ 
-  children, 
-  defaultTheme = 'retro-green' 
+export const ThemeProvider: React.FC<ThemeProviderProps> = ({
+  children,
+  defaultTheme = 'retro-green',
 }) => {
   const { theme, setTheme } = useThemePersistence(defaultTheme);
   const themeConfig = themeConfigs[theme];
@@ -60,16 +60,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   useEffect(() => {
     // Apply theme to DOM
     applyThemeToDOM(themeConfig);
-    
+
+    // Apply responsive properties to DOM
+    applyResponsivePropertiesToDOM();
+
     // Add CRT screen class to body
     document.body.classList.add('crt-screen');
-    
+
     // Add scanlines class to root element
     const rootElement = document.getElementById('root');
     if (rootElement) {
       rootElement.classList.add('crt-scanlines');
     }
-    
+
     // Cleanup on unmount
     return () => {
       document.body.classList.remove('crt-screen');
@@ -83,9 +86,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
    * Toggle between themes
    */
   const toggleTheme = () => {
-    const newTheme: ThemeType = theme === 'retro-green' 
-      ? 'kiro-purple-ghost' 
-      : 'retro-green';
+    const newTheme: ThemeType =
+      theme === 'retro-green' ? 'kiro-purple-ghost' : 'retro-green';
     setTheme(newTheme);
   };
 
@@ -101,9 +103,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
 
   return (
     <ThemeContext.Provider value={contextValue}>
-      <StyledThemeProvider theme={themeConfig}>
-        {children}
-      </StyledThemeProvider>
+      <StyledThemeProvider theme={themeConfig}>{children}</StyledThemeProvider>
     </ThemeContext.Provider>
   );
 };
@@ -114,11 +114,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
  */
 export const useTheme = (): ThemeContextValue => {
   const context = useContext(ThemeContext);
-  
+
   if (context === undefined) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
-  
+
   return context;
 };
 

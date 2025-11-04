@@ -32,14 +32,26 @@ export interface MemoryData {
   used: number;
   /** Available memory in bytes */
   available: number;
+  /** Free memory in bytes (optional) */
+  free?: number;
   /** Cached memory in bytes (optional) */
   cached?: number;
   /** Buffer memory in bytes (optional) */
   buffers?: number;
+  /** Shared memory in bytes (optional) */
+  shared?: number;
   /** Swap total in bytes (optional) */
   swapTotal?: number;
   /** Swap used in bytes (optional) */
   swapUsed?: number;
+  /** Swap free in bytes (optional) */
+  swapFree?: number;
+  /** Swap cached in bytes (optional) */
+  swapCached?: number;
+  /** Memory pressure percentage (optional) */
+  pressure?: number;
+  /** Page faults per second (optional) */
+  pageFaults?: number;
 }
 
 /**
@@ -112,7 +124,9 @@ export const MemoryDisplay: React.FC<MemoryDisplayProps> = React.memo(
 
     return (
       <MemoryContainer className={className}>
-        <MemoryHeader>MEMORY MONITOR</MemoryHeader>
+        <ResponsiveHeading level={2} theme={themeConfig}>
+          MEMORY MONITOR
+        </ResponsiveHeading>
 
         {/* Main Memory Usage Bar */}
         <MemoryUsageBar>
@@ -143,11 +157,20 @@ export const MemoryDisplay: React.FC<MemoryDisplayProps> = React.memo(
           </MemoryStatItem>
 
           <MemoryStatItem>
-            <MemoryStatLabel>FREE:</MemoryStatLabel>
+            <MemoryStatLabel>AVAILABLE:</MemoryStatLabel>
             <MemoryStatValue $critical={false}>
               {formatBytes(memory.available)}
             </MemoryStatValue>
           </MemoryStatItem>
+
+          {memory.free !== undefined && (
+            <MemoryStatItem>
+              <MemoryStatLabel>FREE:</MemoryStatLabel>
+              <MemoryStatValue $critical={false}>
+                {formatBytes(memory.free)}
+              </MemoryStatValue>
+            </MemoryStatItem>
+          )}
 
           <MemoryStatItem>
             <MemoryStatLabel>USAGE:</MemoryStatLabel>
@@ -155,10 +178,19 @@ export const MemoryDisplay: React.FC<MemoryDisplayProps> = React.memo(
               {Math.round(usagePercentage)}%
             </MemoryStatValue>
           </MemoryStatItem>
+
+          {memory.pressure !== undefined && (
+            <MemoryStatItem>
+              <MemoryStatLabel>PRESSURE:</MemoryStatLabel>
+              <MemoryStatValue $critical={memory.pressure >= 70}>
+                {Math.round(memory.pressure)}%
+              </MemoryStatValue>
+            </MemoryStatItem>
+          )}
         </MemoryStatsGrid>
 
         {/* Memory Breakdown */}
-        {(memory.cached || memory.buffers) && (
+        {(memory.cached || memory.buffers || memory.shared) && (
           <MemoryBreakdown>
             {memory.cached && (
               <MemoryBreakdownItem>
@@ -179,7 +211,26 @@ export const MemoryDisplay: React.FC<MemoryDisplayProps> = React.memo(
                 </MemoryBreakdownValue>
               </MemoryBreakdownItem>
             )}
+
+            {memory.shared && (
+              <MemoryBreakdownItem>
+                <MemoryBreakdownColor $color="#ffaa44" />
+                <MemoryBreakdownLabel>SHARED:</MemoryBreakdownLabel>
+                <MemoryBreakdownValue>
+                  {formatBytes(memory.shared)}
+                </MemoryBreakdownValue>
+              </MemoryBreakdownItem>
+            )}
           </MemoryBreakdown>
+        )}
+
+        {/* Performance Metrics */}
+        {memory.pageFaults !== undefined && (
+          <div style={{ marginTop: '12px', textAlign: 'center' }}>
+            <ResponsiveText theme={themeConfig} size="small">
+              PAGE FAULTS: {Math.round(memory.pageFaults)}/s
+            </ResponsiveText>
+          </div>
         )}
 
         {/* Swap Memory (if available) */}
@@ -195,6 +246,29 @@ export const MemoryDisplay: React.FC<MemoryDisplayProps> = React.memo(
                 {formatBytes(memory.swapTotal)} ({Math.round(swapPercentage)}%)
               </MemoryUsageLabel>
             </MemoryUsageBar>
+
+            {/* Swap Details */}
+            {(memory.swapFree !== undefined ||
+              memory.swapCached !== undefined) && (
+              <MemoryStatsGrid style={{ marginTop: '8px' }}>
+                {memory.swapFree !== undefined && (
+                  <MemoryStatItem>
+                    <MemoryStatLabel>SWAP FREE:</MemoryStatLabel>
+                    <MemoryStatValue $critical={false}>
+                      {formatBytes(memory.swapFree)}
+                    </MemoryStatValue>
+                  </MemoryStatItem>
+                )}
+                {memory.swapCached !== undefined && (
+                  <MemoryStatItem>
+                    <MemoryStatLabel>SWAP CACHED:</MemoryStatLabel>
+                    <MemoryStatValue $critical={false}>
+                      {formatBytes(memory.swapCached)}
+                    </MemoryStatValue>
+                  </MemoryStatItem>
+                )}
+              </MemoryStatsGrid>
+            )}
           </>
         )}
       </MemoryContainer>

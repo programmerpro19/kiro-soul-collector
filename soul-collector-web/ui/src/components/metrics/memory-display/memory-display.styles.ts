@@ -11,11 +11,32 @@ import { ThemeConfig } from '../../../styles/themes';
  */
 export const MemoryContainer = styled.div<{ theme: ThemeConfig }>`
   position: relative;
-  padding: 20px;
+  padding: ${spacing.mobile.md};
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(1px);
-  margin: 8px 0;
+  margin: ${spacing.mobile.sm} 0;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+
+  ${media.tablet} {
+    padding: ${spacing.tablet.md};
+    margin: ${spacing.tablet.sm} 0;
+    min-height: 220px;
+  }
+
+  ${media.desktop} {
+    padding: ${spacing.desktop.lg};
+    margin: ${spacing.desktop.sm} 0;
+    min-height: 240px;
+  }
+
+  ${media.wide} {
+    padding: ${spacing.wide.xl};
+    margin: ${spacing.wide.sm} 0;
+    min-height: 260px;
+  }
 
   /* Scanline overlay effect */
   &::before {
@@ -177,11 +198,35 @@ export const MemoryUsageLabel = styled.div<{ theme: ThemeConfig }>`
  */
 export const MemoryStatsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: ${spacing.mobile.sm};
+  margin-bottom: ${spacing.mobile.md};
   position: relative;
   z-index: 2;
+
+  ${media.tablet} {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: ${spacing.tablet.sm};
+    margin-bottom: ${spacing.tablet.md};
+  }
+
+  ${media.desktop} {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: ${spacing.desktop.md};
+    margin-bottom: ${spacing.desktop.lg};
+  }
+
+  ${media.wide} {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: ${spacing.wide.lg};
+    margin-bottom: ${spacing.wide.xl};
+  }
+
+  /* Mobile: 2 columns max */
+  ${media.maxMobile} {
+    grid-template-columns: repeat(2, 1fr);
+    gap: ${spacing.mobile.xs};
+  }
 `;
 
 /**

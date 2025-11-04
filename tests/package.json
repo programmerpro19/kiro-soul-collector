@@ -1,0 +1,46 @@
+{
+  "name": "soul-collector-e2e-tests",
+  "version": "0.1.0",
+  "description": "End-to-end testing framework for Frankenstein Soul Collector using MCP tools",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "test:browser": "vitest --run e2e/browser-automation.test.ts",
+    "test:cli": "vitest --run e2e/cli-validation.test.ts",
+    "test:integration": "vitest --run e2e/integrated-system.test.ts",
+    "test:cross-platform": "vitest --run e2e/cross-platform-error.test.ts",
+    "test:coverage": "vitest --run --coverage",
+    "clean": "rm -rf output/ screenshots/ coverage/ node_modules/",
+    "setup": "npm install && mkdir -p output screenshots",
+    "lint": "eslint . --ext .ts --fix",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "eslint": "^8.50.0",
+    "typescript": "^5.2.0",
+    "vite": "^5.0.0",
+    "vitest": "^1.6.0",
+    "@vitest/coverage-v8": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=18.17.0",
+    "npm": ">=9.0.0"
+  },
+  "keywords": [
+    "e2e-testing",
+    "mcp-tools",
+    "browser-automation",
+    "cli-testing",
+    "system-monitoring",
+    "rust",
+    "wasm",
+    "react"
+  ],
+  "author": "Soul Collector Team",
+  "license": "MIT"
+}
