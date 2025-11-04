@@ -26,3 +26,9 @@ export type { GpuData, GpuMonitorProps } from './gpu-monitor';
 // System Info
 export { SystemInfo } from './system-info';
 export type { SystemData, SystemInfoProps } from './system-info';
+
+// Connected Components (with live WASM data)
+export * from './connected';
+
+// Demo Component
+export { MetricsDemo } from './demo/MetricsDemo';

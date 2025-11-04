@@ -234,11 +234,9 @@ pub fn get_monitoring_interval() -> Option<u32> {
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn process_system_data_with_logging(data_size_bytes: u64) -> Result<f64, JsValue> {
-    let start_time = std::time::Instant::now();
-    let timestamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis() as u64;
+    // Use browser-compatible timing for WASM
+    let start_time = js_sys::Date::now();
+    let timestamp = start_time as u64;
     
     // Generate a unique stream ID for this operation
     let source_stream_id = format!("stream_{}", timestamp % 1000000);
@@ -246,7 +244,7 @@ pub fn process_system_data_with_logging(data_size_bytes: u64) -> Result<f64, JsV
     // Simulate processing work (in real implementation, this would be actual metrics processing)
     let processing_result = simulate_data_processing(data_size_bytes);
     
-    let processing_time = start_time.elapsed().as_millis() as u32;
+    let processing_time = (js_sys::Date::now() - start_time) as u32;
     let current_memory_usage = get_current_memory_usage();
     
     // Check processing time threshold

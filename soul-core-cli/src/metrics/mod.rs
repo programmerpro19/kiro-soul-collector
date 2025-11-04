@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
 use crate::SoulCollectorError;
 
+#[cfg(target_arch = "wasm32")]
+use js_sys;
+
 pub mod cpu;
 pub mod memory;
 pub mod disk;
@@ -169,7 +172,11 @@ pub struct SystemInfo {
 
 /// Collect all system metrics with timing and metadata
 pub fn collect_system_metrics() -> Result<SystemMetrics, SoulCollectorError> {
+    #[cfg(not(target_arch = "wasm32"))]
     let start_time = std::time::Instant::now();
+    #[cfg(target_arch = "wasm32")]
+    let start_time = js_sys::Date::now();
+    
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to get timestamp: {}", e)))?
@@ -183,7 +190,10 @@ pub fn collect_system_metrics() -> Result<SystemMetrics, SoulCollectorError> {
     let gpu = gpu::collect_gpu_metrics().ok(); // GPU is optional - may not be available
     let system_info = system_info::collect_system_info()?;
     
+    #[cfg(not(target_arch = "wasm32"))]
     let collection_time = start_time.elapsed().as_millis() as u32;
+    #[cfg(target_arch = "wasm32")]
+    let collection_time = (js_sys::Date::now() - start_time) as u32;
     
     // Count non-empty metric types
     let mut metrics_count = 0;

@@ -11,8 +11,9 @@ A high-performance system monitoring CLI tool written in Rust that collects comp
 - ✅ Native CLI Build: All modules compile successfully (Rust 1.91.0)
 - ✅ WASM Compilation: WebAssembly build passes with optimizations
 - ✅ Unit Tests: All 44 tests passing with zero failures
-- ✅ TypeScript Integration: WASM bridge builds successfully
-- ✅ Web Project Build: Complete build pipeline functional
+- ✅ TypeScript Integration: WASM bridge builds successfully with 7/7 tests passing
+- ✅ Web Project Build: Complete build pipeline functional with 8/8 UI tests passing
+- ✅ End-to-End Validation: CLI works standalone, web UI loads with theme switching
 
 ### Completed Features
 
@@ -294,6 +295,15 @@ cargo test -- --nocapture
 
 # Test specific module
 cargo test metrics::tests
+
+# Comprehensive validation workflow
+cargo build --release                    # Build CLI
+cargo test                              # Run all unit tests (44/44 pass)
+wasm-pack build --target web --out-dir pkg --features wasm  # Build WASM
+cargo run --release -- snapshot --format json  # Test CLI functionality
+
+# Performance validation
+cargo run --release -- monitor --interval 2000 | head -20  # Test real-time monitoring
 ```
 
 ### Cross-compilation
