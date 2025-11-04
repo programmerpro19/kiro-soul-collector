@@ -230,16 +230,16 @@
     - Add export functionality for process data and alerts
     - _Requirements: 7.2, 7.3_
 
-- [ ] 11. Build log viewer and data export features
+- [x] 11. Build log viewer and data export features
 
-  - [ ] 11.1 Create scrollable log viewer component
+  - [x] 11.1 Create scrollable log viewer component
 
     - Implement virtual scrolling for large log files
     - Add log filtering by level, timestamp, and content
     - Create formatted display for JSON log entries
     - _Requirements: 6.4_
 
-  - [ ] 11.2 Add log export and analysis tools
+  - [x] 11.2 Add log export and analysis tools
     - Implement export functionality for CSV, JSON, and text formats
     - Add date range selection for historical data analysis
     - Create summary statistics and trend visualization
