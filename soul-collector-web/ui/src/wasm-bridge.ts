@@ -105,6 +105,9 @@ export class WasmBridge {
     if (this.initialized) return;
 
     try {
+      // Register global callbacks that WASM expects
+      this.registerCallbacks();
+
       await wasmInit();
       this.initialized = true;
       console.log('WASM bridge initialized successfully');
@@ -114,15 +117,40 @@ export class WasmBridge {
     }
   }
 
+  private registerCallbacks(): void {
+    const globalScope = globalThis as any;
+
+    // Resource logging callback
+    globalScope.logResourceEvent = (event: any) => {
+      console.log('Resource Event:', event);
+    };
+
+    // High usage alert callback
+    globalScope.alertHighUsage = (alert: any) => {
+      console.warn('High Usage Alert:', alert);
+    };
+
+    // Error reporting callback
+    globalScope.reportError = (error: any) => {
+      console.error('WASM Error:', error);
+    };
+
+    console.log('WASM callbacks registered');
+  }
+
   async getSystemMetrics(): Promise<SystemMetrics> {
     if (!this.initialized) {
       await this.initialize();
     }
 
     try {
-      return wasmModule.get_system_metrics();
+      console.log('Calling WASM get_system_metrics...');
+      const result = wasmModule.get_system_metrics();
+      console.log('WASM get_system_metrics result:', result);
+      return result;
     } catch (error) {
       console.error('Failed to get system metrics:', error);
+      console.error('Error details:', error);
       throw error;
     }
   }

@@ -679,6 +679,33 @@ export const useMetricsManager = (
         // Step 3: Force complete data refresh through multiple approaches
         console.log('Step 3: Triggering complete data refresh...');
 
+        // Direct approach: Get WASM data and force UI update
+        try {
+          console.log('Getting WASM data directly...');
+          const wasmModule = await import('../wasm/soul_core.js');
+          await wasmModule.default();
+          const metrics = wasmModule.get_system_metrics();
+
+          console.log('WASM data retrieved successfully:', {
+            cpuCores: metrics.cpu_usage?.length || 0,
+            memoryPercent: Math.round(metrics.memory?.usage_percentage || 0),
+            hasSystemInfo: !!metrics.system_info,
+          });
+
+          // Force React state update by triggering a refresh
+          if (isMounted) {
+            console.log('Forcing React refresh...');
+            setTimeout(() => {
+              if (isMounted) {
+                window.location.reload();
+              }
+            }, 1000);
+            return;
+          }
+        } catch (directError) {
+          console.warn('Direct WASM approach failed:', directError);
+        }
+
         // Approach A: Try React hook system first
         try {
           if (wasmBridge.isInitialized) {

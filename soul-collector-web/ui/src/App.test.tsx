@@ -28,8 +28,8 @@ describe('App Component', () => {
   it('shows the initialization message', () => {
     render(<App />);
 
-    // Check for the actual initialization text that appears
-    const message = screen.getByText(/initializing/i);
+    // Check for the actual initialization text that appears in the loading state
+    const message = screen.getByText(/collecting cpu metrics/i);
     expect(message).toBeInTheDocument();
   });
 

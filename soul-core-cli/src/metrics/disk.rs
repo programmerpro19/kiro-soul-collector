@@ -282,12 +282,10 @@ pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
             disk_metrics.push(disk_metric);
             Ok(disk_metrics)
         }
-        Err(e) => {
-            // Storage API not available, return error with clear message
-            Err(SoulCollectorError::SystemMetricsError(format!(
-                "Disk metrics not available in browser environment: {}. Browser storage information requires Storage API support.",
-                e
-            )))
+        Err(_e) => {
+            // Storage API not available, return empty vector as this is expected in browsers
+            // Disk information is not accessible due to browser security restrictions
+            Ok(Vec::new())
         }
     }
 }
