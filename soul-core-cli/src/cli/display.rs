@@ -78,20 +78,36 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
         term.write_line("")?;
     }
 
-    // Network Interfaces
-    if !metrics.network.is_empty() {
+    // Network Interfaces - show active interfaces with traffic, or fallback to primary interface
+    let mut active_interfaces: Vec<_> = metrics.network.iter()
+        .filter(|iface| {
+            let rx_rate_mb = iface.bytes_received_per_sec as f64 / 1_048_576.0;
+            let tx_rate_mb = iface.bytes_transmitted_per_sec as f64 / 1_048_576.0;
+            rx_rate_mb > 0.01 || tx_rate_mb > 0.01
+        })
+        .collect();
+
+    // If no active interfaces, fallback to primary interface (en0 or eth0)
+    if active_interfaces.is_empty() {
+        if let Some(primary_iface) = metrics.network.iter()
+            .find(|iface| iface.interface_name == "en0" || iface.interface_name == "eth0") {
+            active_interfaces.push(primary_iface);
+        }
+    }
+
+    if !active_interfaces.is_empty() {
         term.write_line(&format!("{}", style("Network Interfaces:").bold().cyan()))?;
-        for iface in &metrics.network {
-            let rx_mb = iface.bytes_received as f64 / 1_048_576.0;
-            let tx_mb = iface.bytes_transmitted as f64 / 1_048_576.0;
+        for iface in active_interfaces {
+            let rx_rate_mb = iface.bytes_received_per_sec as f64 / 1_048_576.0;
+            let tx_rate_mb = iface.bytes_transmitted_per_sec as f64 / 1_048_576.0;
             let status = if iface.is_up {
                 style("UP").green()
             } else {
                 style("DOWN").red()
             };
             term.write_line(&format!(
-                "  {}: {} | RX: {:.2} MB | TX: {:.2} MB",
-                iface.interface_name, status, rx_mb, tx_mb
+                "  {}: {} | RX: {:.2} MB/s | TX: {:.2} MB/s",
+                iface.interface_name, status, rx_rate_mb, tx_rate_mb
             ))?;
         }
         term.write_line("")?;
@@ -307,18 +323,36 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         term.write_line("")?;
     }
 
-    // Network Interfaces with activity indicators
-    if !metrics.network.is_empty() {
+    // Network Interfaces - show active interfaces with traffic, or fallback to primary interface
+    let mut active_interfaces: Vec<_> = metrics.network.iter()
+        .filter(|iface| {
+            let rx_rate_mb = iface.bytes_received_per_sec as f64 / 1_048_576.0;
+            let tx_rate_mb = iface.bytes_transmitted_per_sec as f64 / 1_048_576.0;
+            rx_rate_mb > 0.01 || tx_rate_mb > 0.01
+        })
+        .collect();
+
+    // If no active interfaces, fallback to primary interface (en0 or eth0)
+    if active_interfaces.is_empty() {
+        if let Some(primary_iface) = metrics.network.iter()
+            .find(|iface| iface.interface_name == "en0" || iface.interface_name == "eth0") {
+            active_interfaces.push(primary_iface);
+        }
+    }
+
+    if !active_interfaces.is_empty() {
         term.write_line(&format!("{}", style("🌐 Network Interfaces").bold().cyan()))?;
-        for iface in &metrics.network {
-            let rx_mb = iface.bytes_received as f64 / 1_048_576.0;
-            let tx_mb = iface.bytes_transmitted as f64 / 1_048_576.0;
+        for iface in active_interfaces {
+            let rx_rate_mb = iface.bytes_received_per_sec as f64 / 1_048_576.0;
+            let tx_rate_mb = iface.bytes_transmitted_per_sec as f64 / 1_048_576.0;
             let status_indicator = if iface.is_up {
                 style("●").green()
             } else {
                 style("●").red()
             };
-            let activity_indicator = if rx_mb > 0.0 || tx_mb > 0.0 {
+            
+            // Use yellow satellite for active traffic, dimmed for fallback display
+            let activity_indicator = if rx_rate_mb > 0.01 || tx_rate_mb > 0.01 {
                 style("📡").yellow()
             } else {
                 style("📡").dim()
@@ -334,8 +368,8 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
                 } else {
                     style("DOWN").red()
                 },
-                rx_mb,
-                tx_mb
+                rx_rate_mb,
+                tx_rate_mb
             ))?;
         }
         term.write_line("")?;

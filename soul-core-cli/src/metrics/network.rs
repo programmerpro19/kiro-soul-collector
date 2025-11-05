@@ -4,6 +4,9 @@
 
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::time::Instant;
 
 #[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{NetworkExt, System, SystemExt};
@@ -16,10 +19,14 @@ use wasm_bindgen::prelude::*;
 pub struct NetworkMetrics {
     /// Network interface name
     pub interface_name: String,
-    /// Total bytes received
+    /// Total bytes received (cumulative)
     pub bytes_received: u64,
-    /// Total bytes transmitted
+    /// Total bytes transmitted (cumulative)
     pub bytes_transmitted: u64,
+    /// Bytes received per second (calculated rate)
+    pub bytes_received_per_sec: u64,
+    /// Bytes transmitted per second (calculated rate)
+    pub bytes_transmitted_per_sec: u64,
     /// Total packets received
     pub packets_received: u64,
     /// Total packets transmitted
@@ -34,12 +41,100 @@ pub struct NetworkMetrics {
     pub speed_bps: Option<u64>,
 }
 
+/// Network traffic tracker for calculating rates
+#[derive(Debug, Clone)]
+struct NetworkTrafficSnapshot {
+    bytes_received: u64,
+    bytes_transmitted: u64,
+    timestamp: Instant,
+}
+
+/// Global network traffic tracker using Mutex for thread safety
+static NETWORK_TRACKER: Mutex<Option<HashMap<String, NetworkTrafficSnapshot>>> = Mutex::new(None);
+
+/// Calculate network traffic rates based on previous measurements
+fn calculate_traffic_rates(
+    interface_name: &str,
+    current_rx: u64,
+    current_tx: u64,
+) -> (u64, u64) {
+    let mut tracker_guard = NETWORK_TRACKER.lock().unwrap();
+    
+    // Initialize the tracker if it hasn't been initialized yet
+    if tracker_guard.is_none() {
+        *tracker_guard = Some(HashMap::new());
+    }
+    
+    let tracker = tracker_guard.as_mut().unwrap();
+    let now = Instant::now();
+    
+    if let Some(previous) = tracker.get(interface_name) {
+        let time_diff = now.duration_since(previous.timestamp);
+        let time_diff_secs = time_diff.as_secs_f64();
+        
+        // Only calculate rates if we have a reasonable time difference (at least 100ms)
+        if time_diff_secs >= 0.1 {
+            let rx_diff = current_rx.saturating_sub(previous.bytes_received);
+            let tx_diff = current_tx.saturating_sub(previous.bytes_transmitted);
+            
+            let rx_rate = (rx_diff as f64 / time_diff_secs) as u64;
+            let tx_rate = (tx_diff as f64 / time_diff_secs) as u64;
+            
+            // Update the tracker with current values
+            tracker.insert(interface_name.to_string(), NetworkTrafficSnapshot {
+                bytes_received: current_rx,
+                bytes_transmitted: current_tx,
+                timestamp: now,
+            });
+            
+            return (rx_rate, tx_rate);
+        }
+    }
+    
+    // First measurement or time difference too small - store current values and return 0 rates
+    tracker.insert(interface_name.to_string(), NetworkTrafficSnapshot {
+        bytes_received: current_rx,
+        bytes_transmitted: current_tx,
+        timestamp: now,
+    });
+    
+    (0, 0)
+}
+
 /// Collect network interface statistics for all active interfaces
 ///
 /// This function gathers comprehensive network statistics including traffic
 /// data and interface status for all network interfaces.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
+    // Try platform-specific collection first, fallback to sysinfo
+    #[cfg(target_os = "macos")]
+    {
+        match collect_network_metrics_macos() {
+            Ok(metrics) => return Ok(metrics),
+            Err(e) => {
+                eprintln!("Warning: macOS-specific network collection failed: {}, falling back to sysinfo", e);
+            }
+        }
+    }
+    
+    #[cfg(target_os = "linux")]
+    {
+        match collect_network_metrics_linux() {
+            Ok(metrics) => return Ok(metrics),
+            Err(e) => {
+                eprintln!("Warning: Linux-specific network collection failed: {}, falling back to sysinfo", e);
+            }
+        }
+    }
+
+    // Fallback to sysinfo (may not work well on all platforms)
+    collect_network_metrics_sysinfo()
+}
+
+/// Collect network metrics using sysinfo (fallback method)
+#[cfg(not(target_arch = "wasm32"))]
+fn collect_network_metrics_sysinfo() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
     let mut system = System::new();
     system.refresh_networks();
     system.refresh_networks_list();
@@ -54,11 +149,12 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
         let errors_received = network.errors_on_received();
         let errors_transmitted = network.errors_on_transmitted();
 
-        // Determine if interface is up (heuristic based on traffic)
-        let is_up = bytes_received > 0
-            || bytes_transmitted > 0
-            || packets_received > 0
-            || packets_transmitted > 0;
+        // Calculate traffic rates
+        let (bytes_received_per_sec, bytes_transmitted_per_sec) = 
+            calculate_traffic_rates(interface_name, bytes_received, bytes_transmitted);
+
+        // Determine if interface is up using proper system call
+        let is_up = check_interface_status(interface_name);
 
         // Try to determine interface speed (not available in sysinfo for all platforms)
         let speed_bps = estimate_interface_speed(interface_name);
@@ -67,6 +163,8 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
             interface_name: interface_name.clone(),
             bytes_received,
             bytes_transmitted,
+            bytes_received_per_sec,
+            bytes_transmitted_per_sec,
             packets_received,
             packets_transmitted,
             errors_received,
@@ -82,6 +180,207 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
     network_metrics.sort_by(|a, b| a.interface_name.cmp(&b.interface_name));
 
     Ok(network_metrics)
+}
+
+/// Collect network metrics on macOS using netstat
+#[cfg(target_os = "macos")]
+fn collect_network_metrics_macos() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
+    use std::process::Command;
+    use std::collections::HashMap;
+
+    // Run netstat -i -b to get interface statistics
+    let output = Command::new("netstat")
+        .args(&["-i", "-b"])
+        .output()
+        .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to run netstat: {}", e)))?;
+
+    let output_str = String::from_utf8_lossy(&output.stdout);
+    
+    // Parse netstat output to extract interface statistics
+    let mut interface_stats: HashMap<String, (u64, u64, u64, u64)> = HashMap::new();
+    
+    for line in output_str.lines().skip(1) { // Skip header
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if fields.len() >= 10 {
+            let interface_name = fields[0];
+            
+            // Skip if interface name contains special characters (IPv6 entries, etc.)
+            if interface_name.contains(':') || interface_name.contains('*') {
+                continue;
+            }
+            
+            // Parse bytes received and transmitted (fields 6 and 9)
+            if let (Ok(bytes_in), Ok(bytes_out)) = (fields[6].parse::<u64>(), fields[9].parse::<u64>()) {
+                // Parse packets received and transmitted (fields 4 and 7)
+                let packets_in = fields[4].parse::<u64>().unwrap_or(0);
+                let packets_out = fields[7].parse::<u64>().unwrap_or(0);
+                
+                // Accumulate stats for interfaces that appear multiple times (IPv4/IPv6)
+                let entry = interface_stats.entry(interface_name.to_string()).or_insert((0, 0, 0, 0));
+                entry.0 += bytes_in;
+                entry.1 += bytes_out;
+                entry.2 += packets_in;
+                entry.3 += packets_out;
+            }
+        }
+    }
+
+    let mut network_metrics = Vec::new();
+
+    for (interface_name, (bytes_received, bytes_transmitted, packets_received, packets_transmitted)) in interface_stats {
+        // Calculate traffic rates
+        let (bytes_received_per_sec, bytes_transmitted_per_sec) = 
+            calculate_traffic_rates(&interface_name, bytes_received, bytes_transmitted);
+
+        // Determine if interface is up
+        let is_up = check_interface_status(&interface_name);
+
+        // Estimate interface speed
+        let speed_bps = estimate_interface_speed(&interface_name);
+
+        let network_metric = NetworkMetrics {
+            interface_name: interface_name.clone(),
+            bytes_received,
+            bytes_transmitted,
+            bytes_received_per_sec,
+            bytes_transmitted_per_sec,
+            packets_received,
+            packets_transmitted,
+            errors_received: 0, // netstat -i doesn't provide error counts easily
+            errors_transmitted: 0,
+            is_up,
+            speed_bps,
+        };
+
+        network_metrics.push(network_metric);
+    }
+
+    // Sort by interface name for consistent ordering
+    network_metrics.sort_by(|a, b| a.interface_name.cmp(&b.interface_name));
+
+    Ok(network_metrics)
+}
+
+/// Collect network metrics on Linux using /proc/net/dev
+#[cfg(target_os = "linux")]
+fn collect_network_metrics_linux() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
+    use std::fs;
+
+    let proc_net_dev = fs::read_to_string("/proc/net/dev")
+        .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to read /proc/net/dev: {}", e)))?;
+
+    let mut network_metrics = Vec::new();
+
+    for line in proc_net_dev.lines().skip(2) { // Skip header lines
+        let line = line.trim();
+        if let Some(colon_pos) = line.find(':') {
+            let interface_name = line[..colon_pos].trim().to_string();
+            let stats_part = &line[colon_pos + 1..];
+            let fields: Vec<&str> = stats_part.split_whitespace().collect();
+
+            if fields.len() >= 16 {
+                // Parse receive stats (bytes, packets, errors)
+                let bytes_received = fields[0].parse::<u64>().unwrap_or(0);
+                let packets_received = fields[1].parse::<u64>().unwrap_or(0);
+                let errors_received = fields[2].parse::<u64>().unwrap_or(0);
+
+                // Parse transmit stats (bytes, packets, errors)
+                let bytes_transmitted = fields[8].parse::<u64>().unwrap_or(0);
+                let packets_transmitted = fields[9].parse::<u64>().unwrap_or(0);
+                let errors_transmitted = fields[10].parse::<u64>().unwrap_or(0);
+
+                // Calculate traffic rates
+                let (bytes_received_per_sec, bytes_transmitted_per_sec) = 
+                    calculate_traffic_rates(&interface_name, bytes_received, bytes_transmitted);
+
+                // Determine if interface is up
+                let is_up = check_interface_status(&interface_name);
+
+                // Estimate interface speed
+                let speed_bps = estimate_interface_speed(&interface_name);
+
+                let network_metric = NetworkMetrics {
+                    interface_name: interface_name.clone(),
+                    bytes_received,
+                    bytes_transmitted,
+                    bytes_received_per_sec,
+                    bytes_transmitted_per_sec,
+                    packets_received,
+                    packets_transmitted,
+                    errors_received,
+                    errors_transmitted,
+                    is_up,
+                    speed_bps,
+                };
+
+                network_metrics.push(network_metric);
+            }
+        }
+    }
+
+    // Sort by interface name for consistent ordering
+    network_metrics.sort_by(|a, b| a.interface_name.cmp(&b.interface_name));
+
+    Ok(network_metrics)
+}
+
+/// Check if a network interface is up using system calls
+/// This properly checks the interface flags rather than relying on traffic
+#[cfg(not(target_arch = "wasm32"))]
+fn check_interface_status(interface_name: &str) -> bool {
+    use std::process::Command;
+    
+    // Use ifconfig to check interface status on Unix-like systems
+    #[cfg(unix)]
+    {
+        match Command::new("ifconfig")
+            .arg(interface_name)
+            .output()
+        {
+            Ok(output) => {
+                let output_str = String::from_utf8_lossy(&output.stdout);
+                // Check for UP flag in ifconfig output
+                output_str.contains("UP") && output_str.contains("RUNNING")
+            }
+            Err(_) => {
+                // Fallback: if ifconfig fails, try using ip command (Linux)
+                match Command::new("ip")
+                    .args(&["link", "show", interface_name])
+                    .output()
+                {
+                    Ok(output) => {
+                        let output_str = String::from_utf8_lossy(&output.stdout);
+                        // Check for UP state in ip command output
+                        output_str.contains("state UP") || output_str.contains("UP")
+                    }
+                    Err(_) => {
+                        // Final fallback: assume interface is up if it has any traffic
+                        // This is the old logic as a last resort
+                        false
+                    }
+                }
+            }
+        }
+    }
+    
+    // For non-Unix systems (Windows), use different approach
+    #[cfg(not(unix))]
+    {
+        // On Windows, use netsh or wmic to check interface status
+        match Command::new("netsh")
+            .args(&["interface", "show", "interface", interface_name])
+            .output()
+        {
+            Ok(output) => {
+                let output_str = String::from_utf8_lossy(&output.stdout);
+                output_str.contains("Connected") || output_str.contains("Enabled")
+            }
+            Err(_) => {
+                // Fallback for Windows
+                false
+            }
+        }
+    }
 }
 
 /// Estimate interface speed based on interface name patterns
@@ -272,6 +571,8 @@ mod tests {
                 interface_name: "eth0".to_string(),
                 bytes_received: 1000,
                 bytes_transmitted: 2000,
+                bytes_received_per_sec: 100,
+                bytes_transmitted_per_sec: 200,
                 packets_received: 10,
                 packets_transmitted: 20,
                 errors_received: 0,
@@ -283,6 +584,8 @@ mod tests {
                 interface_name: "wlan0".to_string(),
                 bytes_received: 3000,
                 bytes_transmitted: 4000,
+                bytes_received_per_sec: 300,
+                bytes_transmitted_per_sec: 400,
                 packets_received: 30,
                 packets_transmitted: 40,
                 errors_received: 0,
@@ -309,6 +612,8 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
                 interface_name: connection_info.connection_type,
                 bytes_received: 0, // Browser doesn't provide traffic statistics
                 bytes_transmitted: 0,
+                bytes_received_per_sec: 0, // Browser doesn't provide traffic rates
+                bytes_transmitted_per_sec: 0,
                 packets_received: 0,
                 packets_transmitted: 0,
                 errors_received: 0,
