@@ -17,6 +17,7 @@ pub mod cli;
 pub mod debug_cpu_investigation;
 pub mod debug_test;
 pub mod debug_csv_output;
+pub mod display;
 pub mod error;
 pub mod logging;
 pub mod metrics;
@@ -52,6 +53,9 @@ pub use error::SoulCollectorError;
 pub use logging::{LogConfig, MetricLogger};
 pub use metrics::{DiskMetrics, MemoryMetrics, NetworkMetrics, SystemMetrics};
 pub use process::{HighUsageAlert, ProcessMetrics, ResourceThreshold};
+
+// Re-export display types (available in both CLI and WASM contexts)
+pub use display::{DisplayError, DisplayRenderer};
 
 
 
@@ -248,6 +252,7 @@ fn create_detailed_error_response(operation: &str, error: &SoulCollectorError, s
             SoulCollectorError::IoError(_) => "IoError",
             SoulCollectorError::JsonError(_) => "JsonError",
             SoulCollectorError::SystemTimeError(_) => "SystemTimeError",
+            SoulCollectorError::InvalidConfiguration(_) => "InvalidConfiguration",
         },
         "message": error.to_string(),
         "operation": operation,
@@ -1691,6 +1696,7 @@ pub fn handle_error_with_callback(error: SoulCollectorError) {
             SoulCollectorError::IoError(_) => "SystemMetricsError",
             SoulCollectorError::JsonError(_) => "SerializationError",
             SoulCollectorError::SystemTimeError(_) => "SystemMetricsError",
+            SoulCollectorError::InvalidConfiguration(_) => "InvalidConfiguration",
         },
         "message": error.to_string(),
         "timestamp": get_current_timestamp_wasm(),

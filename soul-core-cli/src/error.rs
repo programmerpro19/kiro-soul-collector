@@ -23,6 +23,9 @@ pub enum SoulCollectorError {
 
     #[error("System time error: {0}")]
     SystemTimeError(String),
+
+    #[error("Invalid configuration: {0}")]
+    InvalidConfiguration(String),
 }
 
 // Manual From implementations for non-Clone types
@@ -60,6 +63,7 @@ impl From<SoulCollectorError> for wasm_bindgen::JsValue {
             SoulCollectorError::IoError(e) => ("SystemMetricsError", e.to_string()),
             SoulCollectorError::JsonError(e) => ("SerializationError", e.to_string()),
             SoulCollectorError::SystemTimeError(e) => ("SystemMetricsError", e.to_string()),
+            SoulCollectorError::InvalidConfiguration(msg) => ("InvalidConfiguration", msg),
         };
         
         js_sys::Reflect::set(&error_obj, &"type".into(), &error_type.into()).unwrap();

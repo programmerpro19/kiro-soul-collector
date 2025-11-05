@@ -38,9 +38,20 @@ chrono = { version = "0.4", features = ["serde"] }
 dirs = "5.0"
 num_cpus = "1.16"
 
+# CLI-specific dependencies for terminal control (optional)
+crossterm = { version = "0.27", optional = true }
+signal-hook = { version = "0.3", optional = true }
+ctrlc = { version = "3.4", optional = true }
+
+# Additional dependencies for display system
+instant = "0.1"  # High-resolution timing for performance monitoring
+terminal_size = { version = "0.3", optional = true }  # Terminal size detection
+atty = "0.2"  # TTY detection for terminal capability checking
+
 [features]
-default = ["cli"]
+default = ["cli", "cli-display"]
 cli = []
+cli-display = ["crossterm", "signal-hook", "ctrlc", "terminal_size"]
 wasm = []
 
 # Native (non-WASM) dependencies
