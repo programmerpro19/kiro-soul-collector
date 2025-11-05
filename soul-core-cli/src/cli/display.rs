@@ -24,16 +24,14 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
     ))?;
     term.write_line("")?;
 
-    // System Info
+    // System Info - consolidated on one line
     term.write_line(&format!("{}", style("System Information:").bold().cyan()))?;
     term.write_line(&format!(
-        "  OS: {} {}",
-        metrics.system_info.os_name, metrics.system_info.os_version
-    ))?;
-    term.write_line(&format!("  Hostname: {}", metrics.system_info.hostname))?;
-    term.write_line(&format!("  Uptime: {} seconds", metrics.system_info.uptime))?;
-    term.write_line(&format!(
-        "  CPU Architecture: {}",
+        "  OS: {} {} | Host: {} | Uptime: {} | Arch: {}",
+        metrics.system_info.os_name, 
+        metrics.system_info.os_version,
+        metrics.system_info.hostname,
+        format_uptime(metrics.system_info.uptime),
         metrics.system_info.cpu_arch
     ))?;
     term.write_line("")?;
@@ -48,16 +46,20 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
     }
     term.write_line("")?;
 
-    // Memory Usage
+    // Memory Usage - reorganized layout
     term.write_line(&format!("{}", style("Memory Usage:").bold().cyan()))?;
     let memory_gb = metrics.memory.total as f64 / 1_073_741_824.0;
     let used_gb = metrics.memory.used as f64 / 1_073_741_824.0;
+    let available_gb = metrics.memory.available as f64 / 1_073_741_824.0;
     let memory_bar = create_progress_bar(metrics.memory.usage_percentage as f64, 20);
-    term.write_line(&format!("  Total: {:.2} GB", memory_gb))?;
-    term.write_line(&format!("  Used:  {:.2} GB", used_gb))?;
+    
     term.write_line(&format!(
-        "  Usage: {} {}",
-        memory_bar, percentage::format_percentage(metrics.memory.usage_percentage as f64)
+        "  Available: {:.2} GB | Total: {:.2} GB", 
+        available_gb, memory_gb
+    ))?;
+    term.write_line(&format!(
+        "  Used: {} {:.2} GB ({})",
+        memory_bar, used_gb, percentage::format_percentage(metrics.memory.usage_percentage as f64)
     ))?;
     term.write_line("")?;
 
@@ -101,14 +103,14 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
         let gpu_memory_gb = gpu.memory_total as f64 / 1_073_741_824.0;
         let gpu_used_gb = gpu.memory_used as f64 / 1_073_741_824.0;
         let gpu_bar = create_progress_bar(gpu.utilization as f64, 20);
-        term.write_line(&format!("  Name: {}", gpu.name))?;
+        
         term.write_line(&format!(
-            "  Utilization: {} {}",
-            gpu_bar, percentage::format_percentage(gpu.utilization as f64)
+            "  Memory: {:.1}/{:.1} GB | Device: {}",
+            gpu_used_gb, gpu_memory_gb, gpu.name
         ))?;
         term.write_line(&format!(
-            "  Memory: {:.2}/{:.2} GB",
-            gpu_used_gb, gpu_memory_gb
+            "  Usage: {} {}",
+            gpu_bar, percentage::format_percentage(gpu.utilization as f64)
         ))?;
         if let Some(temp) = gpu.temperature {
             term.write_line(&format!("  Temperature: {:.1}°C", temp))?;
@@ -116,18 +118,12 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
         term.write_line("")?;
     }
 
-    // Collection metadata
+    // Collection metadata - consolidated on one line
     term.write_line(&format!("{}", style("Collection Info:").bold().cyan()))?;
     term.write_line(&format!(
-        "  Collection time: {} ms",
-        metrics.metadata.collection_time_ms
-    ))?;
-    term.write_line(&format!(
-        "  Metrics collected: {}",
-        metrics.metadata.metrics_count
-    ))?;
-    term.write_line(&format!(
-        "  Library version: {}",
+        "  Collection time: {}ms | Metrics: {} | Version: {}",
+        metrics.metadata.collection_time_ms,
+        metrics.metadata.metrics_count,
         metrics.metadata.library_version
     ))?;
 
@@ -205,21 +201,15 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
     term.write_line(&"═".repeat(80))?;
     term.write_line("")?;
 
-    // System Info with colors
+    // System Info with colors - consolidated on one line
     term.write_line(&format!("{}", style("📊 System Information").bold().cyan()))?;
     term.write_line(&format!(
-        "  {} {} {}",
+        "  {} {} {} | {} {} | {} {}",
         style("OS:").bold(),
         style(&metrics.system_info.os_name).green(),
-        style(&metrics.system_info.os_version).dim()
-    ))?;
-    term.write_line(&format!(
-        "  {} {}",
+        style(&metrics.system_info.os_version).dim(),
         style("Host:").bold(),
-        style(&metrics.system_info.hostname).green()
-    ))?;
-    term.write_line(&format!(
-        "  {} {}",
+        style(&metrics.system_info.hostname).green(),
         style("Uptime:").bold(),
         style(format_uptime(metrics.system_info.uptime)).yellow()
     ))?;
@@ -256,7 +246,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
     }
     term.write_line("")?;
 
-    // Memory Usage with enhanced visualization
+    // Memory Usage with enhanced visualization - reorganized layout
     term.write_line(&format!("{}", style("💾 Memory Usage").bold().cyan()))?;
     let memory_gb = metrics.memory.total as f64 / 1_073_741_824.0;
     let used_gb = metrics.memory.used as f64 / 1_073_741_824.0;
@@ -264,20 +254,17 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
     let memory_color = crate::utils::percentage::get_percentage_color(metrics.memory.usage_percentage as f64);
 
     term.write_line(&format!(
-        "  {} {:.2} GB",
+        "  {} {} GB | {} {} GB",
+        style("Available:").bold(),
+        style(format!("{:.1}", available_gb)).green(),
         style("Total:").bold(),
-        style(format!("{:.2}", memory_gb)).white()
+        style(format!("{:.1}", memory_gb)).white()
     ))?;
     term.write_line(&format!(
-        "  {} {} {:.2} GB",
+        "  {} {} {} GB",
         style("Used:").bold(),
         create_colored_progress_bar(metrics.memory.usage_percentage as f64, 30),
-        style(format!("{:.2}", used_gb)).fg(memory_color).bold()
-    ))?;
-    term.write_line(&format!(
-        "  {} {:.2} GB",
-        style("Available:").bold(),
-        style(format!("{:.2}", available_gb)).green()
+        style(format!("{:.1}", used_gb)).fg(memory_color).bold()
     ))?;
 
     if metrics.memory.swap_total > 0 {
@@ -354,13 +341,17 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         term.write_line("")?;
     }
 
-    // GPU Information (if available)
+    // GPU Information (if available) - reorganized layout
     if let Some(gpu) = &metrics.gpu {
         term.write_line(&format!("{}", style("🎮 GPU Information").bold().cyan()))?;
         let gpu_memory_gb = gpu.memory_total as f64 / 1_073_741_824.0;
         let gpu_used_gb = gpu.memory_used as f64 / 1_073_741_824.0;
+        
         term.write_line(&format!(
-            "  {} {}",
+            "  {} {:.1} GB / {:.1} GB | {} {}",
+            style("Memory:").bold(),
+            style(format!("{:.1}", gpu_used_gb)).yellow(),
+            style(format!("{:.1}", gpu_memory_gb)).dim(),
             style("Device:").bold(),
             style(&gpu.name).green()
         ))?;
@@ -369,12 +360,6 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
             style("Usage:").bold(),
             create_colored_progress_bar(gpu.utilization as f64, 25),
             percentage::format_percentage_styled(gpu.utilization as f64)
-        ))?;
-        term.write_line(&format!(
-            "  {} {:.2} GB / {:.2} GB",
-            style("Memory:").bold(),
-            style(format!("{:.2}", gpu_used_gb)).yellow(),
-            style(format!("{:.2}", gpu_memory_gb)).dim()
         ))?;
 
         if let Some(temp) = gpu.temperature {
@@ -394,20 +379,14 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         term.write_line("")?;
     }
 
-    // Performance metrics
+    // Performance metrics - consolidated on one line
     term.write_line(&format!("{}", style("⚡ Performance").bold().cyan()))?;
     term.write_line(&format!(
-        "  {} {}ms",
+        "  {} {}ms | {} {} | {} {}",
         style("Collection Time:").bold(),
-        style(format!("{}", metrics.metadata.collection_time_ms)).yellow()
-    ))?;
-    term.write_line(&format!(
-        "  {} {}",
+        style(format!("{}", metrics.metadata.collection_time_ms)).yellow(),
         style("Metrics Count:").bold(),
-        style(format!("{}", metrics.metadata.metrics_count)).green()
-    ))?;
-    term.write_line(&format!(
-        "  {} {}",
+        style(format!("{}", metrics.metadata.metrics_count)).green(),
         style("Library Version:").bold(),
         style(&metrics.metadata.library_version).dim()
     ))?;
