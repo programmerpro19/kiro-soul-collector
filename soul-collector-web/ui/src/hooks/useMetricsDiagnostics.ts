@@ -6,7 +6,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { WasmBridge } from '../../../wasm-bridge/src';
 import {
   DataFlowValidationResult,
   DetailedErrorInfo,
@@ -16,6 +15,7 @@ import {
   SystemCapabilitiesResult,
   WasmDiagnosticInfo,
 } from '../types/diagnostics';
+import { WasmBridge } from '../wasm-bridge';
 
 /**
  * Diagnostic configuration

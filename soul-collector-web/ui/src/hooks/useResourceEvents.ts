@@ -6,7 +6,22 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ResourceLog, WasmError } from '../../../wasm-bridge/src';
+// Define types locally since they're simple
+interface ResourceLog {
+  timestamp: number;
+  processing_time_ms: number;
+  memory_usage_bytes: number;
+  source_stream_id: string;
+  event_type:
+    | 'ProcessingThresholdExceeded'
+    | 'MemoryThresholdExceeded'
+    | 'SystemResourceAlert';
+}
+
+interface WasmError {
+  type: string;
+  message: string;
+}
 
 /**
  * High usage alert interface (matches WASM callback structure)

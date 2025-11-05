@@ -7,11 +7,19 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  SystemMetrics,
-  WasmBridge,
-  WasmBridgeError,
-} from '../../../wasm-bridge/src';
+import { SystemMetrics, WasmBridge } from '../wasm-bridge';
+
+// Simple error class for WASM bridge errors
+class WasmBridgeError extends Error {
+  constructor(
+    message: string,
+    public readonly code: string,
+    public readonly cause?: Error
+  ) {
+    super(message);
+    this.name = 'WasmBridgeError';
+  }
+}
 
 /**
  * System metrics hook configuration

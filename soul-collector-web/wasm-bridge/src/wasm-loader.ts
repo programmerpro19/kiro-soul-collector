@@ -474,11 +474,12 @@ export class WasmBridgeImpl implements WasmBridge {
       // Step 2: Import WASM module
       let wasmModule: any;
       try {
+        const wasmModulePath = "./src/wasm/soul_core.js";
         this.addInitializationStep("import_wasm_module", true, undefined, {
-          import_path: "../../ui/src/wasm/soul_core.js",
+          import_path: wasmModulePath,
         });
-        // Try to import from the UI src/wasm directory (copied during build)
-        wasmModule = await import("../../ui/src/wasm/soul_core.js");
+        // Try to import from the UI src/wasm directory (served by Vite)
+        wasmModule = await import(/* @vite-ignore */ wasmModulePath);
       } catch (importError) {
         this.addInitializationStep(
           "import_wasm_module",

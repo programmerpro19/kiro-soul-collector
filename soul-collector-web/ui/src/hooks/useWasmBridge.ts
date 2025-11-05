@@ -11,8 +11,19 @@ import {
   createWasmBridge,
   WasmBridge,
   WasmBridgeConfig,
-  WasmBridgeError,
-} from '../../../wasm-bridge/src';
+} from '../wasm-bridge';
+
+// Simple error class for WASM bridge errors
+export class WasmBridgeError extends Error {
+  constructor(
+    message: string,
+    public readonly code: string,
+    public readonly cause?: Error
+  ) {
+    super(message);
+    this.name = 'WasmBridgeError';
+  }
+}
 
 /**
  * WASM bridge hook state interface

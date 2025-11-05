@@ -13,7 +13,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { SystemMetrics } from '../../../wasm-bridge/dist';
+import { SystemMetrics } from '../wasm-bridge';
 import { useMetricsContext } from './MetricsContext';
 
 /**

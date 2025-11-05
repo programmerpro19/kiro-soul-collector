@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { WasmBridgeConfig } from '../../../wasm-bridge/src';
+import { WasmBridgeConfig } from '../wasm-bridge';
 import {
   useDiagnosticStatus,
   useMetricsDiagnostics,

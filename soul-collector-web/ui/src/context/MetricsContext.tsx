@@ -12,8 +12,8 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import { WasmBridgeConfig } from '../../../wasm-bridge/dist';
 import { useMetricsManager, useMetricsStatus } from '../hooks';
+import { WasmBridgeConfig } from '../wasm-bridge';
 
 /**
  * Application settings interface

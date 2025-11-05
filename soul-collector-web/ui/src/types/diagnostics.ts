@@ -20,4 +20,18 @@ export type {
   ValidationResult,
   ValidationStep,
   WasmDiagnosticInfo,
-} from '../../../wasm-bridge/src/types';
+// Define types locally since they're simple
+interface ValidationStep {
+  step_name: string;
+  description: string;
+  success: boolean;
+  duration_ms: number;
+  error?: string;
+  details?: any;
+  recommendations?: string[];
+}
+
+interface WasmDiagnosticInfo {
+  // Add diagnostic info structure as needed
+  [key: string]: any;
+}
