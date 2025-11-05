@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Build & Integ Test Validation",
+  "description": "Runs all builds (CLI, web, WASM) and all integration/e2e tests sequentially. When failures occur, analyzes error logs, identifies root causes, and implements fixes automatically.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Code changes detected. Execute the following comprehensive validation sequence:\n\n1. **Build Validation Phase**:\n   - Run `cargo build --release` in soul-core-cli/ directory\n   - Run `wasm-pack build --target web --out-dir pkg` in soul-core-cli/ directory  \n   - Run `cd soul-collector-web && npm ci && npm run build`\n   - Run `cd soul-collector-web/ui && npm ci && npm run build`\n   - Run `cd soul-collector-web/wasm-bridge && npm ci && npm run build`\n\n2. **Integration Test Phase**:\n   - Run `cd tests && npm ci && npm test` for all integration tests\n   - Run `./scripts/run-integration-tests.sh` if available\n   - Run `./scripts/validate-build.sh` if available\n\n3. **E2E Test Phase**:\n   - Run all tests in `tests/e2e/` directory\n   - Execute `./tests/run-e2e-tests.sh` if available\n   - Validate cross-platform compatibility tests\n\n4. **Failure Analysis & Auto-Fix**:\n   - If any build fails: Parse error logs, identify missing dependencies, version conflicts, or configuration issues\n   - If integration tests fail: Analyze test output, check for API mismatches between Rust WASM and TypeScript bridge\n   - If e2e tests fail: Examine browser automation errors, check for UI component issues or timing problems\n   - For each failure: Research the specific error pattern, implement targeted fixes, and re-run the failed step\n\n5. **Deep Dive Investigation**:\n   - Check `.project/BUILD_VALIDATION_INSTRUCTIONS.md` for project-specific build requirements\n   - Review `.project/END_TO_END_TESTING_PLAN.md` for testing strategy\n   - Examine recent git commits for breaking changes using `git --no-pager log --oneline -10`\n   - Validate all package.json dependencies are compatible\n   - Ensure Rust toolchain and Node.js versions match project requirements\n\n6. **Fix Implementation Strategy**:\n   - Update dependency versions if compatibility issues found\n   - Fix TypeScript type mismatches between WASM bindings and React components\n   - Resolve build configuration issues in Cargo.toml, package.json, or vite.config.ts\n   - Update test assertions if API changes are intentional\n   - Fix timing issues in e2e tests with proper wait conditions\n\nContinue iterating through build → test → fix cycles until all builds pass and all tests are green. Provide detailed analysis of each failure encountered and the specific fix applied."
+  }
+}

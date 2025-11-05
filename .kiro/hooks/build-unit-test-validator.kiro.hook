@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "name": "Build & Test Validator",
+  "name": "Build & Unit Test Validator",
   "description": "A manual hook that runs all builds and unit tests, analyzes failures, fixes build issues, updates unit tests for source code changes, and ensures functional code meets specifications. If builds fail, it fixes those issues. If unit tests are inaccurate after fixes, it updates them. If functional code doesn't meet specs despite passing tests, it fixes the functional code.",
   "version": "1",
   "when": {
