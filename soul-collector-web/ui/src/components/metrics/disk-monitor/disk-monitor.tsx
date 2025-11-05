@@ -52,6 +52,47 @@ export interface DiskData {
 }
 
 /**
+ * Error information for disk monitoring
+ */
+export interface DiskError {
+  /** Error type */
+  type:
+    | 'initialization'
+    | 'collection'
+    | 'unavailable'
+    | 'permission'
+    | 'timeout';
+  /** Error message */
+  message: string;
+  /** Detailed error information */
+  details?: string;
+  /** Whether this error is retryable */
+  retryable: boolean;
+  /** Timestamp when error occurred */
+  timestamp: number;
+  /** Specific disk that failed (if applicable) */
+  diskName?: string;
+}
+
+/**
+ * Availability status for disk metrics
+ */
+export interface DiskAvailability {
+  /** Whether disk metrics are available */
+  available: boolean;
+  /** Reason if not available */
+  reason?: string;
+  /** Last time availability was checked */
+  lastChecked: number;
+  /** Supported features */
+  supportedFeatures: {
+    basicUsage: boolean;
+    ioStats: boolean;
+    realTimeMonitoring: boolean;
+  };
+}
+
+/**
  * Disk Monitor Props
  */
 export interface DiskMonitorProps {
@@ -59,8 +100,20 @@ export interface DiskMonitorProps {
   disks: DiskData[];
   /** Whether the component is in loading state */
   isLoading?: boolean;
+  /** Error information */
+  error?: DiskError | null;
+  /** Availability status */
+  availability?: DiskAvailability | null;
+  /** Whether to show diagnostic information */
+  showDiagnostics?: boolean;
   /** Custom class name */
   className?: string;
+  /** Callback for retry attempts */
+  onRetry?: () => void;
+  /** Callback for clearing errors */
+  onClearError?: () => void;
+  /** Callback for running diagnostics */
+  onRunDiagnostics?: () => void;
 }
 
 /**
@@ -68,7 +121,17 @@ export interface DiskMonitorProps {
  * Renders disk usage data with theme-aware CRT styling
  */
 export const DiskMonitor: React.FC<DiskMonitorProps> = React.memo(
-  ({ disks = [], isLoading = false, className }) => {
+  ({
+    disks = [],
+    isLoading = false,
+    error = null,
+    availability = null,
+    showDiagnostics = false,
+    className,
+    onRetry,
+    onClearError,
+    onRunDiagnostics,
+  }) => {
     const { themeConfig } = useTheme();
 
     /**
@@ -118,13 +181,208 @@ export const DiskMonitor: React.FC<DiskMonitorProps> = React.memo(
     };
 
     /**
-     * Render loading state
+     * Get error severity color
+     */
+    const getErrorColor = (errorType: DiskError['type']): string => {
+      switch (errorType) {
+        case 'initialization':
+        case 'collection':
+          return '#ff4444'; // Critical - red
+        case 'timeout':
+          return '#ffaa44'; // Warning - orange
+        case 'unavailable':
+        case 'permission':
+          return '#ffff44'; // Info - yellow
+        default:
+          return themeConfig.colors.primary;
+      }
+    };
+
+    /**
+     * Format error message for display
+     */
+    const formatErrorMessage = (error: DiskError): string => {
+      const baseMessage = error.message;
+      if (error.diskName) {
+        return `${error.diskName}: ${baseMessage}`;
+      }
+      return baseMessage;
+    };
+
+    /**
+     * Render error state with detailed information
+     */
+    const renderErrorState = () => {
+      if (!error) return null;
+
+      const errorColor = getErrorColor(error.type);
+      const canRetry = error.retryable && onRetry;
+
+      return (
+        <div
+          className="crt-error-panel"
+          style={{
+            border: `1px solid ${errorColor}`,
+            padding: '12px',
+            margin: '8px 0',
+            backgroundColor: `${errorColor}10`,
+          }}
+        >
+          <div
+            className="crt-text"
+            style={{ color: errorColor, fontWeight: 'bold' }}
+          >
+            DISK MONITOR ERROR
+          </div>
+
+          <div className="crt-text" style={{ margin: '8px 0' }}>
+            {formatErrorMessage(error)}
+          </div>
+
+          {error.details && (
+            <div
+              className="crt-text"
+              style={{
+                fontSize: '12px',
+                opacity: 0.8,
+                margin: '4px 0',
+                fontFamily: 'monospace',
+              }}
+            >
+              Details: {error.details}
+            </div>
+          )}
+
+          <div
+            className="crt-text"
+            style={{ fontSize: '11px', opacity: 0.6, margin: '4px 0' }}
+          >
+            Error Type: {error.type.toUpperCase()} | Time:{' '}
+            {new Date(error.timestamp).toLocaleTimeString()} | Retryable:{' '}
+            {error.retryable ? 'YES' : 'NO'}
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+            {canRetry && (
+              <button
+                onClick={onRetry}
+                className="crt-interactive"
+                style={{
+                  background: 'transparent',
+                  border: `1px solid ${errorColor}`,
+                  color: errorColor,
+                  padding: '4px 12px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                }}
+              >
+                RETRY
+              </button>
+            )}
+
+            {onClearError && (
+              <button
+                onClick={onClearError}
+                className="crt-interactive"
+                style={{
+                  background: 'transparent',
+                  border: `1px solid ${themeConfig.colors.secondary}`,
+                  color: themeConfig.colors.secondary,
+                  padding: '4px 12px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                }}
+              >
+                DISMISS
+              </button>
+            )}
+
+            {onRunDiagnostics && (
+              <button
+                onClick={onRunDiagnostics}
+                className="crt-interactive"
+                style={{
+                  background: 'transparent',
+                  border: `1px solid ${themeConfig.colors.accent}`,
+                  color: themeConfig.colors.accent,
+                  padding: '4px 12px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                }}
+              >
+                DIAGNOSE
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    /**
+     * Render availability status
+     */
+    const renderAvailabilityStatus = () => {
+      if (!availability || !showDiagnostics) return null;
+
+      const statusColor = availability.available
+        ? themeConfig.colors.primary
+        : '#ffaa44';
+
+      return (
+        <div
+          className="crt-availability-panel"
+          style={{
+            border: `1px solid ${statusColor}`,
+            padding: '8px',
+            margin: '8px 0',
+            backgroundColor: `${statusColor}08`,
+          }}
+        >
+          <div
+            className="crt-text"
+            style={{ color: statusColor, fontSize: '12px', fontWeight: 'bold' }}
+          >
+            DISK METRICS AVAILABILITY
+          </div>
+
+          <div
+            className="crt-text"
+            style={{ fontSize: '11px', margin: '4px 0' }}
+          >
+            Status: {availability.available ? 'AVAILABLE' : 'LIMITED'}
+            {availability.reason && ` (${availability.reason})`}
+          </div>
+
+          <div className="crt-text" style={{ fontSize: '10px', opacity: 0.7 }}>
+            Features: Basic Usage:{' '}
+            {availability.supportedFeatures.basicUsage ? 'YES' : 'NO'} | I/O
+            Stats: {availability.supportedFeatures.ioStats ? 'YES' : 'NO'} |
+            Real-time:{' '}
+            {availability.supportedFeatures.realTimeMonitoring ? 'YES' : 'NO'}
+          </div>
+
+          <div className="crt-text" style={{ fontSize: '10px', opacity: 0.6 }}>
+            Last Checked:{' '}
+            {new Date(availability.lastChecked).toLocaleTimeString()}
+          </div>
+        </div>
+      );
+    };
+
+    /**
+     * Render progressive loading state
      */
     if (isLoading) {
       return (
         <DiskContainer className={`crt-loading ${className || ''}`}>
           <DiskHeader>DISK MONITOR</DiskHeader>
-          <div className="crt-text">Collecting disk metrics...</div>
+          <div className="crt-text">
+            {error
+              ? 'Retrying disk metrics collection...'
+              : 'Collecting disk metrics...'}
+          </div>
+          {error && renderErrorState()}
+          {renderAvailabilityStatus()}
         </DiskContainer>
       );
     }
@@ -132,6 +390,12 @@ export const DiskMonitor: React.FC<DiskMonitorProps> = React.memo(
     return (
       <DiskContainer className={className}>
         <DiskHeader>DISK MONITOR</DiskHeader>
+
+        {/* Error State Display */}
+        {error && renderErrorState()}
+
+        {/* Availability Status */}
+        {renderAvailabilityStatus()}
 
         <DiskList>
           {disks.map((disk, index) => {
@@ -236,12 +500,44 @@ export const DiskMonitor: React.FC<DiskMonitorProps> = React.memo(
           })}
         </DiskList>
 
-        {disks.length === 0 && (
+        {disks.length === 0 && !error && (
           <div
-            className="crt-text"
-            style={{ textAlign: 'center', padding: '20px' }}
+            className="crt-no-data-panel"
+            style={{
+              textAlign: 'center',
+              padding: '20px',
+              border: `1px solid ${themeConfig.colors.secondary}`,
+              backgroundColor: `${themeConfig.colors.secondary}08`,
+            }}
           >
-            No disk data available
+            <div className="crt-text" style={{ marginBottom: '8px' }}>
+              No disk data available
+            </div>
+            <div
+              className="crt-text"
+              style={{ fontSize: '12px', opacity: 0.7 }}
+            >
+              {availability?.available === false
+                ? 'Disk monitoring not supported in this environment'
+                : 'Waiting for disk metrics...'}
+            </div>
+            {onRetry && (
+              <button
+                onClick={onRetry}
+                className="crt-interactive"
+                style={{
+                  background: 'transparent',
+                  border: `1px solid ${themeConfig.colors.primary}`,
+                  color: themeConfig.colors.primary,
+                  padding: '4px 12px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                  marginTop: '8px',
+                }}
+              >
+                REFRESH
+              </button>
+            )}
           </div>
         )}
       </DiskContainer>
@@ -252,6 +548,12 @@ export const DiskMonitor: React.FC<DiskMonitorProps> = React.memo(
     return (
       prevProps.isLoading === nextProps.isLoading &&
       prevProps.className === nextProps.className &&
+      prevProps.showDiagnostics === nextProps.showDiagnostics &&
+      prevProps.error === nextProps.error &&
+      prevProps.availability === nextProps.availability &&
+      prevProps.onRetry === nextProps.onRetry &&
+      prevProps.onClearError === nextProps.onClearError &&
+      prevProps.onRunDiagnostics === nextProps.onRunDiagnostics &&
       prevProps.disks.length === nextProps.disks.length &&
       prevProps.disks.every((disk, index) => {
         const nextDisk = nextProps.disks[index];

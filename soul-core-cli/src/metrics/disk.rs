@@ -11,6 +11,11 @@ use crate::utils::percentage;
 #[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{DiskExt, System, SystemExt};
 
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::prelude::*;
+
+
+
 /// Disk usage metrics structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DiskMetrics {
@@ -182,6 +187,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_removable_disk_detection() {
         assert!(is_removable_disk("/dev/sdb1", "/media/usb"));
         assert!(is_removable_disk("USB Drive", "/mnt/usb"));
@@ -246,66 +252,168 @@ mod tests {
     }
 }
 
-/// WASM version: Return simulated disk metrics for demonstration
+/// WASM version: Collect disk metrics using browser Storage API where available
 #[cfg(target_arch = "wasm32")]
 pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
-    use std::collections::hash_map::DefaultHasher;
-    use std::hash::{Hash, Hasher};
     
-    // Generate pseudo-random but consistent values based on current time
-    let now = js_sys::Date::now() as u64;
-    let mut hasher = DefaultHasher::new();
-    now.hash(&mut hasher);
-    let seed = hasher.finish();
+    // Try to get storage estimate using Storage API
+    match get_storage_estimate() {
+        Ok(storage_info) => {
+            let mut disk_metrics = vec![];
+            
+            // Create a disk entry for browser storage
+            let disk_metric = DiskMetrics {
+                name: "Browser Storage".to_string(),
+                mount_point: "/browser".to_string(),
+                total_space: storage_info.quota,
+                available_space: storage_info.quota.saturating_sub(storage_info.usage),
+                used_space: storage_info.usage,
+                file_system: "Browser Storage API".to_string(),
+                read_bytes: 0, // I/O stats not available in browser
+                write_bytes: 0,
+                usage_percentage: if storage_info.quota > 0 {
+                    (storage_info.usage as f64 / storage_info.quota as f64 * 100.0) as f32
+                } else {
+                    0.0
+                },
+                is_removable: false,
+            };
+            
+            disk_metrics.push(disk_metric);
+            Ok(disk_metrics)
+        }
+        Err(e) => {
+            // Storage API not available, return error with clear message
+            Err(SoulCollectorError::SystemMetricsError(format!(
+                "Disk metrics not available in browser environment: {}. Browser storage information requires Storage API support.",
+                e
+            )))
+        }
+    }
+}
+
+/// Browser storage information
+#[cfg(target_arch = "wasm32")]
+#[derive(Debug, Clone)]
+struct StorageInfo {
+    quota: u64,
+    usage: u64,
+}
+
+/// Get storage estimate using browser Storage API
+#[cfg(target_arch = "wasm32")]
+fn get_storage_estimate() -> Result<StorageInfo, String> {
+
     
-    // Simulate realistic disk usage that varies over time
-    let base_usage = 65.0 + ((seed % 30) as f32); // 65-95% usage
-    let io_activity = (seed % 1000) as u64 * 1024 * 1024; // Variable I/O
+    let window = web_sys::window().ok_or("No window object available")?;
+    let navigator = window.navigator();
     
-    let mut disk_metrics = vec![
-        // Primary system disk
-        DiskMetrics {
-            name: "/dev/disk1s1".to_string(),
-            mount_point: "/".to_string(),
-            total_space: 500 * 1024 * 1024 * 1024, // 500GB
-            available_space: ((100.0 - base_usage) / 100.0 * 500.0 * 1024.0 * 1024.0 * 1024.0) as u64,
-            used_space: (base_usage / 100.0 * 500.0 * 1024.0 * 1024.0 * 1024.0) as u64,
-            file_system: "APFS".to_string(),
-            read_bytes: io_activity * 2,
-            write_bytes: io_activity,
-            usage_percentage: base_usage,
-            is_removable: false,
-        },
-        // Secondary data disk
-        DiskMetrics {
-            name: "/dev/disk2s1".to_string(),
-            mount_point: "/Users".to_string(),
-            total_space: 1024 * 1024 * 1024 * 1024, // 1TB
-            available_space: ((100.0 - (base_usage - 20.0)) / 100.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0) as u64,
-            used_space: ((base_usage - 20.0) / 100.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0) as u64,
-            file_system: "APFS".to_string(),
-            read_bytes: io_activity / 2,
-            write_bytes: io_activity / 3,
-            usage_percentage: base_usage - 20.0,
-            is_removable: false,
-        },
-    ];
+    // Check if Storage API is available
+    let storage = js_sys::Reflect::get(&navigator, &"storage".into())
+        .map_err(|_| "Storage API not available")?;
     
-    // Occasionally add a removable disk
-    if (seed % 5) == 0 {
-        disk_metrics.push(DiskMetrics {
-            name: "/dev/disk3s1".to_string(),
-            mount_point: "/Volumes/USB Drive".to_string(),
-            total_space: 32 * 1024 * 1024 * 1024, // 32GB USB
-            available_space: 20 * 1024 * 1024 * 1024, // 20GB free
-            used_space: 12 * 1024 * 1024 * 1024, // 12GB used
-            file_system: "ExFAT".to_string(),
-            read_bytes: io_activity / 10,
-            write_bytes: io_activity / 15,
-            usage_percentage: 37.5,
-            is_removable: true,
-        });
+    if storage.is_undefined() {
+        return Err("Storage API not supported in this browser".to_string());
     }
     
-    Ok(disk_metrics)
+    // Try to get storage estimate
+    let estimate_method = js_sys::Reflect::get(&storage, &"estimate".into())
+        .map_err(|_| "storage.estimate() method not available")?;
+    
+    if estimate_method.is_undefined() {
+        return Err("storage.estimate() method not supported".to_string());
+    }
+    
+    // Since we can't use async in this context, we'll try a synchronous approach
+    // or return a reasonable error message
+    Err("Storage API requires async access - not available in current context".to_string())
+}
+
+/// WASM export function to get disk metrics with proper error handling
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub async fn get_disk_metrics_async() -> Result<JsValue, JsValue> {
+    match get_browser_storage_info().await {
+        Ok(storage_info) => {
+            let disk_metric = DiskMetrics {
+                name: "Browser Storage".to_string(),
+                mount_point: "/browser".to_string(),
+                total_space: storage_info.quota,
+                available_space: storage_info.quota.saturating_sub(storage_info.usage),
+                used_space: storage_info.usage,
+                file_system: "Browser Storage API".to_string(),
+                read_bytes: 0,
+                write_bytes: 0,
+                usage_percentage: if storage_info.quota > 0 {
+                    (storage_info.usage as f64 / storage_info.quota as f64 * 100.0) as f32
+                } else {
+                    0.0
+                },
+                is_removable: false,
+            };
+            
+            let disk_metrics = vec![disk_metric];
+            serde_wasm_bindgen::to_value(&disk_metrics)
+                .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
+        }
+        Err(e) => {
+            let error = crate::SoulCollectorError::SystemMetricsError(format!(
+                "Browser disk metrics unavailable: {}. This is expected in browser environments where direct disk access is restricted for security reasons.",
+                e
+            ));
+            Err(error.into())
+        }
+    }
+}
+
+/// Get browser storage information using async Storage API
+#[cfg(target_arch = "wasm32")]
+async fn get_browser_storage_info() -> Result<StorageInfo, String> {
+    use wasm_bindgen_futures::JsFuture;
+    
+    let window = web_sys::window().ok_or("No window object available")?;
+    let navigator = window.navigator();
+    
+    // Check if Storage API is available
+    let storage = js_sys::Reflect::get(&navigator, &"storage".into())
+        .map_err(|_| "Storage API not available in this browser")?;
+    
+    if storage.is_undefined() {
+        return Err("Storage API not supported in this browser".to_string());
+    }
+    
+    // Get the estimate method
+    let estimate_method = js_sys::Reflect::get(&storage, &"estimate".into())
+        .map_err(|_| "storage.estimate() method not available")?;
+    
+    if estimate_method.is_undefined() {
+        return Err("storage.estimate() method not supported".to_string());
+    }
+    
+    // Call the estimate method
+    let estimate_fn = estimate_method.dyn_into::<js_sys::Function>()
+        .map_err(|_| "storage.estimate is not a function")?;
+    
+    let promise = estimate_fn.call0(&storage)
+        .map_err(|_| "Failed to call storage.estimate()")?;
+    
+    let promise = promise.dyn_into::<js_sys::Promise>()
+        .map_err(|_| "storage.estimate() did not return a Promise")?;
+    
+    // Await the promise
+    let result = JsFuture::from(promise).await
+        .map_err(|_| "storage.estimate() Promise rejected")?;
+    
+    // Extract quota and usage from the result
+    let quota = js_sys::Reflect::get(&result, &"quota".into())
+        .map_err(|_| "No quota property in storage estimate")?
+        .as_f64()
+        .ok_or("quota is not a number")? as u64;
+    
+    let usage = js_sys::Reflect::get(&result, &"usage".into())
+        .map_err(|_| "No usage property in storage estimate")?
+        .as_f64()
+        .ok_or("usage is not a number")? as u64;
+    
+    Ok(StorageInfo { quota, usage })
 }

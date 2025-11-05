@@ -4,4 +4,9 @@
  */
 
 export { NetworkDisplay } from './network-display';
-export type { NetworkData, NetworkDisplayProps } from './network-display';
+export type {
+  NetworkAvailability,
+  NetworkData,
+  NetworkDisplayProps,
+  NetworkError,
+} from './network-display';

@@ -9,6 +9,9 @@
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
 
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::prelude::*;
+
 /// GPU metrics structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GpuMetrics {
@@ -301,11 +304,196 @@ mod tests {
         }
     }
 }
-/// WASM version: GPU metrics not available in browser
+/// WASM version: Collect GPU metrics using WebGL context for basic GPU detection
 #[cfg(target_arch = "wasm32")]
 pub fn collect_gpu_metrics() -> Result<GpuMetrics, SoulCollectorError> {
-    // GPU metrics are not available in browser environment
-    Err(SoulCollectorError::SystemMetricsError(
-        "GPU metrics not available in browser environment".to_string(),
-    ))
+    match detect_webgl_gpu() {
+        Ok(gpu_info) => Ok(gpu_info),
+        Err(e) => Err(SoulCollectorError::SystemMetricsError(format!(
+            "GPU metrics not available in browser environment: {}. Browser GPU information is limited to basic WebGL detection for security reasons.",
+            e
+        )))
+    }
+}
+
+/// Browser GPU information from WebGL context
+#[cfg(target_arch = "wasm32")]
+#[derive(Debug, Clone)]
+struct WebGLGpuInfo {
+    renderer: String,
+    vendor: String,
+    #[allow(dead_code)]
+    webgl_version: String,
+    #[allow(dead_code)]
+    max_texture_size: Option<i32>,
+    #[allow(dead_code)]
+    max_viewport_dims: Option<(i32, i32)>,
+}
+
+/// Detect GPU information using WebGL context
+#[cfg(target_arch = "wasm32")]
+fn detect_webgl_gpu() -> Result<GpuMetrics, String> {
+    let window = web_sys::window().ok_or("No window object available")?;
+    let document = window.document().ok_or("No document object available")?;
+    
+    // Create a canvas element for WebGL context
+    let canvas = document
+        .create_element("canvas")
+        .map_err(|_| "Failed to create canvas element")?
+        .dyn_into::<web_sys::HtmlCanvasElement>()
+        .map_err(|_| "Failed to cast to canvas element")?;
+    
+    // Try WebGL2 first, then WebGL1
+    let gl_context = canvas
+        .get_context("webgl2")
+        .ok()
+        .and_then(|ctx| ctx)
+        .or_else(|| {
+            canvas
+                .get_context("webgl")
+                .ok()
+                .and_then(|ctx| ctx)
+        })
+        .ok_or("WebGL not supported in this browser")?;
+    
+    let gl = gl_context
+        .dyn_into::<web_sys::WebGlRenderingContext>()
+        .map_err(|_| "Failed to get WebGL rendering context")?;
+    
+    // Get GPU information from WebGL
+    let gpu_info = extract_webgl_gpu_info(&gl)?;
+    
+    // Convert to GpuMetrics structure
+    Ok(GpuMetrics {
+        name: format!("{} ({})", gpu_info.renderer, gpu_info.vendor),
+        memory_used: 0, // Not available through WebGL
+        memory_total: 0, // Not available through WebGL
+        utilization: 0.0, // Not available through WebGL
+        temperature: None, // Not available through WebGL
+        power_usage: None, // Not available through WebGL
+        clock_speed: None, // Not available through WebGL
+    })
+}
+
+/// Extract GPU information from WebGL context
+#[cfg(target_arch = "wasm32")]
+fn extract_webgl_gpu_info(gl: &web_sys::WebGlRenderingContext) -> Result<WebGLGpuInfo, String> {
+    // Get basic GPU information
+    let renderer = gl
+        .get_parameter(web_sys::WebGlRenderingContext::RENDERER)
+        .map_err(|_| "Failed to get renderer info")?
+        .as_string()
+        .unwrap_or_else(|| "Unknown Renderer".to_string());
+    
+    let vendor = gl
+        .get_parameter(web_sys::WebGlRenderingContext::VENDOR)
+        .map_err(|_| "Failed to get vendor info")?
+        .as_string()
+        .unwrap_or_else(|| "Unknown Vendor".to_string());
+    
+    let version = gl
+        .get_parameter(web_sys::WebGlRenderingContext::VERSION)
+        .map_err(|_| "Failed to get WebGL version")?
+        .as_string()
+        .unwrap_or_else(|| "Unknown Version".to_string());
+    
+    // Get additional capabilities
+    let max_texture_size = gl
+        .get_parameter(web_sys::WebGlRenderingContext::MAX_TEXTURE_SIZE)
+        .ok()
+        .and_then(|v| v.as_f64())
+        .map(|v| v as i32);
+    
+    let max_viewport_dims = gl
+        .get_parameter(web_sys::WebGlRenderingContext::MAX_VIEWPORT_DIMS)
+        .ok()
+        .and_then(|v| {
+            if let Ok(array) = v.dyn_into::<js_sys::Array>() {
+                if array.length() >= 2 {
+                    let width = array.get(0).as_f64().map(|v| v as i32)?;
+                    let height = array.get(1).as_f64().map(|v| v as i32)?;
+                    Some((width, height))
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
+        });
+    
+    Ok(WebGLGpuInfo {
+        renderer,
+        vendor,
+        webgl_version: version,
+        max_texture_size,
+        max_viewport_dims,
+    })
+}
+
+/// WASM export function to get detailed GPU information via WebGL
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn get_webgl_gpu_info() -> Result<JsValue, JsValue> {
+    match detect_webgl_gpu() {
+        Ok(gpu_metrics) => {
+            let detailed_info = serde_json::json!({
+                "gpu_name": gpu_metrics.name,
+                "webgl_available": true,
+                "limitations": [
+                    "Memory usage not available through WebGL",
+                    "GPU utilization not accessible in browser",
+                    "Temperature and power data not available",
+                    "Clock speed information not accessible",
+                    "Only basic identification through WebGL renderer string"
+                ],
+                "available_info": [
+                    "GPU renderer identification",
+                    "GPU vendor information", 
+                    "WebGL version support",
+                    "Maximum texture size",
+                    "Maximum viewport dimensions"
+                ],
+                "security_note": "Browser security restrictions limit GPU metrics to basic WebGL identification"
+            });
+            
+            serde_wasm_bindgen::to_value(&detailed_info)
+                .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
+        }
+        Err(e) => {
+            let error_info = serde_json::json!({
+                "error": e,
+                "webgl_available": false,
+                "fallback_info": "No GPU information available",
+                "limitations": [
+                    "WebGL not supported in this browser",
+                    "GPU detection not possible without WebGL",
+                    "No alternative GPU detection methods in browser environment"
+                ],
+                "recommendations": [
+                    "Use a WebGL-compatible browser for basic GPU detection",
+                    "GPU monitoring is best done through native applications",
+                    "Consider using the CLI version for detailed GPU metrics"
+                ]
+            });
+            
+            serde_wasm_bindgen::to_value(&error_info)
+                .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
+        }
+    }
+}
+
+/// Check if WebGL GPU detection is available
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn is_webgl_gpu_detection_available() -> bool {
+    if let Some(window) = web_sys::window() {
+        if let Some(document) = window.document() {
+            if let Ok(canvas) = document.create_element("canvas") {
+                if let Ok(canvas) = canvas.dyn_into::<web_sys::HtmlCanvasElement>() {
+                    return canvas.get_context("webgl").is_ok() || canvas.get_context("webgl2").is_ok();
+                }
+            }
+        }
+    }
+    false
 }

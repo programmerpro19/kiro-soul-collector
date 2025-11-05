@@ -4,4 +4,9 @@
  */
 
 export { DiskMonitor } from './disk-monitor';
-export type { DiskData, DiskMonitorProps } from './disk-monitor';
+export type {
+  DiskAvailability,
+  DiskData,
+  DiskError,
+  DiskMonitorProps,
+} from './disk-monitor';

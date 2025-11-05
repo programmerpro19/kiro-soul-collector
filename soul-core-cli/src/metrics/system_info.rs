@@ -217,6 +217,8 @@ pub fn format_uptime(uptime_seconds: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(not(target_arch = "wasm32"))]
+    use sysinfo::{System, SystemExt};
 
     #[test]
     fn test_system_info_collection() {
@@ -251,6 +253,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_cpu_info() {
         let system = System::new_all();
         let cpu_info = get_cpu_info(&system);
@@ -271,6 +274,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_memory_summary() {
         let system = System::new_all();
         let memory_summary = get_memory_summary(&system);

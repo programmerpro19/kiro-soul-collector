@@ -13,19 +13,38 @@ export type { MemoryData, MemoryDisplayProps } from './memory-display';
 
 // Disk Monitor
 export { DiskMonitor } from './disk-monitor';
-export type { DiskData, DiskMonitorProps } from './disk-monitor';
+export type {
+  DiskAvailability,
+  DiskData,
+  DiskError,
+  DiskMonitorProps,
+} from './disk-monitor';
 
 // Network Display
 export { NetworkDisplay } from './network-display';
-export type { NetworkData, NetworkDisplayProps } from './network-display';
+export type {
+  NetworkAvailability,
+  NetworkData,
+  NetworkDisplayProps,
+  NetworkError,
+} from './network-display';
 
 // GPU Monitor
 export { GpuMonitor } from './gpu-monitor';
-export type { GpuData, GpuMonitorProps } from './gpu-monitor';
+export type {
+  GpuAvailability,
+  GpuData,
+  GpuError,
+  GpuMonitorProps,
+} from './gpu-monitor';
 
 // System Info
 export { SystemInfo } from './system-info';
 export type { SystemData, SystemInfoProps } from './system-info';
+
+// Diagnostic Panel
+export { DiagnosticPanel } from './diagnostic-panel';
+export type { DiagnosticPanelProps } from './diagnostic-panel';
 
 // Connected Components (with live WASM data)
 export * from './connected';

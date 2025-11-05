@@ -4,4 +4,9 @@
  */
 
 export { GpuMonitor } from './gpu-monitor';
-export type { GpuData, GpuMonitorProps } from './gpu-monitor';
+export type {
+  GpuAvailability,
+  GpuData,
+  GpuError,
+  GpuMonitorProps,
+} from './gpu-monitor';

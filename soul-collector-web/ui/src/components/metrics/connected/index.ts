@@ -24,3 +24,6 @@ export type { ConnectedSystemInfoProps } from './ConnectedSystemInfo';
 
 export { ConnectedMetricsDashboard } from './ConnectedMetricsDashboard';
 export type { ConnectedMetricsDashboardProps } from './ConnectedMetricsDashboard';
+
+export { ConnectedDiagnosticPanel } from './ConnectedDiagnosticPanel';
+export type { ConnectedDiagnosticPanelProps } from './ConnectedDiagnosticPanel';

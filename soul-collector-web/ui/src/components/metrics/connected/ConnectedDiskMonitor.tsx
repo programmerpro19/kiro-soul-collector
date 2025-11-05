@@ -5,8 +5,9 @@
  * Automatically fetches and displays real-time disk usage data.
  */
 
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useMetricsContext } from '../../../context/MetricsContext';
+import type { DiskAvailability, DiskError } from '../disk-monitor';
 import { DiskData, DiskMonitor } from '../disk-monitor';
 
 /**
@@ -17,6 +18,8 @@ export interface ConnectedDiskMonitorProps {
   className?: string;
   /** Maximum number of disks to display */
   maxDisks?: number;
+  /** Whether to show diagnostic information */
+  showDiagnostics?: boolean;
 }
 
 /**
@@ -28,13 +31,14 @@ export interface ConnectedDiskMonitorProps {
 export const ConnectedDiskMonitor: React.FC<ConnectedDiskMonitorProps> = ({
   className,
   maxDisks = 10,
+  showDiagnostics = false,
 }) => {
   const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM disk data to component format
    */
-  const transformDiskData = (): DiskData[] => {
+  const transformDiskData = useCallback((): DiskData[] => {
     const { disks } = metricsManager.metrics;
 
     if (!disks.length) {
@@ -53,73 +57,127 @@ export const ConnectedDiskMonitor: React.FC<ConnectedDiskMonitorProps> = ({
       readOpsPerSec: 0, // Not available in WASM data
       writeOpsPerSec: 0, // Not available in WASM data
     }));
-  };
+  }, [metricsManager.metrics, maxDisks]);
 
   /**
-   * Handle error state
+   * Create error information from metrics manager state
    */
-  if (metricsManager.hasErrors && metricsManager.error) {
-    return (
-      <div className={`crt-error ${className || ''}`}>
-        <div className="crt-text" style={{ color: '#ff4444' }}>
-          Disk Monitor Error: {metricsManager.error.message}
-        </div>
-        <button
-          onClick={metricsManager.clearErrors}
-          style={{
-            marginTop: '8px',
-            background: 'transparent',
-            border: '1px solid #ff4444',
-            color: '#ff4444',
-            padding: '4px 8px',
-            cursor: 'pointer',
-          }}
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
+  const createErrorInfo = useCallback((): DiskError | null => {
+    if (!metricsManager.hasErrors || !metricsManager.error) {
+      return null;
+    }
+
+    const error = metricsManager.error;
+
+    // Determine error type based on error message and context
+    let errorType: DiskError['type'] = 'collection';
+    if (
+      error.message.includes('initialization') ||
+      error.message.includes('WASM')
+    ) {
+      errorType = 'initialization';
+    } else if (
+      error.message.includes('unavailable') ||
+      error.message.includes('not supported')
+    ) {
+      errorType = 'unavailable';
+    } else if (
+      error.message.includes('permission') ||
+      error.message.includes('access')
+    ) {
+      errorType = 'permission';
+    } else if (error.message.includes('timeout')) {
+      errorType = 'timeout';
+    }
+
+    return {
+      type: errorType,
+      message: error.message,
+      details: error.stack || undefined,
+      retryable: errorType !== 'unavailable' && errorType !== 'permission',
+      timestamp: Date.now(),
+    };
+  }, [metricsManager.hasErrors, metricsManager.error]);
 
   /**
-   * Handle loading state
+   * Create availability status from metrics manager
    */
-  if (metricsManager.isLoading || !metricsManager.isInitialized) {
-    return <DiskMonitor disks={[]} isLoading={true} className={className} />;
-  }
+  const createAvailabilityStatus = useCallback((): DiskAvailability | null => {
+    const availability = metricsManager.metricsAvailability;
+
+    if (!availability) {
+      return null;
+    }
+
+    return {
+      available: availability.disk,
+      reason: availability.disk
+        ? undefined
+        : 'Disk metrics not available in browser environment',
+      lastChecked: availability.lastChecked,
+      supportedFeatures: {
+        basicUsage: availability.disk,
+        ioStats: false, // I/O stats not available in browser WASM
+        realTimeMonitoring: availability.disk,
+      },
+    };
+  }, [metricsManager.metricsAvailability]);
 
   /**
-   * Handle no data state
+   * Handle retry attempts
    */
-  if (!metricsManager.metrics.disks.length) {
-    return (
-      <div className={`crt-no-data ${className || ''}`}>
-        <div className="crt-text">No disk data available</div>
-        <button
-          onClick={metricsManager.refresh}
-          style={{
-            marginTop: '8px',
-            background: 'transparent',
-            border: '1px solid currentColor',
-            color: 'inherit',
-            padding: '4px 8px',
-            cursor: 'pointer',
-          }}
-        >
-          Refresh
-        </button>
-      </div>
-    );
-  }
+  const handleRetry = useCallback(async () => {
+    try {
+      metricsManager.clearErrors();
+      await metricsManager.fetchMetrics();
+    } catch (error) {
+      console.error('Disk monitor retry failed:', error);
+    }
+  }, [metricsManager]);
 
-  // Render with live data
-  const diskData = transformDiskData();
+  /**
+   * Handle error clearing
+   */
+  const handleClearError = useCallback(() => {
+    metricsManager.clearErrors();
+  }, [metricsManager]);
 
+  /**
+   * Handle diagnostic requests
+   */
+  const handleRunDiagnostics = useCallback(async () => {
+    try {
+      await metricsManager.runDiagnostics();
+      console.log('Disk diagnostics completed');
+    } catch (error) {
+      console.error('Failed to run disk diagnostics:', error);
+    }
+  }, [metricsManager]);
+
+  // Memoize computed values
+  const diskData = useMemo(() => transformDiskData(), [transformDiskData]);
+  const errorInfo = useMemo(() => createErrorInfo(), [createErrorInfo]);
+  const availabilityStatus = useMemo(
+    () => createAvailabilityStatus(),
+    [createAvailabilityStatus]
+  );
+
+  // Always render the enhanced disk monitor with all state information
   return (
     <DiskMonitor
       disks={diskData}
-      isLoading={metricsManager.isFetching}
+      isLoading={
+        metricsManager.isLoading ||
+        metricsManager.isFetching ||
+        !metricsManager.isInitialized
+      }
+      error={errorInfo}
+      availability={availabilityStatus}
+      showDiagnostics={showDiagnostics}
       className={className}
+      onRetry={handleRetry}
+      onClearError={handleClearError}
+      onRunDiagnostics={handleRunDiagnostics}
     />
   );
 };

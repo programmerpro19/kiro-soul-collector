@@ -5,8 +5,9 @@
  * Automatically fetches and displays real-time network interface data.
  */
 
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useMetricsContext } from '../../../context/MetricsContext';
+import type { NetworkAvailability, NetworkError } from '../network-display';
 import { NetworkData, NetworkDisplay } from '../network-display';
 
 /**
@@ -19,6 +20,8 @@ export interface ConnectedNetworkDisplayProps {
   maxInterfaces?: number;
   /** Whether to show only active interfaces */
   showActiveOnly?: boolean;
+  /** Whether to show diagnostic information */
+  showDiagnostics?: boolean;
 }
 
 /**
@@ -29,13 +32,18 @@ export interface ConnectedNetworkDisplayProps {
  */
 export const ConnectedNetworkDisplay: React.FC<
   ConnectedNetworkDisplayProps
-> = ({ className, maxInterfaces = 10, showActiveOnly = true }) => {
+> = ({
+  className,
+  maxInterfaces = 10,
+  showActiveOnly = true,
+  showDiagnostics = false,
+}) => {
   const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM network data to component format
    */
-  const transformNetworkData = (): NetworkData[] => {
+  const transformNetworkData = useCallback((): NetworkData[] => {
     const { networks } = metricsManager.metrics;
 
     if (!networks.length) {
@@ -61,75 +69,148 @@ export const ConnectedNetworkDisplay: React.FC<
       interfaceType: 'Unknown', // Not available in WASM data
       ipAddress: undefined, // Not available in WASM data
     }));
-  };
+  }, [metricsManager.metrics, maxInterfaces, showActiveOnly]);
 
   /**
-   * Handle error state
+   * Create error information from metrics manager state
    */
-  if (metricsManager.hasErrors && metricsManager.error) {
-    return (
-      <div className={`crt-error ${className || ''}`}>
-        <div className="crt-text" style={{ color: '#ff4444' }}>
-          Network Monitor Error: {metricsManager.error.message}
-        </div>
-        <button
-          onClick={metricsManager.clearErrors}
-          style={{
-            marginTop: '8px',
-            background: 'transparent',
-            border: '1px solid #ff4444',
-            color: '#ff4444',
-            padding: '4px 8px',
-            cursor: 'pointer',
-          }}
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
+  const createErrorInfo = useCallback((): NetworkError | null => {
+    if (!metricsManager.hasErrors || !metricsManager.error) {
+      return null;
+    }
+
+    const error = metricsManager.error;
+
+    // Determine error type based on error message and context
+    let errorType: NetworkError['type'] = 'collection';
+    if (
+      error.message.includes('initialization') ||
+      error.message.includes('WASM')
+    ) {
+      errorType = 'initialization';
+    } else if (
+      error.message.includes('unavailable') ||
+      error.message.includes('not supported')
+    ) {
+      errorType = 'unavailable';
+    } else if (
+      error.message.includes('permission') ||
+      error.message.includes('access')
+    ) {
+      errorType = 'permission';
+    } else if (error.message.includes('timeout')) {
+      errorType = 'timeout';
+    }
+
+    return {
+      type: errorType,
+      message: error.message,
+      details: error.stack || undefined,
+      retryable: errorType !== 'unavailable' && errorType !== 'permission',
+      timestamp: Date.now(),
+    };
+  }, [metricsManager.hasErrors, metricsManager.error]);
 
   /**
-   * Handle loading state
+   * Check browser API availability
    */
-  if (metricsManager.isLoading || !metricsManager.isInitialized) {
-    return (
-      <NetworkDisplay interfaces={[]} isLoading={true} className={className} />
-    );
-  }
+  const checkBrowserApis = useCallback(() => {
+    return {
+      networkInformation: 'connection' in navigator,
+      performanceApi:
+        'performance' in window && 'getEntriesByType' in performance,
+      navigatorConnection:
+        'connection' in navigator &&
+        'effectiveType' in (navigator as any).connection,
+    };
+  }, []);
 
   /**
-   * Handle no data state
+   * Create availability status from metrics manager
    */
-  if (!metricsManager.metrics.networks.length) {
-    return (
-      <div className={`crt-no-data ${className || ''}`}>
-        <div className="crt-text">No network data available</div>
-        <button
-          onClick={metricsManager.refresh}
-          style={{
-            marginTop: '8px',
-            background: 'transparent',
-            border: '1px solid currentColor',
-            color: 'inherit',
-            padding: '4px 8px',
-            cursor: 'pointer',
-          }}
-        >
-          Refresh
-        </button>
-      </div>
-    );
-  }
+  const createAvailabilityStatus =
+    useCallback((): NetworkAvailability | null => {
+      const availability = metricsManager.metricsAvailability;
+      const browserApis = checkBrowserApis();
 
-  // Render with live data
-  const networkData = transformNetworkData();
+      if (!availability) {
+        return null;
+      }
 
+      return {
+        available: availability.network,
+        reason: availability.network
+          ? undefined
+          : 'Network interface details not available in browser environment',
+        lastChecked: availability.lastChecked,
+        supportedFeatures: {
+          basicStats: availability.network,
+          realTimeRates: false, // Rate calculation not implemented yet
+          interfaceDetails: false, // Interface details not available in browser
+          networkInfo: browserApis.networkInformation,
+        },
+        browserApis,
+      };
+    }, [metricsManager.metricsAvailability, checkBrowserApis]);
+
+  /**
+   * Handle retry attempts
+   */
+  const handleRetry = useCallback(async () => {
+    try {
+      metricsManager.clearErrors();
+      await metricsManager.fetchMetrics();
+    } catch (error) {
+      console.error('Network monitor retry failed:', error);
+    }
+  }, [metricsManager]);
+
+  /**
+   * Handle error clearing
+   */
+  const handleClearError = useCallback(() => {
+    metricsManager.clearErrors();
+  }, [metricsManager]);
+
+  /**
+   * Handle diagnostic requests
+   */
+  const handleRunDiagnostics = useCallback(async () => {
+    try {
+      await metricsManager.runDiagnostics();
+      console.log('Network diagnostics completed');
+    } catch (error) {
+      console.error('Failed to run network diagnostics:', error);
+    }
+  }, [metricsManager]);
+
+  // Memoize computed values
+  const networkData = useMemo(
+    () => transformNetworkData(),
+    [transformNetworkData]
+  );
+  const errorInfo = useMemo(() => createErrorInfo(), [createErrorInfo]);
+  const availabilityStatus = useMemo(
+    () => createAvailabilityStatus(),
+    [createAvailabilityStatus]
+  );
+
+  // Always render the enhanced network display with all state information
   return (
     <NetworkDisplay
       interfaces={networkData}
-      isLoading={metricsManager.isFetching}
+      isLoading={
+        metricsManager.isLoading ||
+        metricsManager.isFetching ||
+        !metricsManager.isInitialized
+      }
+      error={errorInfo}
+      availability={availabilityStatus}
+      showDiagnostics={showDiagnostics}
       className={className}
+      onRetry={handleRetry}
+      onClearError={handleClearError}
+      onRunDiagnostics={handleRunDiagnostics}
     />
   );
 };

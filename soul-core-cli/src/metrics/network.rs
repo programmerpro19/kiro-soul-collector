@@ -8,6 +8,9 @@ use serde::{Deserialize, Serialize};
 #[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{NetworkExt, System, SystemExt};
 
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::prelude::*;
+
 /// Network interface metrics structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NetworkMetrics {
@@ -222,6 +225,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_interface_speed_estimation() {
         assert_eq!(estimate_interface_speed("eth0"), Some(1_000_000_000));
         assert_eq!(estimate_interface_speed("en0"), Some(1_000_000_000));
@@ -293,10 +297,150 @@ mod tests {
         assert_eq!(total_tx, 6000);
     }
 }
-/// WASM version: Return empty network metrics (network interface access not available in browser)
+/// WASM version: Collect network metrics using browser Network Information API where available
 #[cfg(target_arch = "wasm32")]
 pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
-    // Network interface access is not available in browser environment
-    // Return empty vector
-    Ok(vec![])
+    match get_network_connection_info() {
+        Ok(connection_info) => {
+            let mut network_metrics = vec![];
+            
+            // Create a network interface entry based on browser connection info
+            let network_metric = NetworkMetrics {
+                interface_name: connection_info.connection_type,
+                bytes_received: 0, // Browser doesn't provide traffic statistics
+                bytes_transmitted: 0,
+                packets_received: 0,
+                packets_transmitted: 0,
+                errors_received: 0,
+                errors_transmitted: 0,
+                is_up: connection_info.is_online,
+                speed_bps: connection_info.downlink_mbps.map(|mbps| (mbps * 1_000_000.0) as u64),
+            };
+            
+            network_metrics.push(network_metric);
+            Ok(network_metrics)
+        }
+        Err(e) => {
+            // Network Information API not available, return error with clear message
+            Err(SoulCollectorError::SystemMetricsError(format!(
+                "Network metrics not available in browser environment: {}. Browser network information requires Network Information API support.",
+                e
+            )))
+        }
+    }
+}
+
+/// Browser network connection information
+#[cfg(target_arch = "wasm32")]
+#[derive(Debug, Clone)]
+struct NetworkConnectionInfo {
+    connection_type: String,
+    is_online: bool,
+    downlink_mbps: Option<f64>,
+    effective_type: Option<String>,
+    rtt: Option<u32>,
+}
+
+/// Get network connection information using browser Network Information API
+#[cfg(target_arch = "wasm32")]
+fn get_network_connection_info() -> Result<NetworkConnectionInfo, String> {
+    let window = web_sys::window().ok_or("No window object available")?;
+    let navigator = window.navigator();
+    
+    // Check if we're online
+    let is_online = navigator.on_line();
+    
+    // Try to get Network Information API data
+    let connection = js_sys::Reflect::get(&navigator, &"connection".into())
+        .or_else(|_| js_sys::Reflect::get(&navigator, &"mozConnection".into()))
+        .or_else(|_| js_sys::Reflect::get(&navigator, &"webkitConnection".into()));
+    
+    match connection {
+        Ok(conn) if !conn.is_undefined() => {
+            // Extract connection information
+            let connection_type = js_sys::Reflect::get(&conn, &"type".into())
+                .ok()
+                .and_then(|v| v.as_string())
+                .unwrap_or_else(|| "unknown".to_string());
+            
+            let effective_type = js_sys::Reflect::get(&conn, &"effectiveType".into())
+                .ok()
+                .and_then(|v| v.as_string());
+            
+            let downlink = js_sys::Reflect::get(&conn, &"downlink".into())
+                .ok()
+                .and_then(|v| v.as_f64());
+            
+            let rtt = js_sys::Reflect::get(&conn, &"rtt".into())
+                .ok()
+                .and_then(|v| v.as_f64())
+                .map(|r| r as u32);
+            
+            Ok(NetworkConnectionInfo {
+                connection_type: format!("{} ({})", 
+                    connection_type,
+                    effective_type.as_deref().unwrap_or("unknown")
+                ),
+                is_online,
+                downlink_mbps: downlink,
+                effective_type,
+                rtt,
+            })
+        }
+        _ => {
+            // Network Information API not available, provide basic info
+            Ok(NetworkConnectionInfo {
+                connection_type: if is_online { "online".to_string() } else { "offline".to_string() },
+                is_online,
+                downlink_mbps: None,
+                effective_type: None,
+                rtt: None,
+            })
+        }
+    }
+}
+
+/// WASM export function to get network metrics with detailed connection info
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn get_network_connection_details() -> Result<JsValue, JsValue> {
+    match get_network_connection_info() {
+        Ok(connection_info) => {
+            let details = serde_json::json!({
+                "connection_type": connection_info.connection_type,
+                "is_online": connection_info.is_online,
+                "downlink_mbps": connection_info.downlink_mbps,
+                "effective_type": connection_info.effective_type,
+                "rtt_ms": connection_info.rtt,
+                "api_available": true,
+                "limitations": [
+                    "Traffic statistics (bytes/packets) not available in browser",
+                    "Interface-level details not accessible for security reasons",
+                    "Real-time monitoring limited by browser APIs"
+                ]
+            });
+            
+            serde_wasm_bindgen::to_value(&details)
+                .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
+        }
+        Err(e) => {
+            let error_details = serde_json::json!({
+                "error": e,
+                "api_available": false,
+                "fallback_info": {
+                    "online_status": web_sys::window()
+                        .map(|w| w.navigator().on_line())
+                        .unwrap_or(false)
+                },
+                "limitations": [
+                    "Network Information API not supported in this browser",
+                    "Only basic online/offline status available",
+                    "No connection speed or type information available"
+                ]
+            });
+            
+            serde_wasm_bindgen::to_value(&error_details)
+                .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
+        }
+    }
 }

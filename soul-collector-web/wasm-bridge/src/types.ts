@@ -1,6 +1,6 @@
 /**
  * Type definitions for Soul Collector WASM Bridge
- * 
+ *
  * These interfaces must match exactly with the Rust structs in the CLI project
  * to ensure proper serialization/deserialization across the FFI boundary.
  */
@@ -110,7 +110,12 @@ export interface DiskUsage {
 }
 
 // Process status enum - matches Rust ProcessStatus enum exactly
-export type ProcessStatus = 'Running' | 'Sleeping' | 'Stopped' | 'Zombie' | 'Unknown';
+export type ProcessStatus =
+  | "Running"
+  | "Sleeping"
+  | "Stopped"
+  | "Zombie"
+  | "Unknown";
 
 // High usage alerts - matches Rust HighUsageAlert struct exactly
 export interface HighUsageAlert {
@@ -123,7 +128,7 @@ export interface HighUsageAlert {
 }
 
 // Resource types for alerts - matches Rust ResourceType enum exactly
-export type ResourceType = 'CPU' | 'Memory' | 'Disk';
+export type ResourceType = "CPU" | "Memory" | "Disk";
 
 // Resource threshold configuration - matches Rust ResourceThreshold struct exactly
 export interface ResourceThreshold {
@@ -147,7 +152,11 @@ export interface WasmBridgeConfig {
 
 // Error handling interfaces - matches Rust SoulCollectorError conversion exactly
 export interface WasmError {
-  type: 'SystemMetricsError' | 'SerializationError' | 'ProcessingError' | 'ThresholdExceededError';
+  type:
+    | "SystemMetricsError"
+    | "SerializationError"
+    | "ProcessingError"
+    | "ThresholdExceededError";
   message: string;
 }
 
@@ -161,12 +170,12 @@ export interface ResourceLog {
 }
 
 // Resource event types - matches Rust ResourceEventType enum exactly
-export type ResourceEventType = 
-  | 'ProcessingThresholdExceeded'
-  | 'MemoryThresholdExceeded' 
-  | 'SystemResourceAlert'
-  | 'MonitoringStarted'
-  | 'MonitoringStopped';
+export type ResourceEventType =
+  | "ProcessingThresholdExceeded"
+  | "MemoryThresholdExceeded"
+  | "SystemResourceAlert"
+  | "MonitoringStarted"
+  | "MonitoringStopped";
 
 // WASM Bridge interface with proper async method signatures and cleanup methods
 export interface WasmBridge {
@@ -179,4 +188,170 @@ export interface WasmBridge {
   processSystemDataWithLogging(dataSizeBytes: number): Promise<number>;
   isSupported(): boolean;
   cleanup(): void;
+
+  // Diagnostic methods
+  getDiagnosticInfo(): Promise<WasmDiagnosticInfo>;
+  checkSystemCapabilities(): Promise<SystemCapabilitiesResult>;
+  validateMetricsDataFlow(): Promise<DataFlowValidationResult>;
+  getDetailedErrorInfo(): Promise<DetailedErrorInfo>;
+  testIndividualMetrics(): Promise<IndividualMetricsTestResult>;
+  getInitializationDiagnostics(): InitializationDiagnostics;
+  validateStepByStep(): Promise<StepByStepValidation>;
+}
+
+// Diagnostic interfaces matching Rust structs
+export interface WasmDiagnosticInfo {
+  wasm_initialized: boolean;
+  library_version: string;
+  platform: string;
+  browser_capabilities: BrowserCapabilities;
+  metrics_availability: MetricsAvailability;
+  last_errors: DiagnosticError[];
+  data_flow_status: DataFlowStatus;
+  performance_metrics: DiagnosticPerformanceMetrics;
+  diagnostic_timestamp: number;
+}
+
+export interface BrowserCapabilities {
+  performance_api: boolean;
+  navigator_api: boolean;
+  storage_api: boolean;
+  network_info_api: boolean;
+  webgl_available: boolean;
+  user_agent: string;
+  device_memory?: number;
+  hardware_concurrency?: number;
+}
+
+export interface MetricsAvailability {
+  cpu: MetricAvailabilityStatus;
+  memory: MetricAvailabilityStatus;
+  disk: MetricAvailabilityStatus;
+  network: MetricAvailabilityStatus;
+  gpu: MetricAvailabilityStatus;
+  system_info: MetricAvailabilityStatus;
+}
+
+export interface MetricAvailabilityStatus {
+  available: boolean;
+  reason?: string;
+  alternatives: string[];
+  last_success?: number;
+  failure_count: number;
+}
+
+export interface DiagnosticError {
+  error_type: string;
+  message: string;
+  component: string;
+  timestamp: number;
+  retryable: boolean;
+  context?: any;
+}
+
+export interface DataFlowStatus {
+  wasm_load: ValidationResult;
+  metrics_collection: ValidationResult;
+  data_serialization: ValidationResult;
+  callback_system: ValidationResult;
+  overall_health: "Healthy" | "Degraded" | "Unhealthy";
+}
+
+export interface ValidationResult {
+  passed: boolean;
+  message: string;
+  duration_ms: number;
+  details?: any;
+}
+
+export interface DiagnosticPerformanceMetrics {
+  avg_collection_time_ms: number;
+  memory_usage_bytes: number;
+  successful_collections: number;
+  failed_collections: number;
+  last_collection_time_ms: number;
+}
+
+// TypeScript-specific diagnostic interfaces
+export interface SystemCapabilitiesResult {
+  browser_capabilities: BrowserCapabilities;
+  metrics_availability: MetricsAvailability;
+  check_timestamp: number;
+  check_duration_ms: number;
+}
+
+export interface DataFlowValidationResult {
+  validation_results: DataFlowStatus;
+  validation_timestamp: number;
+  validation_duration_ms: number;
+}
+
+export interface DetailedErrorInfo {
+  recent_errors: DiagnosticError[];
+  error_summary: {
+    total_errors: number;
+    error_types: Record<string, number>;
+    retryable_errors: number;
+    non_retryable_errors: number;
+    most_recent?: number;
+  };
+  error_report_timestamp: number;
+}
+
+export interface IndividualMetricsTestResult {
+  individual_tests: {
+    cpu: MetricTestResult;
+    memory: MetricTestResult;
+    disk: MetricTestResult;
+    network: MetricTestResult;
+    gpu: MetricTestResult;
+  };
+  test_timestamp: number;
+}
+
+export interface MetricTestResult {
+  success: boolean;
+  data?: any;
+  error?: string;
+  duration_ms: number;
+  message: string;
+}
+
+// Bridge-specific diagnostic interfaces
+export interface InitializationDiagnostics {
+  initialization_started: number;
+  initialization_completed?: number;
+  initialization_duration_ms?: number;
+  initialization_steps: InitializationStep[];
+  initialization_errors: DiagnosticError[];
+  wasm_module_loaded: boolean;
+  callbacks_registered: boolean;
+  bridge_ready: boolean;
+}
+
+export interface InitializationStep {
+  step_name: string;
+  started_at: number;
+  completed_at?: number;
+  duration_ms?: number;
+  success: boolean;
+  error?: string;
+  details?: any;
+}
+
+export interface StepByStepValidation {
+  steps: ValidationStep[];
+  overall_success: boolean;
+  total_duration_ms: number;
+  validation_timestamp: number;
+}
+
+export interface ValidationStep {
+  step_name: string;
+  description: string;
+  success: boolean;
+  duration_ms: number;
+  error?: string;
+  details?: any;
+  recommendations?: string[];
 }

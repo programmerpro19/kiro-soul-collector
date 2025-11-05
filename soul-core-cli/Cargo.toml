@@ -51,12 +51,16 @@ rayon = "1.7"
 # WASM-specific dependencies for target
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = { version = "0.2", features = ["serde-serialize"] }
+wasm-bindgen-futures = "0.4"
 serde-wasm-bindgen = "0.4"
 js-sys = "0.3"
-web-sys = { version = "0.3", features = ["console", "Navigator", "Window", "Performance"] }
+web-sys = { version = "0.3", features = ["console", "Navigator", "Window", "Performance", "Document", "HtmlCanvasElement", "WebGlRenderingContext", "CanvasRenderingContext2d", "Storage"] }
 wee_alloc = "0.4"
 console_error_panic_hook = "0.1"
 tokio = { version = "1.0", features = ["macros", "rt", "time", "sync"] }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
 
 [profile.release]
 # Optimize for size and performance

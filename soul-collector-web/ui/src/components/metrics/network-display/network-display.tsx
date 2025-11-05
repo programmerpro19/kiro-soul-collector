@@ -52,6 +52,54 @@ export interface NetworkData {
 }
 
 /**
+ * Error information for network monitoring
+ */
+export interface NetworkError {
+  /** Error type */
+  type:
+    | 'initialization'
+    | 'collection'
+    | 'unavailable'
+    | 'permission'
+    | 'timeout';
+  /** Error message */
+  message: string;
+  /** Detailed error information */
+  details?: string;
+  /** Whether this error is retryable */
+  retryable: boolean;
+  /** Timestamp when error occurred */
+  timestamp: number;
+  /** Specific interface that failed (if applicable) */
+  interfaceName?: string;
+}
+
+/**
+ * Availability status for network metrics
+ */
+export interface NetworkAvailability {
+  /** Whether network metrics are available */
+  available: boolean;
+  /** Reason if not available */
+  reason?: string;
+  /** Last time availability was checked */
+  lastChecked: number;
+  /** Supported features */
+  supportedFeatures: {
+    basicStats: boolean;
+    realTimeRates: boolean;
+    interfaceDetails: boolean;
+    networkInfo: boolean;
+  };
+  /** Available browser APIs */
+  browserApis: {
+    networkInformation: boolean;
+    performanceApi: boolean;
+    navigatorConnection: boolean;
+  };
+}
+
+/**
  * Network Display Props
  */
 export interface NetworkDisplayProps {
@@ -59,8 +107,20 @@ export interface NetworkDisplayProps {
   interfaces: NetworkData[];
   /** Whether the component is in loading state */
   isLoading?: boolean;
+  /** Error information */
+  error?: NetworkError | null;
+  /** Availability status */
+  availability?: NetworkAvailability | null;
+  /** Whether to show diagnostic information */
+  showDiagnostics?: boolean;
   /** Custom class name */
   className?: string;
+  /** Callback for retry attempts */
+  onRetry?: () => void;
+  /** Callback for clearing errors */
+  onClearError?: () => void;
+  /** Callback for running diagnostics */
+  onRunDiagnostics?: () => void;
 }
 
 /**
@@ -70,7 +130,13 @@ export interface NetworkDisplayProps {
 export const NetworkDisplay: React.FC<NetworkDisplayProps> = ({
   interfaces = [],
   isLoading = false,
+  error = null,
+  availability = null,
+  showDiagnostics = false,
   className,
+  onRetry,
+  onClearError,
+  onRunDiagnostics,
 }) => {
   const { themeConfig } = useTheme();
 
@@ -123,13 +189,221 @@ export const NetworkDisplay: React.FC<NetworkDisplayProps> = ({
   };
 
   /**
-   * Render loading state
+   * Get error severity color
+   */
+  const getErrorColor = (errorType: NetworkError['type']): string => {
+    switch (errorType) {
+      case 'initialization':
+      case 'collection':
+        return '#ff4444'; // Critical - red
+      case 'timeout':
+        return '#ffaa44'; // Warning - orange
+      case 'unavailable':
+      case 'permission':
+        return '#ffff44'; // Info - yellow
+      default:
+        return themeConfig.colors.primary;
+    }
+  };
+
+  /**
+   * Format error message for display
+   */
+  const formatErrorMessage = (error: NetworkError): string => {
+    const baseMessage = error.message;
+    if (error.interfaceName) {
+      return `${error.interfaceName}: ${baseMessage}`;
+    }
+    return baseMessage;
+  };
+
+  /**
+   * Render error state with detailed information
+   */
+  const renderErrorState = () => {
+    if (!error) return null;
+
+    const errorColor = getErrorColor(error.type);
+    const canRetry = error.retryable && onRetry;
+
+    return (
+      <div
+        className="crt-error-panel"
+        style={{
+          border: `1px solid ${errorColor}`,
+          padding: '12px',
+          margin: '8px 0',
+          backgroundColor: `${errorColor}10`,
+        }}
+      >
+        <div
+          className="crt-text"
+          style={{ color: errorColor, fontWeight: 'bold' }}
+        >
+          NETWORK MONITOR ERROR
+        </div>
+
+        <div className="crt-text" style={{ margin: '8px 0' }}>
+          {formatErrorMessage(error)}
+        </div>
+
+        {error.details && (
+          <div
+            className="crt-text"
+            style={{
+              fontSize: '12px',
+              opacity: 0.8,
+              margin: '4px 0',
+              fontFamily: 'monospace',
+            }}
+          >
+            Details: {error.details}
+          </div>
+        )}
+
+        <div
+          className="crt-text"
+          style={{ fontSize: '11px', opacity: 0.6, margin: '4px 0' }}
+        >
+          Error Type: {error.type.toUpperCase()} | Time:{' '}
+          {new Date(error.timestamp).toLocaleTimeString()} | Retryable:{' '}
+          {error.retryable ? 'YES' : 'NO'}
+        </div>
+
+        <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+          {canRetry && (
+            <button
+              onClick={onRetry}
+              className="crt-interactive"
+              style={{
+                background: 'transparent',
+                border: `1px solid ${errorColor}`,
+                color: errorColor,
+                padding: '4px 12px',
+                cursor: 'pointer',
+                fontSize: '12px',
+              }}
+            >
+              RETRY
+            </button>
+          )}
+
+          {onClearError && (
+            <button
+              onClick={onClearError}
+              className="crt-interactive"
+              style={{
+                background: 'transparent',
+                border: `1px solid ${themeConfig.colors.secondary}`,
+                color: themeConfig.colors.secondary,
+                padding: '4px 12px',
+                cursor: 'pointer',
+                fontSize: '12px',
+              }}
+            >
+              DISMISS
+            </button>
+          )}
+
+          {onRunDiagnostics && (
+            <button
+              onClick={onRunDiagnostics}
+              className="crt-interactive"
+              style={{
+                background: 'transparent',
+                border: `1px solid ${themeConfig.colors.accent}`,
+                color: themeConfig.colors.accent,
+                padding: '4px 12px',
+                cursor: 'pointer',
+                fontSize: '12px',
+              }}
+            >
+              DIAGNOSE
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render availability status with browser API information
+   */
+  const renderAvailabilityStatus = () => {
+    if (!availability || !showDiagnostics) return null;
+
+    const statusColor = availability.available
+      ? themeConfig.colors.primary
+      : '#ffaa44';
+
+    return (
+      <div
+        className="crt-availability-panel"
+        style={{
+          border: `1px solid ${statusColor}`,
+          padding: '8px',
+          margin: '8px 0',
+          backgroundColor: `${statusColor}08`,
+        }}
+      >
+        <div
+          className="crt-text"
+          style={{ color: statusColor, fontSize: '12px', fontWeight: 'bold' }}
+        >
+          NETWORK METRICS AVAILABILITY
+        </div>
+
+        <div className="crt-text" style={{ fontSize: '11px', margin: '4px 0' }}>
+          Status: {availability.available ? 'AVAILABLE' : 'LIMITED'}
+          {availability.reason && ` (${availability.reason})`}
+        </div>
+
+        <div
+          className="crt-text"
+          style={{ fontSize: '10px', opacity: 0.7, margin: '2px 0' }}
+        >
+          Features: Basic Stats:{' '}
+          {availability.supportedFeatures.basicStats ? 'YES' : 'NO'} | Real-time
+          Rates: {availability.supportedFeatures.realTimeRates ? 'YES' : 'NO'} |
+          Interface Details:{' '}
+          {availability.supportedFeatures.interfaceDetails ? 'YES' : 'NO'} |
+          Network Info:{' '}
+          {availability.supportedFeatures.networkInfo ? 'YES' : 'NO'}
+        </div>
+
+        <div
+          className="crt-text"
+          style={{ fontSize: '10px', opacity: 0.7, margin: '2px 0' }}
+        >
+          Browser APIs: Network Info:{' '}
+          {availability.browserApis.networkInformation ? 'YES' : 'NO'} |
+          Performance: {availability.browserApis.performanceApi ? 'YES' : 'NO'}{' '}
+          | Navigator Connection:{' '}
+          {availability.browserApis.navigatorConnection ? 'YES' : 'NO'}
+        </div>
+
+        <div className="crt-text" style={{ fontSize: '10px', opacity: 0.6 }}>
+          Last Checked:{' '}
+          {new Date(availability.lastChecked).toLocaleTimeString()}
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render progressive loading state
    */
   if (isLoading) {
     return (
       <NetworkContainer className={`crt-loading ${className || ''}`}>
         <NetworkHeader>NETWORK MONITOR</NetworkHeader>
-        <div className="crt-text">Collecting network metrics...</div>
+        <div className="crt-text">
+          {error
+            ? 'Retrying network metrics collection...'
+            : 'Collecting network metrics...'}
+        </div>
+        {error && renderErrorState()}
+        {renderAvailabilityStatus()}
       </NetworkContainer>
     );
   }
@@ -137,6 +411,12 @@ export const NetworkDisplay: React.FC<NetworkDisplayProps> = ({
   return (
     <NetworkContainer className={className}>
       <NetworkHeader>NETWORK MONITOR</NetworkHeader>
+
+      {/* Error State Display */}
+      {error && renderErrorState()}
+
+      {/* Availability Status */}
+      {renderAvailabilityStatus()}
 
       <NetworkList>
         {interfaces.map((iface, index) => (
@@ -231,12 +511,52 @@ export const NetworkDisplay: React.FC<NetworkDisplayProps> = ({
         ))}
       </NetworkList>
 
-      {interfaces.length === 0 && (
+      {interfaces.length === 0 && !error && (
         <div
-          className="crt-text"
-          style={{ textAlign: 'center', padding: '20px' }}
+          className="crt-no-data-panel"
+          style={{
+            textAlign: 'center',
+            padding: '20px',
+            border: `1px solid ${themeConfig.colors.secondary}`,
+            backgroundColor: `${themeConfig.colors.secondary}08`,
+          }}
         >
-          No network interfaces available
+          <div className="crt-text" style={{ marginBottom: '8px' }}>
+            No network interfaces available
+          </div>
+          <div className="crt-text" style={{ fontSize: '12px', opacity: 0.7 }}>
+            {availability?.available === false
+              ? 'Network monitoring limited in browser environment'
+              : 'Waiting for network interface data...'}
+          </div>
+          {availability?.browserApis && (
+            <div
+              className="crt-text"
+              style={{ fontSize: '11px', opacity: 0.6, marginTop: '4px' }}
+            >
+              Browser support:{' '}
+              {availability.browserApis.networkInformation
+                ? 'Network Info API available'
+                : 'Limited API support'}
+            </div>
+          )}
+          {onRetry && (
+            <button
+              onClick={onRetry}
+              className="crt-interactive"
+              style={{
+                background: 'transparent',
+                border: `1px solid ${themeConfig.colors.primary}`,
+                color: themeConfig.colors.primary,
+                padding: '4px 12px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                marginTop: '8px',
+              }}
+            >
+              REFRESH
+            </button>
+          )}
         </div>
       )}
     </NetworkContainer>

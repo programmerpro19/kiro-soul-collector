@@ -5,8 +5,9 @@
  * Automatically fetches and displays real-time GPU usage data.
  */
 
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useMetricsContext } from '../../../context/MetricsContext';
+import type { GpuAvailability, GpuError } from '../gpu-monitor';
 import { GpuData, GpuMonitor } from '../gpu-monitor';
 
 /**
@@ -19,6 +20,8 @@ export interface ConnectedGpuMonitorProps {
   showTemperature?: boolean;
   /** Whether to show power usage if available */
   showPowerUsage?: boolean;
+  /** Whether to show diagnostic information */
+  showDiagnostics?: boolean;
 }
 
 /**
@@ -31,13 +34,14 @@ export const ConnectedGpuMonitor: React.FC<ConnectedGpuMonitorProps> = ({
   className,
   showTemperature = true,
   showPowerUsage = true,
+  showDiagnostics = false,
 }) => {
   const { metricsManager } = useMetricsContext();
 
   /**
    * Transform WASM GPU data to component format
    */
-  const transformGpuData = (): GpuData[] => {
+  const transformGpuData = useCallback((): GpuData[] => {
     const { gpu } = metricsManager.metrics;
 
     if (!gpu) {
@@ -57,66 +61,191 @@ export const ConnectedGpuMonitor: React.FC<ConnectedGpuMonitorProps> = ({
         vendor: 'Unknown', // Not available in WASM data
       },
     ];
-  };
+  }, [metricsManager.metrics, showTemperature, showPowerUsage]);
 
   /**
-   * Handle error state
+   * Create error information from metrics manager state
    */
-  if (metricsManager.hasErrors && metricsManager.error) {
-    return (
-      <div className={`crt-error ${className || ''}`}>
-        <div className="crt-text" style={{ color: '#ff4444' }}>
-          GPU Monitor Error: {metricsManager.error.message}
-        </div>
-        <button
-          onClick={metricsManager.clearErrors}
-          style={{
-            marginTop: '8px',
-            background: 'transparent',
-            border: '1px solid #ff4444',
-            color: '#ff4444',
-            padding: '4px 8px',
-            cursor: 'pointer',
-          }}
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
+  const createErrorInfo = useCallback((): GpuError | null => {
+    if (!metricsManager.hasErrors || !metricsManager.error) {
+      return null;
+    }
+
+    const error = metricsManager.error;
+
+    // Determine error type based on error message and context
+    let errorType: GpuError['type'] = 'collection';
+    if (
+      error.message.includes('initialization') ||
+      error.message.includes('WASM')
+    ) {
+      errorType = 'initialization';
+    } else if (
+      error.message.includes('unavailable') ||
+      error.message.includes('not supported')
+    ) {
+      errorType = 'unavailable';
+    } else if (
+      error.message.includes('permission') ||
+      error.message.includes('access')
+    ) {
+      errorType = 'permission';
+    } else if (error.message.includes('timeout')) {
+      errorType = 'timeout';
+    } else if (
+      error.message.includes('unsupported') ||
+      error.message.includes('browser')
+    ) {
+      errorType = 'unsupported';
+    }
+
+    return {
+      type: errorType,
+      message: error.message,
+      details: error.stack || undefined,
+      retryable:
+        errorType !== 'unavailable' &&
+        errorType !== 'permission' &&
+        errorType !== 'unsupported',
+      timestamp: Date.now(),
+    };
+  }, [metricsManager.hasErrors, metricsManager.error]);
 
   /**
-   * Handle loading state
+   * Check WebGL and WebGPU capabilities
    */
-  if (metricsManager.isLoading || !metricsManager.isInitialized) {
-    return <GpuMonitor gpus={[]} isLoading={true} className={className} />;
-  }
+  const checkGpuCapabilities = useCallback(() => {
+    const capabilities = {
+      webglAvailable: false,
+      webgpuAvailable: false,
+      performanceApi: 'performance' in window,
+      directGpuAccess: false, // Never available in browser
+    };
+
+    const detectedGpus: GpuAvailability['detectedGpus'] = {};
+
+    // Check WebGL
+    try {
+      const canvas = document.createElement('canvas');
+      const gl =
+        canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (gl && 'getExtension' in gl) {
+        capabilities.webglAvailable = true;
+        const webglContext = gl as WebGLRenderingContext;
+        const debugInfo = webglContext.getExtension(
+          'WEBGL_debug_renderer_info'
+        );
+        if (debugInfo) {
+          detectedGpus.webglVendor = webglContext.getParameter(
+            debugInfo.UNMASKED_VENDOR_WEBGL
+          );
+          detectedGpus.webglRenderer = webglContext.getParameter(
+            debugInfo.UNMASKED_RENDERER_WEBGL
+          );
+        }
+      }
+    } catch (error) {
+      console.warn('WebGL detection failed:', error);
+    }
+
+    // Check WebGPU
+    try {
+      if ('gpu' in navigator) {
+        capabilities.webgpuAvailable = true;
+        // Note: WebGPU adapter enumeration requires async calls
+        // This is a simplified check for availability
+      }
+    } catch (error) {
+      console.warn('WebGPU detection failed:', error);
+    }
+
+    return { capabilities, detectedGpus };
+  }, []);
 
   /**
-   * Handle no data state (GPU not available)
+   * Create availability status from metrics manager
    */
-  if (!metricsManager.metrics.gpu) {
-    return (
-      <div className={`crt-no-data ${className || ''}`}>
-        <div className="crt-text">No GPU data available</div>
-        <div
-          className="crt-text"
-          style={{ fontSize: '12px', opacity: 0.7, marginTop: '4px' }}
-        >
-          GPU monitoring may not be supported on this system
-        </div>
-      </div>
-    );
-  }
+  const createAvailabilityStatus = useCallback((): GpuAvailability | null => {
+    const availability = metricsManager.metricsAvailability;
+    const { capabilities, detectedGpus } = checkGpuCapabilities();
 
-  // Render with live data
-  const gpuData = transformGpuData();
+    if (!availability) {
+      return null;
+    }
 
+    return {
+      available: availability.gpu,
+      reason: availability.gpu
+        ? undefined
+        : 'GPU monitoring not available in browser environment',
+      lastChecked: availability.lastChecked,
+      supportedFeatures: {
+        basicInfo: capabilities.webglAvailable || capabilities.webgpuAvailable,
+        utilization: false, // Not available in browser
+        memoryStats: false, // Not available in browser
+        temperature: false, // Not available in browser
+        powerUsage: false, // Not available in browser
+      },
+      browserLimitations: capabilities,
+      detectedGpus,
+    };
+  }, [metricsManager.metricsAvailability, checkGpuCapabilities]);
+
+  /**
+   * Handle retry attempts
+   */
+  const handleRetry = useCallback(async () => {
+    try {
+      metricsManager.clearErrors();
+      await metricsManager.fetchMetrics();
+    } catch (error) {
+      console.error('GPU monitor retry failed:', error);
+    }
+  }, [metricsManager]);
+
+  /**
+   * Handle error clearing
+   */
+  const handleClearError = useCallback(() => {
+    metricsManager.clearErrors();
+  }, [metricsManager]);
+
+  /**
+   * Handle diagnostic requests
+   */
+  const handleRunDiagnostics = useCallback(async () => {
+    try {
+      await metricsManager.runDiagnostics();
+      console.log('GPU diagnostics completed');
+    } catch (error) {
+      console.error('Failed to run GPU diagnostics:', error);
+    }
+  }, [metricsManager]);
+
+  // Memoize computed values
+  const gpuData = useMemo(() => transformGpuData(), [transformGpuData]);
+  const errorInfo = useMemo(() => createErrorInfo(), [createErrorInfo]);
+  const availabilityStatus = useMemo(
+    () => createAvailabilityStatus(),
+    [createAvailabilityStatus]
+  );
+
+  // Always render the enhanced GPU monitor with all state information
   return (
     <GpuMonitor
       gpus={gpuData}
-      isLoading={metricsManager.isFetching}
+      isLoading={
+        metricsManager.isLoading ||
+        metricsManager.isFetching ||
+        !metricsManager.isInitialized
+      }
+      error={errorInfo}
+      availability={availabilityStatus}
+      showDiagnostics={showDiagnostics}
       className={className}
+      onRetry={handleRetry}
+      onClearError={handleClearError}
+      onRunDiagnostics={handleRunDiagnostics}
     />
   );
 };
