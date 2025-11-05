@@ -132,7 +132,7 @@ export const useWasmBridge = (
 
       console.error('WASM bridge initialization failed:', wasmError);
     }
-  }, [state.isInitializing, state.isInitialized, state.isSupported]);
+  }, []);
 
   /**
    * Cleanup WASM bridge

@@ -57,6 +57,8 @@ export interface SystemMetrics {
     used_space: number;
     usage_percentage: number;
     file_system: string;
+    read_bytes: number;
+    write_bytes: number;
     is_removable: boolean;
   }>;
   network: Array<{
@@ -179,6 +181,92 @@ export class WasmBridge {
     );
   }
 
+  async getDiagnosticInfo(): Promise<any> {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+
+    try {
+      return wasmModule.get_diagnostic_info();
+    } catch (error) {
+      console.error('Failed to get diagnostic info:', error);
+      throw error;
+    }
+  }
+
+  async checkSystemCapabilities(): Promise<any> {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+
+    try {
+      return wasmModule.check_system_capabilities();
+    } catch (error) {
+      console.error('Failed to check system capabilities:', error);
+      throw error;
+    }
+  }
+
+  async validateMetricsDataFlow(): Promise<any> {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+
+    try {
+      return wasmModule.validate_metrics_data_flow();
+    } catch (error) {
+      console.error('Failed to validate metrics data flow:', error);
+      throw error;
+    }
+  }
+
+  async getDetailedErrorInfo(): Promise<any> {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+
+    try {
+      return wasmModule.get_detailed_error_info();
+    } catch (error) {
+      console.error('Failed to get detailed error info:', error);
+      throw error;
+    }
+  }
+
+  async testIndividualMetrics(): Promise<any> {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+
+    try {
+      return wasmModule.test_individual_metrics();
+    } catch (error) {
+      console.error('Failed to test individual metrics:', error);
+      throw error;
+    }
+  }
+
+  getInitializationDiagnostics(): any {
+    // Placeholder for initialization diagnostics
+    return {
+      initialized: this.initialized,
+      timestamp: Date.now(),
+    };
+  }
+
+  async validateStepByStep(): Promise<any> {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+
+    try {
+      return wasmModule.validate_metrics_data_flow();
+    } catch (error) {
+      console.error('Failed to validate step by step:', error);
+      throw error;
+    }
+  }
+
   cleanup(): void {
     // WASM cleanup would go here if needed
     this.initialized = false;
@@ -186,7 +274,7 @@ export class WasmBridge {
 }
 
 // Factory function
-export const createWasmBridge = (config?: WasmBridgeConfig): WasmBridge => {
+export const createWasmBridge = (_config?: WasmBridgeConfig): WasmBridge => {
   return new WasmBridge();
 };
 

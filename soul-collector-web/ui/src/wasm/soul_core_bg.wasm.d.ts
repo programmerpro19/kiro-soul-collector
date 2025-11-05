@@ -1,14 +1,32 @@
 /* tslint:disable */
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
+export const check_metrics_type_availability: (a: number, b: number, c: number) => void;
+export const check_system_capabilities: (a: number) => void;
+export const get_detailed_error_info: (a: number) => void;
+export const get_diagnostic_info: (a: number) => void;
+export const get_disk_metrics: (a: number) => void;
+export const get_disk_metrics_async: () => number;
+export const get_error_recovery_info: (a: number, b: number, c: number) => void;
+export const get_gpu_metrics: (a: number) => void;
 export const get_monitoring_interval: () => number;
+export const get_network_connection_details: (a: number) => void;
+export const get_network_metrics: (a: number) => void;
 export const get_system_metrics: (a: number) => void;
+export const get_webgl_gpu_info: (a: number) => void;
 export const init: () => void;
 export const is_monitoring_active: () => number;
+export const is_webgl_gpu_detection_available: () => number;
 export const process_system_data_with_logging: (a: number, b: bigint) => void;
 export const start_monitoring: (a: number, b: number) => void;
 export const stop_monitoring: (a: number) => void;
+export const test_individual_metrics: (a: number) => void;
+export const test_metrics_collection: (a: number, b: number, c: number) => void;
 export const test_wasm_export: (a: number) => void;
+export const validate_metrics_data_flow: (a: number) => void;
+export const __wasm_bindgen_func_elem_418: (a: number, b: number, c: number) => void;
+export const __wasm_bindgen_func_elem_406: (a: number, b: number) => void;
+export const __wasm_bindgen_func_elem_838: (a: number, b: number, c: number, d: number) => void;
 export const __wbindgen_export: (a: number, b: number) => number;
 export const __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
 export const __wbindgen_export3: (a: number) => void;

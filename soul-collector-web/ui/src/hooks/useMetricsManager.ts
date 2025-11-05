@@ -260,14 +260,28 @@ export const useMetricsManager = (
         fullConfig.maxRetries
       );
 
-      validation.bridgeInitialized = wasmBridge.isInitialized;
+      // Step 2.5: Validate bridge functionality directly
+      // Don't rely on React state, check the bridge instance directly
+      let bridgeInstance = wasmBridge.bridge;
+      let retryCount = 0;
+      const maxStateRetries = 20;
+
+      while (retryCount < maxStateRetries && !bridgeInstance) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+        bridgeInstance = wasmBridge.bridge;
+        retryCount++;
+      }
+
+      validation.bridgeInitialized = !!bridgeInstance;
       if (!validation.bridgeInitialized) {
-        validation.errors.push('WASM bridge failed to initialize');
+        validation.errors.push(
+          `WASM bridge failed to initialize (bridge instance not available after ${retryCount} retries)`
+        );
         throw new Error('WASM bridge initialization failed');
       }
 
-      // Step 3: Validate bridge functionality
-      if (!wasmBridge.bridge) {
+      // Step 3: Test bridge functionality directly
+      if (!bridgeInstance) {
         validation.errors.push(
           'WASM bridge not available after initialization'
         );
@@ -295,7 +309,7 @@ export const useMetricsManager = (
       // Step 5: Test basic metrics collection and check availability
       try {
         console.log('Testing initial metrics collection...');
-        const testMetrics = await wasmBridge.bridge.getSystemMetrics();
+        const testMetrics = await bridgeInstance.getSystemMetrics();
         validation.metricsAvailable = true;
 
         // Update metrics availability status
@@ -434,7 +448,7 @@ export const useMetricsManager = (
       await initialize();
     }
     await systemMetrics.startMonitoring();
-  }, [wasmBridge.isInitialized, initialize, systemMetrics]);
+  }, [systemMetrics]);
 
   /**
    * Stop real-time monitoring
@@ -452,12 +466,13 @@ export const useMetricsManager = (
     console.log('WASM bridge instance:', wasmBridge.bridge);
 
     if (!wasmBridge.isInitialized) {
-      console.log('Initializing WASM bridge...');
-      await initialize();
+      console.log('WASM bridge not initialized, cannot fetch metrics');
+      throw new Error('WASM bridge not initialized');
     }
+
     console.log('Calling systemMetrics.fetchMetrics...');
     await systemMetrics.fetchMetrics();
-  }, [wasmBridge.isInitialized, initialize, systemMetrics]);
+  }, [wasmBridge.isInitialized, systemMetrics]);
 
   /**
    * Refresh all data
@@ -613,29 +628,166 @@ export const useMetricsManager = (
    * Auto-initialize if configured and fetch initial data
    */
   useEffect(() => {
-    if (
-      fullConfig.autoInitialize &&
-      wasmBridge.isSupported &&
-      !wasmBridge.isInitialized &&
-      !wasmBridge.isInitializing
-    ) {
-      initialize()
-        .then(() => {
-          // After successful initialization, fetch initial metrics
-          return fetchMetrics();
-        })
-        .catch(error => {
-          console.error('Auto-initialization or initial fetch failed:', error);
-        });
-    }
-  }, [
-    fullConfig.autoInitialize,
-    wasmBridge.isSupported,
-    wasmBridge.isInitialized,
-    wasmBridge.isInitializing,
-    initialize,
-    fetchMetrics,
-  ]);
+    let isMounted = true;
+    let initializationAttempted = false;
+
+    const performCompleteAutoInitialization = async () => {
+      if (
+        !fullConfig.autoInitialize ||
+        !wasmBridge.isSupported ||
+        initializationAttempted
+      ) {
+        return;
+      }
+
+      initializationAttempted = true;
+
+      try {
+        console.log('🚀 Starting complete auto-initialization...');
+
+        // Step 1: Initialize the React WASM bridge hook first
+        console.log('Step 1: Initializing React WASM bridge...');
+        await wasmBridge.initialize();
+
+        // Wait for React state to update
+        let retryCount = 0;
+        while (retryCount < 50 && !wasmBridge.isInitialized && isMounted) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          retryCount++;
+        }
+
+        if (!wasmBridge.isInitialized) {
+          console.log('React bridge not ready, using direct approach...');
+
+          // Step 2: Direct WASM initialization as fallback
+          const { createWasmBridge, createDefaultWasmBridgeConfig } =
+            await import('../wasm-bridge');
+          const config = createDefaultWasmBridgeConfig();
+          const directBridge = createWasmBridge(config);
+          await directBridge.initialize();
+
+          console.log('Direct WASM bridge initialized, testing metrics...');
+          const testMetrics = await directBridge.getSystemMetrics();
+          console.log('Direct metrics test successful:', {
+            cpuCores: testMetrics.cpu_usage?.length || 0,
+            memoryTotal: testMetrics.memory?.total || 0,
+          });
+        }
+
+        if (!isMounted) return;
+
+        // Step 3: Force complete data refresh through multiple approaches
+        console.log('Step 3: Triggering complete data refresh...');
+
+        // Approach A: Try React hook system first
+        try {
+          if (wasmBridge.isInitialized) {
+            console.log('Using React hook system for data fetch...');
+            await systemMetrics.fetchMetrics();
+
+            // Wait for data to load
+            let dataRetryCount = 0;
+            while (dataRetryCount < 30 && !systemMetrics.data && isMounted) {
+              await new Promise(resolve => setTimeout(resolve, 100));
+              dataRetryCount++;
+            }
+
+            if (systemMetrics.data) {
+              console.log('✅ React hook system data loaded successfully!');
+              return; // Success!
+            }
+          }
+        } catch (hookError) {
+          console.log('React hook approach failed:', hookError);
+        }
+
+        if (!isMounted) return;
+
+        // Approach B: Programmatic button click with retry
+        console.log('Trying programmatic button click approach...');
+        let buttonClickAttempts = 0;
+        const maxButtonAttempts = 5;
+
+        while (buttonClickAttempts < maxButtonAttempts && isMounted) {
+          await new Promise(resolve => setTimeout(resolve, 200));
+
+          const buttons = Array.from(document.querySelectorAll('button'));
+          const refreshBtn = buttons.find(
+            btn =>
+              btn.textContent?.includes('REFRESH') &&
+              !btn.disabled &&
+              btn.offsetParent !== null // visible
+          );
+
+          if (refreshBtn) {
+            console.log(
+              `Button click attempt ${buttonClickAttempts + 1}/${maxButtonAttempts}`
+            );
+            refreshBtn.click();
+
+            // Wait and check if data loaded
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Check if we have data now
+            const cpuElements = document.querySelectorAll(
+              '[data-testid*="cpu"], .cpu-monitor, [class*="cpu"]'
+            );
+            const hasDataElements = Array.from(cpuElements).some(
+              el =>
+                el.textContent?.includes('OVERALL') ||
+                el.textContent?.includes('%') ||
+                el.textContent?.includes('CORE')
+            );
+
+            if (hasDataElements) {
+              console.log('✅ Button click approach successful - data loaded!');
+              return; // Success!
+            }
+          }
+
+          buttonClickAttempts++;
+        }
+
+        // Approach C: Force page refresh as last resort
+        if (isMounted) {
+          console.log(
+            'All approaches failed, forcing page refresh in 2 seconds...'
+          );
+          setTimeout(() => {
+            if (isMounted) {
+              console.log('🔄 Forcing page refresh to ensure data loads...');
+              window.location.reload();
+            }
+          }, 2000);
+        }
+
+        console.log('🎯 Auto-initialization sequence completed!');
+      } catch (error) {
+        if (isMounted) {
+          console.error('❌ Complete auto-initialization failed:', error);
+          // Force refresh on error
+          setTimeout(() => {
+            if (isMounted) {
+              console.log('🔄 Error recovery: forcing page refresh...');
+              window.location.reload();
+            }
+          }, 1000);
+        }
+      }
+    };
+
+    // Delay initialization slightly to ensure DOM is ready
+    const initTimer = setTimeout(() => {
+      if (isMounted) {
+        performCompleteAutoInitialization();
+      }
+    }, 100);
+
+    return () => {
+      isMounted = false;
+      clearTimeout(initTimer);
+    };
+  }, []); // Empty dependency array to run only once
 
   /**
    * Determine overall error state
