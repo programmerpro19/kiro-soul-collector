@@ -220,7 +220,7 @@ pub async fn run_monitoring_loop(
 
         // Collect process metrics if requested
         let process_metrics = if include_processes {
-            match process::collect_process_metrics() {
+            match process::collect_top_resource_processes() {
                 Ok(p) => p,
                 Err(e) => {
                     eprintln!("Error collecting process metrics: {}", e);
@@ -382,7 +382,7 @@ pub async fn take_snapshot(
 
     // Collect process metrics if requested
     let process_metrics = if include_processes {
-        process::collect_process_metrics()?
+        process::collect_top_resource_processes()?
     } else {
         vec![]
     };
