@@ -9,7 +9,18 @@ use sysinfo::{PidExt, ProcessExt, ProcessStatus as SysinfoProcessStatus, System,
 /// Collect metrics for all running processes
 pub fn collect_all_processes() -> Result<Vec<ProcessMetrics>, SoulCollectorError> {
     let mut system = System::new_all();
-    system.refresh_all();
+    
+    // Initialize system information first
+    system.refresh_system();
+    
+    // First refresh of processes
+    system.refresh_processes();
+    
+    // Wait for accurate CPU measurement (longer interval for better accuracy)
+    std::thread::sleep(std::time::Duration::from_millis(1000));
+    
+    // Second refresh to calculate CPU usage rates
+    system.refresh_processes();
 
     let mut processes = Vec::new();
 
@@ -24,7 +35,18 @@ pub fn collect_all_processes() -> Result<Vec<ProcessMetrics>, SoulCollectorError
 /// Collect metrics for a specific process by PID
 pub fn collect_process_by_pid(pid: u32) -> Result<Option<ProcessMetrics>, SoulCollectorError> {
     let mut system = System::new_all();
-    system.refresh_all();
+    
+    // Initialize system information first
+    system.refresh_system();
+    
+    // First refresh of processes
+    system.refresh_processes();
+    
+    // Wait for accurate CPU measurement
+    std::thread::sleep(std::time::Duration::from_millis(1000));
+    
+    // Second refresh to calculate CPU usage rates
+    system.refresh_processes();
 
     if let Some(process) = system.process(sysinfo::Pid::from_u32(pid)) {
         let metrics = create_process_metrics(pid, process)?;
