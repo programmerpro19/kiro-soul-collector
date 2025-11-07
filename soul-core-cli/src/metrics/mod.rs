@@ -181,6 +181,8 @@ pub fn create_test_metrics() -> SystemMetrics {
             interface_name: "eth0".to_string(),
             bytes_received: 1024 * 1024, // 1MB
             bytes_transmitted: 512 * 1024, // 512KB
+            bytes_received_per_sec: 10240, // 10KB/s
+            bytes_transmitted_per_sec: 5120, // 5KB/s
             packets_received: 1000,
             packets_transmitted: 800,
             errors_received: 0,

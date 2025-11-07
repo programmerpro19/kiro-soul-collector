@@ -16,6 +16,9 @@ use tokio::time;
 #[cfg(feature = "cli-display")]
 use terminal_size;
 
+#[cfg(feature = "cli-display")]
+use atty;
+
 // Import the new display system
 #[cfg(feature = "cli-display")]
 use crate::display::{DisplayManager, DisplayConfig, DisplayMode};
@@ -572,6 +575,7 @@ fn determine_auto_display_mode() -> Result<(&'static str, Option<String>), SoulC
 }
 
 /// Check if the terminal supports in-place display features
+#[cfg(feature = "cli-display")]
 fn check_terminal_capabilities() -> Result<bool, String> {
     // Check if we're in a TTY
     if !atty::is(atty::Stream::Stdout) {
@@ -608,6 +612,12 @@ fn check_terminal_capabilities() -> Result<bool, String> {
 
     // Default to basic support if we can't determine
     Ok(true)
+}
+
+/// Stub version for non-CLI builds
+#[cfg(not(feature = "cli-display"))]
+fn check_terminal_capabilities() -> Result<bool, String> {
+    Ok(false)
 }
 
 /// Handle terminal resize events during monitoring

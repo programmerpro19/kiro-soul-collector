@@ -46,12 +46,12 @@ ctrlc = { version = "3.4", optional = true }
 # Additional dependencies for display system
 instant = "0.1"  # High-resolution timing for performance monitoring
 terminal_size = { version = "0.3", optional = true }  # Terminal size detection
-atty = "0.2"  # TTY detection for terminal capability checking
+atty = { version = "0.2", optional = true }  # TTY detection for terminal capability checking
 
 [features]
 default = ["cli", "cli-display"]
 cli = []
-cli-display = ["crossterm", "signal-hook", "ctrlc", "terminal_size"]
+cli-display = ["crossterm", "signal-hook", "ctrlc", "terminal_size", "atty"]
 wasm = []
 
 # Native (non-WASM) dependencies

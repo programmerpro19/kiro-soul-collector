@@ -412,6 +412,8 @@ mod tests {
                     interface_name: "eth0".to_string(),
                     bytes_received: 10 * 1024 * 1024, // 10MB
                     bytes_transmitted: 2 * 1024 * 1024, // 2MB
+                    bytes_received_per_sec: 10240, // 10KB/s
+                    bytes_transmitted_per_sec: 2048, // 2KB/s
                     packets_received: 1000,
                     packets_transmitted: 500,
                     errors_received: 0,

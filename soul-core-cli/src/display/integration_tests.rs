@@ -68,6 +68,8 @@ mod integration_tests {
                     interface_name: "eth0".to_string(),
                     bytes_received: 100 * 1024 * 1024, // 100MB
                     bytes_transmitted: 50 * 1024 * 1024, // 50MB
+                    bytes_received_per_sec: 1024 * 1024, // 1MB/s
+                    bytes_transmitted_per_sec: 512 * 1024, // 512KB/s
                     packets_received: 10000,
                     packets_transmitted: 5000,
                     errors_received: 0,
@@ -79,6 +81,8 @@ mod integration_tests {
                     interface_name: "wlan0".to_string(),
                     bytes_received: 50 * 1024 * 1024, // 50MB
                     bytes_transmitted: 25 * 1024 * 1024, // 25MB
+                    bytes_received_per_sec: 512 * 1024, // 512KB/s
+                    bytes_transmitted_per_sec: 256 * 1024, // 256KB/s
                     packets_received: 5000,
                     packets_transmitted: 2500,
                     errors_received: 1,

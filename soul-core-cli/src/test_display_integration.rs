@@ -53,6 +53,8 @@ mod tests {
                     interface_name: "en0".to_string(),
                     bytes_received: 1048576000, // 1 GB
                     bytes_transmitted: 524288000, // 512 MB
+                    bytes_received_per_sec: 1048576, // 1 MB/s
+                    bytes_transmitted_per_sec: 524288, // 512 KB/s
                     packets_received: 1000000,
                     packets_transmitted: 800000,
                     errors_received: 0,
