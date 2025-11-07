@@ -1,93 +1,93 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
- * Process system data with resource threshold monitoring
- * This function demonstrates the FFI callback protocol for resource logging
+ * WASM export function to get comprehensive error information and recovery suggestions
  */
-export function process_system_data_with_logging(data_size_bytes: bigint): number;
-/**
- * WASM exported function to start monitoring with specified interval
- * Returns Result<(), JsValue> following FFI protocol
- */
-export function start_monitoring(interval_ms: number): void;
-/**
- * WASM export function to get comprehensive diagnostic information
- */
-export function get_diagnostic_info(): any;
-/**
- * WASM exported function to get individual network metrics with detailed error handling
- */
-export function get_network_metrics(): any;
-/**
- * WASM export function to check system capabilities and metrics availability
- */
-export function check_system_capabilities(): any;
+export function get_error_recovery_info(error_type: string): any;
 /**
  * WASM export function to validate the complete data flow
  */
 export function validate_metrics_data_flow(): any;
-/**
- * Get current monitoring interval in milliseconds
- */
-export function get_monitoring_interval(): number | undefined;
-/**
- * WASM exported function to get system metrics with enhanced error handling
- * Returns serialized SystemMetrics as JsValue using serde-wasm-bindgen
- */
-export function get_system_metrics(): any;
-/**
- * WASM export function to check availability of specific metrics types
- */
-export function check_metrics_type_availability(metrics_type: string): any;
 /**
  * WASM exported function to stop monitoring
  * Returns Result<(), JsValue> following FFI protocol
  */
 export function stop_monitoring(): void;
 /**
- * WASM export function to test metrics collection for a specific type
- */
-export function test_metrics_collection(metrics_type: string): any;
-/**
- * WASM export function to get comprehensive error information and recovery suggestions
- */
-export function get_error_recovery_info(error_type: string): any;
-/**
- * Check if monitoring is currently active
- */
-export function is_monitoring_active(): boolean;
-/**
- * WASM exported function to get individual disk metrics with detailed error handling
- */
-export function get_disk_metrics(): any;
-/**
- * Initialize the WASM module
- */
-export function init(): void;
-/**
  * Simple test function to verify WASM exports work
  */
 export function test_wasm_export(): string;
 /**
- * WASM export function to get detailed error information with specific failure reasons
+ * WASM export function to test metrics collection for a specific type
  */
-export function get_detailed_error_info(): any;
+export function test_metrics_collection(metrics_type: string): any;
+/**
+ * WASM exported function to get individual network metrics with detailed error handling
+ */
+export function get_network_metrics(): any;
+/**
+ * WASM export function to get comprehensive diagnostic information
+ */
+export function get_diagnostic_info(): any;
 /**
  * WASM exported function to get individual GPU metrics with detailed error handling
  */
 export function get_gpu_metrics(): any;
 /**
+ * Process system data with resource threshold monitoring
+ * This function demonstrates the FFI callback protocol for resource logging
+ */
+export function process_system_data_with_logging(data_size_bytes: bigint): number;
+/**
+ * Get current monitoring interval in milliseconds
+ */
+export function get_monitoring_interval(): number | undefined;
+/**
+ * WASM exported function to start monitoring with specified interval
+ * Returns Result<(), JsValue> following FFI protocol
+ */
+export function start_monitoring(interval_ms: number): void;
+/**
+ * Initialize the WASM module
+ */
+export function init(): void;
+/**
+ * WASM export function to check system capabilities and metrics availability
+ */
+export function check_system_capabilities(): any;
+/**
  * WASM export function to test individual metrics collection with detailed logging
  */
 export function test_individual_metrics(): any;
 /**
- * WASM export function to get detailed GPU information via WebGL
+ * Check if monitoring is currently active
  */
-export function get_webgl_gpu_info(): any;
+export function is_monitoring_active(): boolean;
+/**
+ * WASM export function to get detailed error information with specific failure reasons
+ */
+export function get_detailed_error_info(): any;
+/**
+ * WASM exported function to get system metrics with enhanced error handling
+ * Returns serialized SystemMetrics as JsValue using serde-wasm-bindgen
+ */
+export function get_system_metrics(): any;
+/**
+ * WASM exported function to get individual disk metrics with detailed error handling
+ */
+export function get_disk_metrics(): any;
+/**
+ * WASM export function to check availability of specific metrics types
+ */
+export function check_metrics_type_availability(metrics_type: string): any;
 /**
  * Check if WebGL GPU detection is available
  */
 export function is_webgl_gpu_detection_available(): boolean;
+/**
+ * WASM export function to get detailed GPU information via WebGL
+ */
+export function get_webgl_gpu_info(): any;
 /**
  * WASM export function to get disk metrics with proper error handling
  */
