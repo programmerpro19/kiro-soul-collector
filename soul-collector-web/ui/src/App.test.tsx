@@ -33,10 +33,10 @@ describe('App Component', () => {
     expect(message).toBeInTheDocument();
   });
 
-  it('renders the app container', () => {
+  it('renders the WASM dashboard by default', () => {
     render(<App />);
 
-    const container = screen.getByTestId('app-container');
-    expect(container).toBeInTheDocument();
+    const dashboard = screen.getByTestId('wasm-dashboard');
+    expect(dashboard).toBeInTheDocument();
   });
 });

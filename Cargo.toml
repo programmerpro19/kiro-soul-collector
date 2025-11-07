@@ -1,0 +1,20 @@
+[workspace]
+members = [
+    "soul-core-cli",
+    "soul-web-server",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Soul Collector Team <team@soulcollector.dev>"]
+license = "MIT"
+repository = "https://github.com/your-org/frankenstein-soul-collector"
+homepage = "https://github.com/your-org/frankenstein-soul-collector"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

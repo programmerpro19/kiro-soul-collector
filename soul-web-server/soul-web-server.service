@@ -1,0 +1,41 @@
+[Unit]
+Description=Soul Collector Web Server
+Documentation=https://github.com/yourusername/soul-collector
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=soul-collector
+Group=soul-collector
+WorkingDirectory=/opt/soul-web-server
+
+# Main service executable
+ExecStart=/usr/local/bin/soul-web-server --port 8080 --log-level info
+
+# Restart policy
+Restart=on-failure
+RestartSec=5s
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/soul-collector
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=512
+
+# Environment
+Environment="RUST_LOG=info"
+Environment="SOUL_SERVER_STATIC_DIR=/opt/soul-web-server/static"
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=soul-web-server
+
+[Install]
+WantedBy=multi-user.target

@@ -107,8 +107,3 @@ wasm-opt = false
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
-
-# Workspace configuration for publishing
-[workspace]
-members = ["."]
-resolver = "2"

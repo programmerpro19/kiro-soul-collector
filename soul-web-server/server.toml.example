@@ -1,0 +1,20 @@
+# Soul Collector Web Server Configuration
+# Copy this file to ~/.soul-collector/server.toml to use it
+
+# Host address to bind to (default: "0.0.0.0")
+host = "0.0.0.0"
+
+# Port to listen on (default: 8080)
+port = 8080
+
+# Metrics collection interval in milliseconds (default: 1000)
+metrics_interval = 1000
+
+# Log level: trace, debug, info, warn, error (default: "info")
+log_level = "info"
+
+# Static files directory (default: "./static")
+static_dir = "./static"
+
+# Enable CORS for cross-origin requests (default: true)
+enable_cors = true

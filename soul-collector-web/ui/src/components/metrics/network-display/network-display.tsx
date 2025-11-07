@@ -525,21 +525,16 @@ export const NetworkDisplay: React.FC<NetworkDisplayProps> = ({
             No network interfaces available
           </div>
           <div className="crt-text" style={{ fontSize: '12px', opacity: 0.7 }}>
-            {availability?.available === false
-              ? 'Network monitoring limited in browser environment'
-              : 'Waiting for network interface data...'}
+            Network monitoring is not available in browser environments.
           </div>
-          {availability?.browserApis && (
-            <div
-              className="crt-text"
-              style={{ fontSize: '11px', opacity: 0.6, marginTop: '4px' }}
-            >
-              Browser support:{' '}
-              {availability.browserApis.networkInformation
-                ? 'Network Info API available'
-                : 'Limited API support'}
-            </div>
-          )}
+          <div
+            className="crt-text"
+            style={{ fontSize: '11px', opacity: 0.6, marginTop: '8px' }}
+          >
+            Browser security restrictions prevent access to network interface
+            details like eth0, en0, or real-time traffic data. For full network
+            monitoring, use the native CLI tool.
+          </div>
           {onRetry && (
             <button
               onClick={onRetry}

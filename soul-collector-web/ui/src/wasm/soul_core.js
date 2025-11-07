@@ -231,29 +231,6 @@ function makeMutClosure(arg0, arg1, dtor, f) {
     return real;
 }
 /**
- * WASM export function to test metrics collection for a specific type
- * @param {string} metrics_type
- * @returns {any}
- */
-export function test_metrics_collection(metrics_type) {
-    try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(metrics_type, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        wasm.test_metrics_collection(retptr, ptr0, len0);
-        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-        if (r2) {
-            throw takeObject(r1);
-        }
-        return takeObject(r0);
-    } finally {
-        wasm.__wbindgen_add_to_stack_pointer(16);
-    }
-}
-
-/**
  * Process system data with resource threshold monitoring
  * This function demonstrates the FFI callback protocol for resource logging
  * @param {bigint} data_size_bytes
@@ -276,26 +253,6 @@ export function process_system_data_with_logging(data_size_bytes) {
 }
 
 /**
- * WASM export function to validate the complete data flow
- * @returns {any}
- */
-export function validate_metrics_data_flow() {
-    try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.validate_metrics_data_flow(retptr);
-        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-        if (r2) {
-            throw takeObject(r1);
-        }
-        return takeObject(r0);
-    } finally {
-        wasm.__wbindgen_add_to_stack_pointer(16);
-    }
-}
-
-/**
  * WASM exported function to start monitoring with specified interval
  * Returns Result<(), JsValue> following FFI protocol
  * @param {number} interval_ms
@@ -309,6 +266,46 @@ export function start_monitoring(interval_ms) {
         if (r1) {
             throw takeObject(r0);
         }
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * WASM export function to get comprehensive diagnostic information
+ * @returns {any}
+ */
+export function get_diagnostic_info() {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.get_diagnostic_info(retptr);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * WASM exported function to get individual network metrics with detailed error handling
+ * @returns {any}
+ */
+export function get_network_metrics() {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.get_network_metrics(retptr);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
     }
@@ -335,27 +332,50 @@ export function check_system_capabilities() {
 }
 
 /**
- * Check if monitoring is currently active
- * @returns {boolean}
+ * WASM export function to validate the complete data flow
+ * @returns {any}
  */
-export function is_monitoring_active() {
-    const ret = wasm.is_monitoring_active();
-    return ret !== 0;
+export function validate_metrics_data_flow() {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.validate_metrics_data_flow(retptr);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
 }
 
 /**
- * WASM exported function to stop monitoring
- * Returns Result<(), JsValue> following FFI protocol
+ * Get current monitoring interval in milliseconds
+ * @returns {number | undefined}
  */
-export function stop_monitoring() {
+export function get_monitoring_interval() {
+    const ret = wasm.get_monitoring_interval();
+    return ret === 0x100000001 ? undefined : ret;
+}
+
+/**
+ * WASM exported function to get system metrics with enhanced error handling
+ * Returns serialized SystemMetrics as JsValue using serde-wasm-bindgen
+ * @returns {any}
+ */
+export function get_system_metrics() {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.stop_monitoring(retptr);
+        wasm.get_system_metrics(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        if (r1) {
-            throw takeObject(r0);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
         }
+        return takeObject(r0);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
     }
@@ -385,13 +405,86 @@ export function check_metrics_type_availability(metrics_type) {
 }
 
 /**
- * WASM export function to test individual metrics collection with detailed logging
- * @returns {any}
+ * WASM exported function to stop monitoring
+ * Returns Result<(), JsValue> following FFI protocol
  */
-export function test_individual_metrics() {
+export function stop_monitoring() {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.test_individual_metrics(retptr);
+        wasm.stop_monitoring(retptr);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        if (r1) {
+            throw takeObject(r0);
+        }
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * WASM export function to test metrics collection for a specific type
+ * @param {string} metrics_type
+ * @returns {any}
+ */
+export function test_metrics_collection(metrics_type) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passStringToWasm0(metrics_type, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.test_metrics_collection(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * WASM export function to get comprehensive error information and recovery suggestions
+ * @param {string} error_type
+ * @returns {any}
+ */
+export function get_error_recovery_info(error_type) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passStringToWasm0(error_type, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.get_error_recovery_info(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * Check if monitoring is currently active
+ * @returns {boolean}
+ */
+export function is_monitoring_active() {
+    const ret = wasm.is_monitoring_active();
+    return ret !== 0;
+}
+
+/**
+ * WASM exported function to get individual disk metrics with detailed error handling
+ * @returns {any}
+ */
+export function get_disk_metrics() {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.get_disk_metrics(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
@@ -429,27 +522,6 @@ export function test_wasm_export() {
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
         wasm.__wbindgen_export4(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * WASM exported function to get system metrics with enhanced error handling
- * Returns serialized SystemMetrics as JsValue using serde-wasm-bindgen
- * @returns {any}
- */
-export function get_system_metrics() {
-    try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.get_system_metrics(retptr);
-        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-        if (r2) {
-            throw takeObject(r1);
-        }
-        return takeObject(r0);
-    } finally {
-        wasm.__wbindgen_add_to_stack_pointer(16);
     }
 }
 
@@ -494,22 +566,13 @@ export function get_gpu_metrics() {
 }
 
 /**
- * Get current monitoring interval in milliseconds
- * @returns {number | undefined}
- */
-export function get_monitoring_interval() {
-    const ret = wasm.get_monitoring_interval();
-    return ret === 0x100000001 ? undefined : ret;
-}
-
-/**
- * WASM exported function to get individual disk metrics with detailed error handling
+ * WASM export function to test individual metrics collection with detailed logging
  * @returns {any}
  */
-export function get_disk_metrics() {
+export function test_individual_metrics() {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.get_disk_metrics(retptr);
+        wasm.test_individual_metrics(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
@@ -520,78 +583,6 @@ export function get_disk_metrics() {
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
     }
-}
-
-/**
- * WASM export function to get comprehensive error information and recovery suggestions
- * @param {string} error_type
- * @returns {any}
- */
-export function get_error_recovery_info(error_type) {
-    try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(error_type, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        wasm.get_error_recovery_info(retptr, ptr0, len0);
-        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-        if (r2) {
-            throw takeObject(r1);
-        }
-        return takeObject(r0);
-    } finally {
-        wasm.__wbindgen_add_to_stack_pointer(16);
-    }
-}
-
-/**
- * WASM exported function to get individual network metrics with detailed error handling
- * @returns {any}
- */
-export function get_network_metrics() {
-    try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.get_network_metrics(retptr);
-        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-        if (r2) {
-            throw takeObject(r1);
-        }
-        return takeObject(r0);
-    } finally {
-        wasm.__wbindgen_add_to_stack_pointer(16);
-    }
-}
-
-/**
- * WASM export function to get comprehensive diagnostic information
- * @returns {any}
- */
-export function get_diagnostic_info() {
-    try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.get_diagnostic_info(retptr);
-        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-        if (r2) {
-            throw takeObject(r1);
-        }
-        return takeObject(r0);
-    } finally {
-        wasm.__wbindgen_add_to_stack_pointer(16);
-    }
-}
-
-/**
- * Check if WebGL GPU detection is available
- * @returns {boolean}
- */
-export function is_webgl_gpu_detection_available() {
-    const ret = wasm.is_webgl_gpu_detection_available();
-    return ret !== 0;
 }
 
 /**
@@ -612,6 +603,15 @@ export function get_webgl_gpu_info() {
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
     }
+}
+
+/**
+ * Check if WebGL GPU detection is available
+ * @returns {boolean}
+ */
+export function is_webgl_gpu_detection_available() {
+    const ret = wasm.is_webgl_gpu_detection_available();
+    return ret !== 0;
 }
 
 /**
@@ -643,12 +643,12 @@ export function get_network_connection_details() {
     }
 }
 
-function __wasm_bindgen_func_elem_415(arg0, arg1, arg2) {
-    wasm.__wasm_bindgen_func_elem_415(arg0, arg1, addHeapObject(arg2));
+function __wasm_bindgen_func_elem_412(arg0, arg1, arg2) {
+    wasm.__wasm_bindgen_func_elem_412(arg0, arg1, addHeapObject(arg2));
 }
 
-function __wasm_bindgen_func_elem_835(arg0, arg1, arg2, arg3) {
-    wasm.__wasm_bindgen_func_elem_835(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
+function __wasm_bindgen_func_elem_832(arg0, arg1, arg2, arg3) {
+    wasm.__wasm_bindgen_func_elem_832(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
 const EXPECTED_RESPONSE_TYPES = new Set(['basic', 'cors', 'default']);
@@ -859,7 +859,7 @@ function __wbg_get_imports() {
                 const a = state0.a;
                 state0.a = 0;
                 try {
-                    return __wasm_bindgen_func_elem_835(a, state0.b, arg0, arg1);
+                    return __wasm_bindgen_func_elem_832(a, state0.b, arg0, arg1);
                 } finally {
                     state0.a = a;
                 }
@@ -983,7 +983,7 @@ function __wbg_get_imports() {
     };
     imports.wbg.__wbindgen_cast_69f35aa0fcaecc47 = function(arg0, arg1) {
         // Cast intrinsic for `Closure(Closure { dtor_idx: 37, function: Function { arguments: [Externref], shim_idx: 38, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-        const ret = makeMutClosure(arg0, arg1, wasm.__wasm_bindgen_func_elem_403, __wasm_bindgen_func_elem_415);
+        const ret = makeMutClosure(arg0, arg1, wasm.__wasm_bindgen_func_elem_400, __wasm_bindgen_func_elem_412);
         return addHeapObject(ret);
     };
     imports.wbg.__wbindgen_cast_9ae0607507abb057 = function(arg0) {

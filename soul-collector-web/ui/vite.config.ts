@@ -21,6 +21,10 @@ export default defineConfig({
     },
   },
 
+  // Base path configuration for dual-mode routing
+  // This ensures assets work correctly for both / and /full-soul routes
+  base: '/',
+
   // Development server configuration
   server: {
     port: 3000,

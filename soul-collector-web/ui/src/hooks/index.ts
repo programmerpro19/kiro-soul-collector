@@ -33,6 +33,26 @@ export {
   useMetricsDiagnostics,
 } from './useMetricsDiagnostics';
 
+// Backend metrics hooks
+export {
+  useBackendMetrics,
+  type UseBackendMetricsConfig,
+  type UseBackendMetricsControls,
+  type UseBackendMetricsReturn,
+  type UseBackendMetricsState,
+} from './useBackendMetrics';
+
+// Unified metrics source hooks
+export {
+  useBackendAvailability,
+  useMetricsSource,
+  type MetricsSourceControls,
+  type MetricsSourceState,
+  type MetricsSourceType,
+  type UseMetricsSourceConfig,
+  type UseMetricsSourceReturn,
+} from './useMetricsSource';
+
 // Re-export hook types for external use
 // Note: Hook types are defined within the hook files
 // Components should use the hooks directly rather than importing these types

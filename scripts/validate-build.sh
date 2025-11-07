@@ -54,7 +54,7 @@ wasm-pack build --target web --out-dir pkg --features wasm
 print_status "WASM compilation"
 
 print_info "Testing CLI functionality..."
-cargo run --release -- snapshot --format json > /dev/null
+cargo run --release --bin soul-collector -- snapshot --format json > /dev/null
 print_status "CLI snapshot command"
 
 cd ..

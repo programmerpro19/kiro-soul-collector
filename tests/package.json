@@ -19,13 +19,15 @@
   },
   "devDependencies": {
     "@types/node": "^20.19.0",
+    "@types/ws": "^8.18.1",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
+    "@vitest/coverage-v8": "^1.6.0",
     "eslint": "^8.50.0",
     "typescript": "^5.2.0",
     "vite": "^5.0.0",
     "vitest": "^1.6.0",
-    "@vitest/coverage-v8": "^1.6.0"
+    "ws": "^8.18.3"
   },
   "engines": {
     "node": ">=18.17.0",

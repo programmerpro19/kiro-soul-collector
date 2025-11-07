@@ -101,6 +101,174 @@ Current Status:
 - Development with CLI, production with web interface
 - Multi-environment monitoring (CLI on servers, web for teams)
 
+## 🌐 Dual-Mode Web Architecture
+
+The Soul Collector web interface supports **two distinct modes** for system monitoring, providing flexibility between browser-only and full native access:
+
+### WASM Mode (`/`) - Browser-Only Metrics
+
+The WASM mode runs entirely in the browser using WebAssembly compiled from the Rust core. This mode:
+
+- **Runs Offline**: No backend server required
+- **Browser Security**: Limited by browser security policies
+- **Network Restrictions**: Shows generic network interfaces (no real names like eth0, en0)
+- **Partial GPU Access**: Limited GPU information due to browser restrictions
+- **Process Limitations**: Cannot access detailed process information
+- **Use Case**: Quick monitoring, offline use, development without backend
+
+**Access**: `http://localhost:3000/` (or wherever the UI is hosted)
+
+### Backend Mode (`/full-soul`) - Full Native Metrics
+
+The Backend mode connects to the `soul-web-server` Rust backend running natively on the host machine. This mode provides:
+
+- **Full System Access**: Complete access to all system resources
+- **Real Network Interfaces**: Shows actual interface names (eth0, en0, wlan0, etc.)
+- **Complete GPU Metrics**: Full GPU utilization and memory information
+- **Process Details**: Detailed process monitoring with resource usage
+- **Network Accessible**: Access from any device on your network
+- **Real-time Streaming**: WebSocket connection for live metric updates
+- **Use Case**: Production monitoring, network-wide access, complete system visibility
+
+**Access**: `http://localhost:8080/full-soul` (default backend server port)
+
+### Comparison: WASM vs Backend Mode
+
+| Feature                  | WASM Mode (`/`)     | Backend Mode (`/full-soul`) |
+| ------------------------ | ------------------- | --------------------------- |
+| **Backend Required**     | ❌ No               | ✅ Yes                      |
+| **Network Access**       | ❌ Local only       | ✅ Network-wide             |
+| **Real Interface Names** | ❌ Generic names    | ✅ eth0, en0, wlan0         |
+| **Complete GPU Info**    | ⚠️ Limited          | ✅ Full access              |
+| **Process Monitoring**   | ⚠️ Limited          | ✅ Complete details         |
+| **Disk I/O Stats**       | ⚠️ Limited          | ✅ Full statistics          |
+| **Real-time Updates**    | ✅ Yes (polling)    | ✅ Yes (WebSocket)          |
+| **Offline Use**          | ✅ Yes              | ❌ No                       |
+| **Mobile Access**        | ✅ Same device only | ✅ Any device on network    |
+
+### Network Accessibility
+
+When running the `soul-web-server` backend, you can access the monitoring interface from any device on your network:
+
+#### Finding Your Server IP
+
+```bash
+# On Linux
+ip addr show | grep "inet " | grep -v 127.0.0.1
+
+# On macOS
+ifconfig | grep "inet " | grep -v 127.0.0.1
+
+# On Windows
+ipconfig | findstr IPv4
+```
+
+#### Accessing from Other Devices
+
+Once you have your server's IP address (e.g., `192.168.1.100`), you can access the interface from:
+
+- **Phones/Tablets**: `http://192.168.1.100:8080/full-soul`
+- **Other Computers**: `http://192.168.1.100:8080/full-soul`
+- **Same Machine**: `http://localhost:8080/full-soul`
+
+#### Firewall Configuration
+
+Ensure your firewall allows incoming connections on the server port:
+
+```bash
+# Linux (ufw)
+sudo ufw allow 8080/tcp
+
+# Linux (firewalld)
+sudo firewall-cmd --add-port=8080/tcp --permanent
+sudo firewall-cmd --reload
+
+# macOS
+# System Preferences → Security & Privacy → Firewall → Firewall Options
+# Add soul-web-server to allowed applications
+
+# Windows
+# Windows Defender Firewall → Advanced Settings → Inbound Rules
+# New Rule → Port → TCP → 8080 → Allow the connection
+```
+
+#### Starting the Backend Server
+
+```bash
+# Navigate to the server directory
+cd soul-web-server
+
+# Start with default settings (port 8080, all interfaces)
+cargo run --release
+
+# Or use a custom port
+cargo run --release -- --port 3000
+
+# The server will display accessible URLs:
+# Local:   http://localhost:8080
+# Network: http://192.168.1.100:8080
+```
+
+#### Switching Between Modes
+
+Users can easily switch between modes by navigating to different routes:
+
+- **WASM Mode**: Navigate to `/` in your browser
+- **Backend Mode**: Navigate to `/full-soul` in your browser
+
+The UI will automatically detect which mode is active and connect to the appropriate data source.
+
+### Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Browser Clients                           │
+│  ┌──────────────────────┐      ┌──────────────────────────┐    │
+│  │   WASM Mode (/)      │      │ Backend Mode (/full-soul)│    │
+│  │                      │      │                          │    │
+│  │  • Offline capable   │      │  • Network accessible    │    │
+│  │  • Browser security  │      │  • Full system access    │    │
+│  │  • Limited metrics   │      │  • Real interfaces       │    │
+│  └──────────┬───────────┘      └──────────┬───────────────┘    │
+│             │                              │                     │
+│             │ WASM                         │ HTTP/WebSocket     │
+│             ▼                              ▼                     │
+│  ┌──────────────────────┐      ┌──────────────────────────┐    │
+│  │  soul_core.wasm      │      │  soul-web-server         │    │
+│  │  (Browser sandbox)   │      │  (Native Rust)           │    │
+│  └──────────────────────┘      └──────────┬───────────────┘    │
+│                                            │                     │
+│                                            │ Native APIs         │
+│                                            ▼                     │
+│                                 ┌──────────────────────────┐    │
+│                                 │   Host System            │    │
+│                                 │   • Real network (eth0)  │    │
+│                                 │   • Full GPU access      │    │
+│                                 │   • Process details      │    │
+│                                 │   • Complete metrics     │    │
+│                                 └──────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Use Cases
+
+**WASM Mode is ideal for:**
+
+- Quick system checks without server setup
+- Development and testing
+- Offline monitoring
+- Single-user, local-only access
+- Environments where backend deployment isn't possible
+
+**Backend Mode is ideal for:**
+
+- Production monitoring dashboards
+- Team-wide system visibility
+- Mobile device access (phones, tablets)
+- Complete system metrics and process monitoring
+- Network-accessible monitoring stations
+- Real-time alerting and logging
+
 ## ✨ Features
 
 ### ✅ **Production-Ready CLI Tool** - Fully Operational with In-Place Display
@@ -207,6 +375,14 @@ cargo run --release -- monitor --interval 1000 --processes
 # Build WASM module (fully operational - 108KB optimized)
 wasm-pack build --target web --out-dir pkg --features wasm
 
+# Build and run the backend server (production-ready)
+cd ../soul-web-server
+cargo build --release
+cargo run --release
+# Server starts on http://localhost:8080
+# Access WASM mode: http://localhost:8080/
+# Access Backend mode: http://localhost:8080/full-soul
+
 # Web interface development (fully operational)
 cd ../soul-collector-web
 npm run install:all  # Install all dependencies
@@ -284,6 +460,34 @@ ls pkg/
 ```
 
 **WASM Build Status**: ✅ **Fully Operational** - generates complete TypeScript definitions and 108KB optimized binaries with live web integration. Build time: ~0.24s.
+
+### 🌐 Running the Backend Server
+
+```bash
+# Navigate to server project
+cd soul-web-server
+
+# Build the server
+cargo build --release
+
+# Run with default settings (port 8080, all interfaces)
+cargo run --release
+
+# Run with custom configuration
+cargo run --release -- --port 3000 --interval 500 --log-level debug
+
+# The server will display:
+# Soul Collector Web Server starting...
+# Server listening on:
+#   Local:   http://localhost:8080
+#   Network: http://192.168.1.100:8080
+#
+# Access the web interface:
+#   WASM Mode:    http://localhost:8080/
+#   Backend Mode: http://localhost:8080/full-soul
+```
+
+**Backend Server Status**: ✅ **Production-Ready** - Complete native Rust server with HTTP REST API, WebSocket streaming, and full system access. Serves both WASM and Backend modes of the web interface.
 
 ### 🌐 Running the Web Interface
 
@@ -896,6 +1100,59 @@ The project includes **over 2,500 lines of detailed specifications** covering:
 - **Development Standards**: Project-local configuration, naming conventions, and code organization patterns
 - **Performance Guidelines**: WASM optimization, React component memoization, and efficient polling strategies
 - **Testing Strategy**: Unit, integration, and performance testing approaches for both Rust and TypeScript components
+
+### Soul Web Server - Native Backend (✅ PRODUCTION-READY)
+
+```
+├── soul-web-server/           # ✅ Native Rust HTTP/WebSocket server
+│   ├── src/
+│   │   ├── main.rs           # ✅ Server entry point and CLI
+│   │   ├── lib.rs            # ✅ Library exports
+│   │   ├── error.rs          # ✅ Error types
+│   │   ├── config/           # ✅ Configuration management
+│   │   │   ├── mod.rs        # ✅ Config loading (CLI, env, file)
+│   │   │   └── tests.rs      # ✅ Config tests
+│   │   ├── metrics/          # ✅ Metrics collection and broadcasting
+│   │   │   ├── mod.rs        # ✅ Module exports
+│   │   │   ├── collector.rs  # ✅ Metrics collector (reuses soul-core-cli)
+│   │   │   └── broadcaster.rs # ✅ WebSocket broadcaster
+│   │   └── server/           # ✅ HTTP/WebSocket server
+│   │       ├── mod.rs        # ✅ Module exports
+│   │       ├── app.rs        # ✅ Axum app setup and routing
+│   │       ├── handlers.rs   # ✅ HTTP request handlers
+│   │       └── websocket.rs  # ✅ WebSocket connection handling
+│   ├── static/               # ✅ Frontend static files (from soul-collector-web)
+│   │   ├── index.html
+│   │   ├── assets/
+│   │   └── wasm/
+│   ├── Cargo.toml            # ✅ Server dependencies
+│   ├── README.md             # ✅ Comprehensive server documentation
+│   ├── CONFIG.md             # ✅ Configuration guide
+│   └── BUILD.md              # ✅ Build instructions
+```
+
+**Backend Server Features:**
+
+- ✅ **Native System Access**: Full access to all system resources without browser restrictions
+- ✅ **Real Network Interfaces**: Shows actual interface names (eth0, en0, wlan0)
+- ✅ **REST API**: Complete HTTP endpoints for all metrics
+- ✅ **WebSocket Streaming**: Real-time metrics updates via WebSocket
+- ✅ **Network Accessible**: Access from any device on your network
+- ✅ **Configurable**: Multiple configuration sources (CLI, env vars, config file)
+- ✅ **Static File Serving**: Serves the React frontend
+- ✅ **CORS Support**: Cross-origin requests enabled by default
+
+**API Endpoints:**
+
+- `GET /api/health` - Health check
+- `GET /api/metrics` - All metrics
+- `GET /api/metrics/cpu` - CPU metrics only
+- `GET /api/metrics/memory` - Memory metrics only
+- `GET /api/metrics/network` - Network metrics only
+- `GET /api/metrics/disk` - Disk metrics only
+- `GET /api/metrics/gpu` - GPU metrics only
+- `GET /api/metrics/system` - System info only
+- `WS /ws` - WebSocket for real-time updates
 
 ### Complete Web Interface Structure (✅ FULLY IMPLEMENTED & OPERATIONAL)
 

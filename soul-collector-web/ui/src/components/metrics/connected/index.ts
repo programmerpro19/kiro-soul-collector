@@ -27,3 +27,6 @@ export type { ConnectedMetricsDashboardProps } from './ConnectedMetricsDashboard
 
 export { ConnectedDiagnosticPanel } from './ConnectedDiagnosticPanel';
 export type { ConnectedDiagnosticPanelProps } from './ConnectedDiagnosticPanel';
+
+export { BackendDashboard } from './BackendDashboard';
+export type { BackendDashboardProps } from './BackendDashboard';

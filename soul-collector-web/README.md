@@ -753,12 +753,43 @@ The build process generates (ALL WORKING):
 ../scripts/validate-dev-build.sh    # Development build validation
 ```
 
+### Building for Soul Web Server Backend
+
+To deploy the frontend to the Soul Web Server (native Rust backend):
+
+```bash
+# Build the UI and copy to server static directory
+npm run build:server
+
+# Or do it in steps:
+npm run build        # Build the frontend
+npm run copy:server  # Copy to soul-web-server/static/
+
+# Then start the backend server
+cd ../soul-web-server
+cargo run --release
+```
+
+The `build:server` script will:
+
+1. Build the optimized WASM module (108KB)
+2. Build the TypeScript bridge
+3. Build the React UI with Vite
+4. Copy all files to `soul-web-server/static/`
+5. Create deployment metadata
+
+The backend server will serve the frontend at:
+
+- `http://localhost:8080/` - WASM mode (browser-only metrics)
+- `http://localhost:8080/full-soul` - Backend mode (native metrics via WebSocket)
+
 ### Deployment Considerations
 
 - **WASM MIME Type**: Ensure your server serves `.wasm` files with `application/wasm` MIME type
 - **Cross-Origin Headers**: May be needed for WASM loading in some environments
 - **Static File Serving**: All files in `ui/dist/` should be served statically
 - **Base URL**: Configure Vite's `base` option if deploying to a subdirectory
+- **Backend Server**: For full native metrics, deploy with the Soul Web Server backend
 
 ### Environment Variables
 

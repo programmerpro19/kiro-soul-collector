@@ -1,0 +1,60 @@
+[package]
+name = "soul-web-server"
+version = "0.1.0"
+edition = "2021"
+authors = ["Soul Collector Team <team@soulcollector.dev>"]
+description = "Native Rust HTTP/WebSocket server for Soul Collector system metrics"
+documentation = "https://docs.rs/soul-web-server"
+homepage = "https://github.com/your-org/frankenstein-soul-collector"
+repository = "https://github.com/your-org/frankenstein-soul-collector"
+license = "MIT"
+readme = "README.md"
+keywords = ["system-monitoring", "web-server", "websocket", "metrics", "axum"]
+categories = ["web-programming::http-server", "system-tools"]
+
+[[bin]]
+name = "soul-web-server"
+path = "src/main.rs"
+
+[dependencies]
+# Web framework and async runtime
+axum = { version = "0.7", features = ["ws", "macros"] }
+tokio = { version = "1.0", features = ["full"] }
+tower = { version = "0.4", features = ["util"] }
+tower-http = { version = "0.5", features = ["fs", "cors", "trace"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Logging and tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Configuration
+clap = { version = "4.0", features = ["derive", "env"] }
+toml = "0.8"
+
+# Utilities
+uuid = { version = "1.0", features = ["v4", "serde"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures = "0.3"
+hostname = "0.3"
+local-ip-address = "0.5"
+
+# Soul Collector core library
+soul-core-cli = { path = "../soul-core-cli" }
+
+[dev-dependencies]
+tokio-test = "0.4"
+tower = { version = "0.4", features = ["util", "timeout"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

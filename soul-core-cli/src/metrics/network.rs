@@ -608,38 +608,15 @@ mod tests {
     }
 }
 /// WASM version: Collect network metrics using browser Network Information API where available
+/// 
+/// Note: Browser environments cannot access real network interfaces like eth0 or en0.
+/// This returns an empty array since meaningful network traffic data is not available.
 #[cfg(target_arch = "wasm32")]
 pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
-    match get_network_connection_info() {
-        Ok(connection_info) => {
-            let mut network_metrics = vec![];
-            
-            // Create a network interface entry based on browser connection info
-            let network_metric = NetworkMetrics {
-                interface_name: connection_info.connection_type,
-                bytes_received: 0, // Browser doesn't provide traffic statistics
-                bytes_transmitted: 0,
-                bytes_received_per_sec: 0, // Browser doesn't provide traffic rates
-                bytes_transmitted_per_sec: 0,
-                packets_received: 0,
-                packets_transmitted: 0,
-                errors_received: 0,
-                errors_transmitted: 0,
-                is_up: connection_info.is_online,
-                speed_bps: connection_info.downlink_mbps.map(|mbps| (mbps * 1_000_000.0) as u64),
-            };
-            
-            network_metrics.push(network_metric);
-            Ok(network_metrics)
-        }
-        Err(e) => {
-            // Network Information API not available, return error with clear message
-            Err(SoulCollectorError::SystemMetricsError(format!(
-                "Network metrics not available in browser environment: {}. Browser network information requires Network Information API support.",
-                e
-            )))
-        }
-    }
+    // In browser environments, we cannot access real network interfaces or traffic data
+    // Return empty array to indicate network monitoring is not available
+    // The UI will show an appropriate message about browser limitations
+    Ok(vec![])
 }
 
 /// Browser network connection information
