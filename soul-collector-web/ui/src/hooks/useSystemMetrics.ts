@@ -230,9 +230,12 @@ export const useSystemMetrics = (
       }
 
       // Start client-side polling
-      pollingIntervalRef.current = setInterval(() => {
+      pollingIntervalRef.current = window.setInterval(() => {
+        console.log('Polling interval fired - fetching metrics...');
         if (!isUnmountedRef.current) {
           fetchMetrics();
+        } else {
+          console.warn('Component unmounted, skipping fetch');
         }
       }, fullConfig.pollingInterval);
 
@@ -242,7 +245,7 @@ export const useSystemMetrics = (
       await fetchMetrics();
 
       console.log(
-        `Started metrics monitoring with ${fullConfig.pollingInterval}ms interval`
+        `Started metrics monitoring with ${fullConfig.pollingInterval}ms interval (intervalId: ${pollingIntervalRef.current})`
       );
     } catch (error) {
       const wasmError =
@@ -336,24 +339,21 @@ export const useSystemMetrics = (
    */
   useEffect(() => {
     return () => {
+      console.log('useSystemMetrics cleanup - clearing intervals');
       isUnmountedRef.current = true;
 
       // Clear intervals and timeouts
       if (pollingIntervalRef.current) {
+        console.log('Clearing polling interval:', pollingIntervalRef.current);
         clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
       }
       if (retryTimeoutRef.current) {
         clearTimeout(retryTimeoutRef.current);
-      }
-
-      // Stop monitoring
-      if (state.isMonitoring && bridge && fullConfig.enableMonitoring) {
-        bridge.stopMonitoring().catch(error => {
-          console.warn('Error stopping monitoring during cleanup:', error);
-        });
+        retryTimeoutRef.current = null;
       }
     };
-  }, [bridge, state.isMonitoring, fullConfig.enableMonitoring]);
+  }, []); // Empty deps - only run on mount/unmount
 
   return {
     ...state,

@@ -5,7 +5,7 @@
  * Provides a comprehensive view of system health with real-time updates.
  */
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { useMetricsContext } from '../../../context/MetricsContext';
 import { useTheme } from '../../themes';
@@ -211,6 +211,24 @@ export const ConnectedMetricsDashboard: React.FC<
   // Get metrics manager from context
   const { metricsManager, metricsStatus } = useMetricsContext();
 
+  // Ensure monitoring is started on mount
+  useEffect(() => {
+    if (
+      metricsManager.isInitialized &&
+      !metricsManager.isMonitoring &&
+      autoRefresh
+    ) {
+      metricsManager.startMonitoring().catch(error => {
+        console.error('Failed to start monitoring on mount:', error);
+      });
+    }
+  }, [
+    metricsManager.isInitialized,
+    metricsManager.isMonitoring,
+    autoRefresh,
+    metricsManager,
+  ]);
+
   /**
    * Get status indicator type
    */
@@ -245,6 +263,9 @@ export const ConnectedMetricsDashboard: React.FC<
     }
     if (metricsStatus.hasActiveAlerts) {
       return `${metricsStatus.alertCount} active alerts`;
+    }
+    if (metricsManager.isMonitoring) {
+      return 'Monitoring active';
     }
     if (metricsStatus.isHealthy) {
       return 'System healthy';
