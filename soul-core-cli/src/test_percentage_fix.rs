@@ -9,7 +9,7 @@ use console;
 /// Test that reproduces the original percentage display bug
 pub fn test_percentage_display_bug_reproduction() {
     // Test values that were problematic
-    let test_cpu_values = vec![90.0, 69.3, 47.6, 25.0, 15.8];
+    let test_cpu_values = [90.0, 69.3, 47.6, 25.0, 15.8];
     
     println!("=== PERCENTAGE DISPLAY BUG REPRODUCTION TEST ===");
     

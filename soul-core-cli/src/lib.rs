@@ -13,18 +13,29 @@ use std::sync::{
     Mutex,
 };
 
+// CLI-specific modules (native only)
+#[cfg(not(target_arch = "wasm32"))]
 pub mod cli;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod debug_cpu_investigation;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod debug_test;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod debug_csv_output;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod logging;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod process;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod performance_benchmark;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod performance_optimization;
+
+// Shared modules (both native and WASM)
 pub mod display;
 pub mod error;
-pub mod logging;
 pub mod metrics;
-pub mod process;
 pub mod utils;
-pub mod performance_benchmark;
-pub mod performance_optimization;
 
 // Import required modules for diagnostics
 #[cfg(target_arch = "wasm32")]
@@ -50,8 +61,12 @@ pub mod test_output_format_consistency;
 
 // Re-export core types for library users
 pub use error::SoulCollectorError;
-pub use logging::{LogConfig, MetricLogger};
 pub use metrics::{DiskMetrics, MemoryMetrics, NetworkMetrics, SystemMetrics};
+
+// Re-export CLI-specific types (native only)
+#[cfg(not(target_arch = "wasm32"))]
+pub use logging::{LogConfig, MetricLogger};
+#[cfg(not(target_arch = "wasm32"))]
 pub use process::{HighUsageAlert, ProcessMetrics, ResourceThreshold};
 
 // Re-export display types (available in both CLI and WASM contexts)
@@ -89,6 +104,18 @@ pub enum ResourceEventType {
     MonitoringStarted,
     /// Monitoring stopped event
     MonitoringStopped,
+}
+
+/// WASM-compatible high usage alert structure
+#[cfg(target_arch = "wasm32")]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct WasmHighUsageAlert {
+    pub process_name: String,
+    pub pid: u32,
+    pub resource_type: String, // "CPU", "Memory", "Disk", etc.
+    pub usage_percentage: f32,
+    pub threshold: f32,
+    pub timestamp: u64,
 }
 
 // Resource thresholds for callback triggers
@@ -533,10 +560,10 @@ pub fn process_system_data_with_logging(data_size_bytes: u64) -> Result<f64, JsV
             }
 
             // Also trigger high usage alert callback
-            let high_usage_alert = process::HighUsageAlert {
+            let high_usage_alert = WasmHighUsageAlert {
                 process_name: "System".to_string(),
                 pid: 0,
-                resource_type: process::ResourceType::CPU,
+                resource_type: "CPU".to_string(),
                 usage_percentage: avg_cpu_usage as f32,
                 threshold: 80.0,
                 timestamp,

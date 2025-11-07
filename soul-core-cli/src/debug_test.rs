@@ -132,7 +132,7 @@ pub fn test_known_problematic_values() {
     
     // Test CPU values that might be problematic
     println!("\nCPU test values:");
-    let test_cpu_values = vec![90.0f32, 85.5f32, 9.0f32, 0.9f32];
+    let test_cpu_values = [90.0f32, 85.5f32, 9.0f32, 0.9f32];
     for (i, value) in test_cpu_values.iter().enumerate() {
         let as_f64 = *value as f64;
         let progress_bar = display::create_progress_bar(as_f64, 20);

@@ -679,6 +679,7 @@ impl InPlaceRenderer {
     }
     
     /// Legacy double buffering method (kept for compatibility)
+    #[allow(dead_code)]
     fn render_with_double_buffering(&mut self) -> DisplayResult<()> {
         let mut render_buffer = String::with_capacity(4096);
         self.render_with_double_buffering_optimized(&mut render_buffer)?;
@@ -715,6 +716,7 @@ impl InPlaceRenderer {
     }
     
     /// Legacy direct rendering method (kept for compatibility)
+    #[allow(dead_code)]
     fn render_direct(&mut self) -> DisplayResult<()> {
         let mut render_buffer = String::with_capacity(4096);
         self.render_direct_optimized(&mut render_buffer)?;
@@ -802,6 +804,7 @@ impl InPlaceRenderer {
     }
     
     /// Legacy optimized updates method (kept for compatibility)
+    #[allow(dead_code)]
     fn render_optimized_updates(&mut self) -> DisplayResult<()> {
         let mut render_buffer = String::with_capacity(2048);
         self.render_optimized_updates_batched(&mut render_buffer)?;
@@ -846,6 +849,7 @@ impl InPlaceRenderer {
     }
     
     /// Adaptive refresh rate based on content change frequency
+    #[allow(dead_code)]
     fn adjust_refresh_rate(&mut self) {
         let current_time = Instant::now();
         
@@ -1346,7 +1350,7 @@ mod tests {
             }
             Err(error) => {
                 // Should provide meaningful error message
-                assert!(error.to_string().len() > 0);
+                assert!(!error.to_string().is_empty());
             }
         }
     }

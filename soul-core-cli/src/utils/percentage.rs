@@ -96,7 +96,7 @@ pub fn calculate_percentage_u64(used: u64, total: u64) -> f32 {
 /// # Returns
 /// * Result indicating if the value is valid
 pub fn validate_percentage(value: f64, context: &str) -> Result<(), SoulCollectorError> {
-    if value < 0.0 || value > 100.0 {
+    if !(0.0..=100.0).contains(&value) {
         return Err(SoulCollectorError::SystemMetricsError(
             format!("Invalid percentage value for {}: {}%. Expected range: 0.0-100.0", context, value),
         ));
@@ -128,7 +128,7 @@ pub fn calculate_progress_bar_fill(percentage: f64, bar_width: usize) -> usize {
     filled_width.min(bar_width)
 }
 
-/// Format percentage with styled console output
+/// Format percentage with styled console output (native only)
 ///
 /// This function provides consistent color coding based on percentage thresholds
 /// while maintaining the standard percentage formatting.
@@ -138,6 +138,7 @@ pub fn calculate_progress_bar_fill(percentage: f64, bar_width: usize) -> usize {
 ///
 /// # Returns
 /// * Styled percentage string with appropriate color
+#[cfg(not(target_arch = "wasm32"))]
 pub fn format_percentage_styled(value: f64) -> console::StyledObject<String> {
     use console::style;
     
@@ -147,13 +148,14 @@ pub fn format_percentage_styled(value: f64) -> console::StyledObject<String> {
     style(formatted).fg(color).bold()
 }
 
-/// Get appropriate color for percentage value based on standard thresholds
+/// Get appropriate color for percentage value based on standard thresholds (native only)
 ///
 /// # Arguments
 /// * `percentage` - The percentage value (0.0 to 100.0)
 ///
 /// # Returns
 /// * Console color appropriate for the percentage level
+#[cfg(not(target_arch = "wasm32"))]
 pub fn get_percentage_color(percentage: f64) -> console::Color {
     match percentage {
         p if p < 30.0 => console::Color::Green,

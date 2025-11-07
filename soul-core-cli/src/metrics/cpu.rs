@@ -56,7 +56,7 @@ pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
 
     // Validate that all values are in the expected range
     for (i, &usage) in cpu_usage.iter().enumerate() {
-        if usage < 0.0 || usage > 100.0 {
+        if !(0.0..=100.0).contains(&usage) {
             return Err(SoulCollectorError::SystemMetricsError(
                 format!("Invalid CPU usage value for core {}: {}%. Expected range: 0.0-100.0", i, usage),
             ));

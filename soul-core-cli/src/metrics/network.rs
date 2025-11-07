@@ -4,8 +4,12 @@
 
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
+
+#[cfg(not(target_arch = "wasm32"))]
 use std::collections::HashMap;
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::Mutex;
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -42,6 +46,7 @@ pub struct NetworkMetrics {
 }
 
 /// Network traffic tracker for calculating rates
+#[cfg(not(target_arch = "wasm32"))]
 #[derive(Debug, Clone)]
 struct NetworkTrafficSnapshot {
     bytes_received: u64,
@@ -50,9 +55,11 @@ struct NetworkTrafficSnapshot {
 }
 
 /// Global network traffic tracker using Mutex for thread safety
+#[cfg(not(target_arch = "wasm32"))]
 static NETWORK_TRACKER: Mutex<Option<HashMap<String, NetworkTrafficSnapshot>>> = Mutex::new(None);
 
 /// Calculate network traffic rates based on previous measurements
+#[cfg(not(target_arch = "wasm32"))]
 fn calculate_traffic_rates(
     interface_name: &str,
     current_rx: u64,
@@ -190,7 +197,7 @@ fn collect_network_metrics_macos() -> Result<Vec<NetworkMetrics>, SoulCollectorE
 
     // Run netstat -i -b to get interface statistics
     let output = Command::new("netstat")
-        .args(&["-i", "-b"])
+        .args(["-i", "-b"])
         .output()
         .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to run netstat: {}", e)))?;
 
@@ -345,7 +352,7 @@ fn check_interface_status(interface_name: &str) -> bool {
             Err(_) => {
                 // Fallback: if ifconfig fails, try using ip command (Linux)
                 match Command::new("ip")
-                    .args(&["link", "show", interface_name])
+                    .args(["link", "show", interface_name])
                     .output()
                 {
                     Ok(output) => {

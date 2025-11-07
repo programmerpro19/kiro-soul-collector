@@ -27,26 +27,12 @@ name = "soul-collector"
 path = "src/main.rs"
 
 [dependencies]
-# Core CLI dependencies
-sysinfo = "0.29"
-clap = { version = "4.0", features = ["derive"] }
+# Core dependencies (shared between native and WASM)
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-console = "0.15"
 thiserror = "1.0"
 chrono = { version = "0.4", features = ["serde"] }
-dirs = "5.0"
-num_cpus = "1.16"
-
-# CLI-specific dependencies for terminal control (optional)
-crossterm = { version = "0.27", optional = true }
-signal-hook = { version = "0.3", optional = true }
-ctrlc = { version = "3.4", optional = true }
-
-# Additional dependencies for display system
 instant = "0.1"  # High-resolution timing for performance monitoring
-terminal_size = { version = "0.3", optional = true }  # Terminal size detection
-atty = { version = "0.2", optional = true }  # TTY detection for terminal capability checking
 
 [features]
 default = ["cli", "cli-display"]
@@ -56,6 +42,23 @@ wasm = []
 
 # Native (non-WASM) dependencies
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# System monitoring dependencies (native only)
+sysinfo = "0.29"
+num_cpus = "1.16"
+
+# CLI dependencies (native only)
+clap = { version = "4.0", features = ["derive"] }
+console = "0.15"
+dirs = "5.0"
+
+# CLI-specific dependencies for terminal control
+crossterm = { version = "0.27", optional = true }
+signal-hook = { version = "0.3", optional = true }
+ctrlc = { version = "3.4", optional = true }
+terminal_size = { version = "0.3", optional = true }
+atty = { version = "0.2", optional = true }
+
+# Async runtime and parallelism (native only)
 tokio = { version = "1.0", features = ["macros", "rt-multi-thread", "time", "sync"] }
 rayon = "1.7"
 

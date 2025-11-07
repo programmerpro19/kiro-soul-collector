@@ -47,7 +47,7 @@ impl SignalHandler {
         }
 
         // Set up signal handling
-        let mut signals = Signals::new(&[SIGINT, SIGTERM])
+        let mut signals = Signals::new([SIGINT, SIGTERM])
             .map_err(|e| DisplayError::SignalHandlingError(format!("Failed to register signal handlers: {}", e)))?;
 
         let shutdown_flag = Arc::clone(&self.shutdown_requested);
@@ -137,6 +137,12 @@ impl Drop for SignalHandler {
 pub struct SimpleSignalHandler {
     shutdown_requested: Arc<AtomicBool>,
     terminal_controller: Arc<Mutex<Option<TerminalController>>>,
+}
+
+impl Default for SimpleSignalHandler {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl SimpleSignalHandler {

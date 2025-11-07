@@ -63,16 +63,17 @@ export const CRTButton = styled.button<ThemedProps>`
   text-shadow: ${props => props.theme.effects.phosphorGlow};
 
   &:hover {
-    border-color: ${props => props.theme.colors.accent};
-    box-shadow: 0 0 10px ${props => props.theme.colors.glow};
-    animation: glitch ${props => props.theme.effects.glitchIntensity}s
+    border-color: ${(props: ThemedProps) => props.theme.colors.accent};
+    box-shadow: 0 0 10px ${(props: ThemedProps) => props.theme.colors.glow};
+    animation: glitch
+      ${(props: ThemedProps) => props.theme.effects.glitchIntensity}s
       ease-in-out;
   }
 
   &:focus {
-    outline: 1px solid ${props => props.theme.colors.accent};
+    outline: 1px solid ${(props: ThemedProps) => props.theme.colors.accent};
     outline-offset: 2px;
-    box-shadow: 0 0 15px ${props => props.theme.colors.glow};
+    box-shadow: 0 0 15px ${(props: ThemedProps) => props.theme.colors.glow};
   }
 
   &:active {
@@ -82,7 +83,7 @@ export const CRTButton = styled.button<ThemedProps>`
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    border-color: ${props => props.theme.colors.secondary};
+    border-color: ${(props: ThemedProps) => props.theme.colors.secondary};
     box-shadow: none;
   }
 `;
@@ -102,15 +103,15 @@ export const CRTInput = styled.input<ThemedProps>`
   text-shadow: ${props => props.theme.effects.phosphorGlow};
 
   &::placeholder {
-    color: ${props => props.theme.colors.secondary};
+    color: ${(props: ThemedProps) => props.theme.colors.secondary};
     opacity: 0.7;
   }
 
   &:focus {
-    outline: 1px solid ${props => props.theme.colors.accent};
+    outline: 1px solid ${(props: ThemedProps) => props.theme.colors.accent};
     outline-offset: 2px;
     background: rgba(0, 0, 0, 0.9);
-    box-shadow: 0 0 10px ${props => props.theme.colors.glow};
+    box-shadow: 0 0 10px ${(props: ThemedProps) => props.theme.colors.glow};
   }
 `;
 
@@ -126,7 +127,7 @@ export const CRTContainer = styled.div<
   background: rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(1px);
 
-  ${props =>
+  ${(props: ThemedProps & { withScanlines?: boolean }) =>
     props.withScanlines &&
     css`
       &::before {
@@ -159,8 +160,8 @@ export const CRTScreen = styled.div<ThemedProps>`
   overflow-y: auto;
 
   /* Screen flicker animation */
-  animation: screen-flicker ${props => props.theme.effects.flickerRate * 50}s
-    infinite;
+  animation: screen-flicker
+    ${(props: ThemedProps) => props.theme.effects.flickerRate * 50}s infinite;
 
   @keyframes screen-flicker {
     0%,
@@ -195,7 +196,7 @@ export const CRTPanel = styled.div<ThemedProps>`
     background: linear-gradient(
       45deg,
       transparent 49%,
-      ${props => props.theme.colors.scanline} 50%,
+      ${(props: ThemedProps) => props.theme.colors.scanline} 50%,
       transparent 51%
     );
     background-size: 20px 20px;
@@ -221,13 +222,16 @@ export const CRTProgressBar = styled.div<ThemedProps & { progress: number }>`
     top: 0;
     left: 0;
     height: 100%;
-    width: ${props => props.progress}%;
+    width: ${(props: ThemedProps & { progress: number }) => props.progress}%;
     background: linear-gradient(
       90deg,
-      ${props => props.theme.colors.primary},
-      ${props => props.theme.colors.accent}
+      ${(props: ThemedProps & { progress: number }) =>
+        props.theme.colors.primary},
+      ${(props: ThemedProps & { progress: number }) =>
+        props.theme.colors.accent}
     );
-    box-shadow: 0 0 10px ${props => props.theme.colors.glow};
+    box-shadow: 0 0 10px
+      ${(props: ThemedProps & { progress: number }) => props.theme.colors.glow};
     transition: width 0.3s ease-in-out;
   }
 `;
@@ -245,7 +249,7 @@ export const CRTAlert = styled.div<
   font-size: ${props => props.theme.typography.fontSize.medium};
   letter-spacing: ${props => props.theme.typography.letterSpacing};
 
-  ${props => {
+  ${(props: ThemedProps & { variant?: 'error' | 'warning' | 'success' }) => {
     switch (props.variant) {
       case 'error':
         return css`

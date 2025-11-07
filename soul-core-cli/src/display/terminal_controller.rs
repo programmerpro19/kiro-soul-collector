@@ -285,11 +285,9 @@ impl TerminalController {
         }
 
         // Check for Windows Terminal or ConEmu
-        if cfg!(windows) {
-            if std::env::var("WT_SESSION").is_ok() || 
-               std::env::var("ConEmuPID").is_ok() {
-                return true;
-            }
+        if cfg!(windows) && (std::env::var("WT_SESSION").is_ok() || 
+           std::env::var("ConEmuPID").is_ok()) {
+            return true;
         }
 
         false
@@ -680,21 +678,21 @@ impl TerminalController {
     /// Write text at current cursor position
     pub fn write_text(&mut self, text: &str) -> DisplayResult<()> {
         write!(self.stdout, "{}", text)
-            .map_err(|e| DisplayError::TerminalWriteError(e))?;
+            .map_err(DisplayError::TerminalWriteError)?;
         Ok(())
     }
 
     /// Write a batch of text/ANSI sequences in a single operation for better performance
     pub fn write_batch(&mut self, batch: &str) -> DisplayResult<()> {
         write!(self.stdout, "{}", batch)
-            .map_err(|e| DisplayError::TerminalWriteError(e))?;
+            .map_err(DisplayError::TerminalWriteError)?;
         Ok(())
     }
 
     /// Flush output buffer
     pub fn flush(&mut self) -> DisplayResult<()> {
         self.stdout.flush()
-            .map_err(|e| DisplayError::TerminalWriteError(e))?;
+            .map_err(DisplayError::TerminalWriteError)?;
         Ok(())
     }
 }
@@ -1031,8 +1029,10 @@ mod tests {
     #[test]
     fn test_size_category_classification() {
         // Test very small
-        let mut caps = TerminalCapabilities::default();
-        caps.terminal_size = (30, 8);
+        let mut caps = TerminalCapabilities {
+            terminal_size: (30, 8),
+            ..Default::default()
+        };
         let controller = TerminalController {
             capabilities: caps.clone(),
             original_state: TerminalState::default(),

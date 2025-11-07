@@ -219,6 +219,12 @@ pub struct InPlaceRenderer {
     initialized: bool,
 }
 
+impl Default for InPlaceRenderer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl InPlaceRenderer {
     /// Create a new in-place renderer (WASM stub)
     pub fn new() -> Self {

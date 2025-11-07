@@ -177,7 +177,7 @@ fn get_gpu_usage_from_activity_monitor() -> Result<f32, SoulCollectorError> {
     
     // Check if any GPU-intensive processes are running with high CPU usage
     let output = Command::new("ps")
-        .args(&["-eo", "pid,pcpu,comm"])
+        .args(["-eo", "pid,pcpu,comm"])
         .output();
     
     if let Ok(output) = output {

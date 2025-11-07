@@ -51,7 +51,7 @@ pub fn debug_cpu_usage_investigation() -> Result<(), SoulCollectorError> {
         if raw_usage > 0.0 && raw_usage < 1.0 {
             println!("     ⚠️  WARNING: Value {} appears to be in 0.0-1.0 range, not 0.0-100.0!", raw_usage);
             println!("     ⚠️  If multiplied by 100: {}", raw_usage * 100.0);
-        } else if raw_usage >= 1.0 && raw_usage <= 100.0 {
+        } else if (1.0..=100.0).contains(&raw_usage) {
             println!("     ✅ Value {} appears to be in 0.0-100.0 range", raw_usage);
         } else if raw_usage > 100.0 {
             println!("     ❌ ERROR: Value {} is greater than 100.0!", raw_usage);

@@ -240,7 +240,7 @@ mod tests {
     fn test_cpu_core_display_accuracy() {
         // Test CPU core display accuracy for the bug scenario (90% showing as 9%)
         
-        let cpu_cores = vec![90.0, 89.5, 91.2, 87.8];
+        let cpu_cores = [90.0, 89.5, 91.2, 87.8];
         
         for (core_index, &usage) in cpu_cores.iter().enumerate() {
             // Test percentage formatting

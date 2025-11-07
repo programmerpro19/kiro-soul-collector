@@ -24,6 +24,7 @@ use atty;
 use crate::display::{DisplayManager, DisplayConfig, DisplayMode};
 
 /// Execute monitoring loop with real-time display and logging
+#[allow(clippy::too_many_arguments)]
 pub async fn run_monitoring_loop(
     interval_ms: u64,
     format: &str,
@@ -148,8 +149,8 @@ pub async fn run_monitoring_loop(
 
     // Initialize the new display system for in-place mode
     #[cfg(feature = "cli-display")]
-    let mut display_manager = if effective_display_mode == "in-place" && matches!(output_format, OutputFormat::Table) {
-        let display_mode = match effective_display_mode.as_ref() {
+    let _display_manager = if effective_display_mode == "in-place" && matches!(output_format, OutputFormat::Table) {
+        let display_mode = match effective_display_mode {
             "in-place" => DisplayMode::InPlace,
             "scrolling" => DisplayMode::Scrolling,
             _ => DisplayMode::Auto,
@@ -181,7 +182,7 @@ pub async fn run_monitoring_loop(
     };
 
     #[cfg(not(feature = "cli-display"))]
-    let display_manager: Option<()> = None;
+    let _display_manager: Option<()> = None;
 
     loop {
         interval.tick().await;
