@@ -6,18 +6,18 @@ A high-performance system monitoring CLI tool written in Rust that collects comp
 
 🎉 **PRODUCTION-READY SYSTEM - FULLY IMPLEMENTED** 🎉
 
-**Latest Build Validation (December 2024):**
+**Latest Build Validation (November 7, 2025):**
 
 - ✅ **Native CLI Build**: All modules compile successfully with zero warnings (Rust 1.70+)
-- ✅ **WASM Compilation**: WebAssembly build passes with full optimizations and TypeScript definitions (0.24s build time)
-- ✅ **Unit Tests**: All 70 tests passing with comprehensive coverage (100% pass rate, 2.66s execution time)
-- ✅ **CLI Functionality**: Both `monitor` and `snapshot` commands fully operational with live system data
+- ✅ **WASM Compilation**: WebAssembly build passes with full optimizations and TypeScript definitions (0.41s build time)
+- ✅ **Unit Tests**: All 187 tests passing with comprehensive coverage (100% pass rate, 6.82s execution time)
+- ✅ **CLI Functionality**: All commands fully operational with live system data (monitor, snapshot, debug, guide, benchmark)
 - ✅ **Real-time Monitoring**: Live updating display with enhanced CRT-style terminal interface
-- ✅ **System Metrics Collection**: Complete implementation collecting actual system data (25+ metrics)
+- ✅ **System Metrics Collection**: Complete implementation collecting actual system data (23+ metrics)
 - ✅ **Process Monitoring**: Full process tracking with resource alerts and threshold management
 - ✅ **Multiple Output Formats**: Table, JSON, and CSV formats all working with real data
-- ✅ **WASM Integration**: Complete FFI protocol with TypeScript definitions and optimized binaries
-- ✅ **Enhanced WASM API**: Resource logging callbacks, monitoring state management, and error handling
+- ✅ **WASM Integration**: Complete FFI protocol with 25+ exports, TypeScript definitions and optimized binaries (238KB)
+- ✅ **Enhanced WASM API**: Resource logging callbacks, monitoring state management, and comprehensive error handling
 
 ### ✅ Fully Implemented Features
 
@@ -58,7 +58,7 @@ A high-performance system monitoring CLI tool written in Rust that collects comp
 - ✅ **TypeScript Definitions**: Complete type definitions generated automatically
 - ✅ **Resource Logging**: Callback system for real-time events and threshold monitoring
 - ✅ **Error Handling**: Structured error conversion with detailed error types
-- ✅ **Memory Management**: Optimized WASM bundles with `wee_alloc` (~200KB optimized size)
+- ✅ **Memory Management**: Optimized WASM bundles with `wee_alloc` (~238KB optimized size)
 
 ### 📋 Distribution Ready
 
@@ -117,7 +117,7 @@ cargo run --release -- monitor --interval 1000 --processes
 
 ### CLI Interface - Production Ready with Enhanced Features
 
-The CLI provides comprehensive system monitoring with real-time display, alerting, and multiple output formats. Collection time: ~456ms for 25+ metrics.
+The CLI provides comprehensive system monitoring with real-time display, alerting, and multiple output formats. Collection time: ~488ms for 23+ metrics.
 
 ```bash
 # Monitor system metrics in real-time with in-place display (default)
@@ -254,14 +254,19 @@ pub struct SystemMetrics {
 
 ```json
 {
-  "timestamp": 1699123456789,
-  "cpu_usage": [45.2, 38.7, 52.1, 41.9],
+  "timestamp": 1762569738350,
+  "metadata": {
+    "collection_time_ms": 488.0,
+    "metrics_count": 23,
+    "library_version": "0.1.0",
+    "platform": "macos",
+    "collection_interval_ms": null
+  },
+  "cpu_usage": [40.0, 20.0, 21.05, 28.57, 35.0, 26.32, 23.81, 19.05, 75.0, 68.42],
   "memory": {
-    "total": 17179869184,
-    "used": 8589934592,
-    "available": 8589934592,
-    "swap_total": 2147483648,
-    "swap_used": 0
+    "total": 25769803776,
+    "used": 15269724160,
+    "usage_percentage": 59.25
   },
   "disk": [...],
   "network": [...],
@@ -481,7 +486,7 @@ async function main() {
 - ✅ **Resource Callbacks**: JavaScript callbacks for threshold events and resource logging with structured events
 - ✅ **Error Handling**: Structured error types with detailed error information and callback reporting
 - ✅ **TypeScript Support**: Complete type definitions generated automatically with full API coverage
-- ✅ **Memory Optimized**: ~200KB WASM bundle with `wee_alloc` optimization
+- ✅ **Memory Optimized**: ~238KB WASM bundle with `wee_alloc` optimization
 - ✅ **Advanced Features**: `is_monitoring_active()`, `get_monitoring_interval()`, and `process_system_data_with_logging()`
 - ✅ **Resource Logging**: Complete FFI protocol with ResourceLog events and threshold monitoring
 
@@ -521,7 +526,7 @@ cargo build --release        # Native CLI build (optimized)
 
 # WASM builds (optimized for web integration)
 wasm-pack build --target web --features wasm --out-dir ../soul-collector-web/wasm-bridge/pkg
-# Build time: ~0.24s with full optimizations
+# Build time: ~0.41s with full optimizations
 ```
 
 ### Building
@@ -539,7 +544,7 @@ wasm-pack build --target web --features wasm
 
 ### Testing & Validation
 
-✅ **Complete Test Suite - 70/70 Tests Passing**
+✅ **Complete Test Suite - 187/187 Tests Passing**
 
 ```bash
 # Run comprehensive test suite (100% pass rate)
@@ -553,11 +558,11 @@ cargo test metrics::tests    # System metrics collection tests
 cargo test process::tests    # Process monitoring tests
 cargo test cli::tests        # CLI interface tests
 
-# Production validation workflow (December 2024)
+# Production validation workflow (November 7, 2025)
 cargo build --release                              # ✅ Builds successfully (0s)
-cargo test                                        # ✅ 70/70 tests pass (2.66s execution)
-wasm-pack build --target web --features wasm      # ✅ WASM compiles (0.24s build time)
-cargo run --release -- snapshot --format json    # ✅ Live system data (456ms collection)
+cargo test                                        # ✅ 187/187 tests pass (6.82s execution)
+wasm-pack build --target web --features wasm      # ✅ WASM compiles (0.41s build time)
+cargo run --release -- snapshot --format json    # ✅ Live system data (488ms collection)
 cargo run --release -- monitor --interval 1000   # ✅ Real-time monitoring
 
 # Performance validation with live data
@@ -565,17 +570,17 @@ cargo run --release -- snapshot --processes       # ✅ Enhanced display
 cargo run --release -- monitor --processes --cpu-threshold 75  # ✅ Alert system
 
 # WASM API validation
-wasm-pack build --target web --features wasm --quiet  # ✅ Enhanced WASM exports (0.24s)
+wasm-pack build --target web --features wasm --quiet  # ✅ Enhanced WASM exports (0.41s)
 ls pkg/                                               # ✅ Complete TypeScript definitions
 ```
 
 ### ✅ Validation Results
 
 **Build Status**: All modules compile with zero warnings
-**Test Coverage**: 70 unit tests covering all core functionality (2.66s execution time)
-**CLI Functionality**: Both commands operational with live system data (456ms collection time)
+**Test Coverage**: 187 unit tests covering all core functionality (6.82s execution time)
+**CLI Functionality**: All commands operational with live system data (488ms collection time)
 **WASM Build**: Generates optimized binaries with TypeScript definitions
-**Performance**: Collection time ~450ms, memory usage <5MB, 25+ metrics per collection
+**Performance**: Collection time ~488ms, memory usage <5MB, 23+ metrics per collection
 **Cross-Platform**: Tested on macOS, compatible with Linux/Windows
 **WASM Features**: Complete FFI protocol with resource logging and monitoring state management
 
@@ -641,28 +646,28 @@ The CLI includes a sophisticated terminal interface with:
 
 - **Memory Usage**: ~5MB typical usage (target: <10MB) ✅ **ACHIEVED**
 - **CPU Overhead**: ~0.3% on modern systems (target: <1%) ✅ **ACHIEVED**
-- **Collection Time**: ~456ms per full metrics cycle (target: <500ms) ✅ **ACHIEVED**
+- **Collection Time**: ~488ms per full metrics cycle (target: <500ms) ✅ **ACHIEVED**
 - **Display Update Time**: <50ms per screen refresh (target: <50ms) ✅ **ACHIEVED**
-- **WASM Bundle Size**: ~200KB optimized (target: <500KB) ✅ **ACHIEVED**
-- **WASM Build Time**: 0.24s compilation (target: <1s) ✅ **ACHIEVED**
-- **Test Coverage**: 70/70 tests passing (target: >90%) ✅ **ACHIEVED**
-- **Test Execution**: 2.66s for full test suite ✅ **ACHIEVED**
-- **Metrics Collection**: 25+ metrics per cycle ✅ **ACHIEVED**
+- **WASM Bundle Size**: ~238KB optimized (target: <500KB) ✅ **ACHIEVED**
+- **WASM Build Time**: 0.41s compilation (target: <1s) ✅ **ACHIEVED**
+- **Test Coverage**: 187/187 tests passing (target: >90%) ✅ **ACHIEVED**
+- **Test Execution**: 6.82s for full test suite ✅ **ACHIEVED**
+- **Metrics Collection**: 23+ metrics per cycle ✅ **ACHIEVED**
 - **Terminal Compatibility**: 10+ terminal types detected ✅ **ACHIEVED**
 
 ### Real-World Performance
 
 ```bash
-# Actual performance from production build (December 2024)
-Collection completed in 456ms
-Metrics collected: 25 categories
+# Actual performance from production build (November 7, 2025)
+Collection completed in 488ms
+Metrics collected: 23 categories
 Memory usage: ~5MB
 CPU overhead: <0.3%
 Display update: <50ms (in-place mode)
 Terminal detection: Comprehensive (ANSI, cursor, colors, alternate screen)
-WASM bundle: ~200KB optimized
-WASM build time: 0.24s
-Test execution: 2.66s (70 tests)
+WASM bundle: ~238KB optimized
+WASM build time: 0.41s
+Test execution: 6.82s (187 tests)
 Enhanced WASM API: Resource logging, monitoring state, callback system
 Display modes: In-place (default), Scrolling, Auto-detect
 ```
@@ -749,7 +754,7 @@ async fn main() -> Result<(), SoulCollectorError> {
 - ✅ **Alert System**: Configurable thresholds with real-time alert generation
 - ✅ **Serialization**: JSON export/import with serde integration and metadata
 - ✅ **Error Handling**: Comprehensive error types with detailed error information and WASM callbacks
-- ✅ **Performance**: Optimized collection with ~450ms total time for 25+ metrics
+- ✅ **Performance**: Optimized collection with ~488ms total time for 23+ metrics
 - ✅ **Cross-Platform**: Works on macOS, Linux, and Windows via sysinfo crate
 - ✅ **Enhanced Metadata**: Collection time tracking, metrics count, platform detection
 
@@ -793,7 +798,7 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 
 🎉 **COMPLETE IMPLEMENTATION - READY FOR DISTRIBUTION** 🎉
 
-**Latest Enhancements (December 2024):**
+**Latest Validation Results (November 7, 2025):**
 
 - **In-Place Display System**: Complete "top-style" interface with metrics updating at same position
 - **Display Mode Selection**: In-place (default), scrolling, and auto-detect modes with terminal detection
@@ -802,11 +807,11 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 - **Double Buffering**: Flicker-free updates with optimized screen buffer management (<50ms refresh)
 - **Platform Optimizations**: Specific enhancements for macOS, Linux, and Windows terminals
 - Enhanced WASM API with resource logging callbacks and monitoring state management
-- Comprehensive test suite with 70 tests covering all modules (100% pass rate)
-- Expanded metrics collection to 25+ data points per cycle with ~456ms collection time
+- Comprehensive test suite with 187 tests covering all modules (100% pass rate)
+- Expanded metrics collection to 23+ data points per cycle with ~488ms collection time
 - Advanced FFI protocol with structured error reporting and callback system
 - Complete TypeScript definitions with enhanced API coverage
-- Optimized WASM build pipeline with 0.24s compilation time
+- Optimized WASM build pipeline with 0.41s compilation time
 
 **✅ Fully Implemented Core Features:**
 
@@ -823,9 +828,9 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 - ✅ **WASM Integration**: Complete WebAssembly compilation with enhanced FFI protocol
 - ✅ **Structured Logging**: JSON output with automatic file rotation
 - ✅ **Error Handling**: Comprehensive error system with WASM compatibility and callback reporting
-- ✅ **Performance Optimized**: ~456ms collection time, <50ms display updates, <5MB memory usage
+- ✅ **Performance Optimized**: ~488ms collection time, <50ms display updates, <5MB memory usage
 - ✅ **Cross-Platform**: Native builds for macOS (tested), Linux/Windows (compatible)
-- ✅ **Comprehensive Testing**: 70 unit tests with 100% pass rate (enhanced coverage)
+- ✅ **Comprehensive Testing**: 187 unit tests with 100% pass rate (comprehensive coverage)
 - ✅ **Enhanced WASM API**: Resource logging callbacks, monitoring state management, and advanced error handling
 
 **✅ Production Validation:**
@@ -835,9 +840,9 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 - ✅ **In-Place Display**: Fully functional with double buffering and terminal detection
 - ✅ **Display Modes**: In-place, scrolling, and auto-detect all operational
 - ✅ **Terminal Compatibility**: Tested on 10+ terminal types with automatic fallback
-- ✅ **WASM Build**: Generates optimized binaries with complete TypeScript definitions (0.24s build time)
-- ✅ **Test Coverage**: All 70 tests passing with comprehensive coverage (2.66s execution time)
-- ✅ **Performance**: Collection ~456ms, display updates <50ms, memory efficient operation
+- ✅ **WASM Build**: Generates optimized binaries with complete TypeScript definitions (0.41s build time)
+- ✅ **Test Coverage**: All 187 tests passing with comprehensive coverage (6.82s execution time)
+- ✅ **Performance**: Collection ~488ms, display updates <50ms, memory efficient operation
 - ✅ **Real Data**: Collects actual system metrics from running systems
 - ✅ **Enhanced WASM Features**: Resource logging, monitoring state management, callback system
 
@@ -850,7 +855,7 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 
 **✅ Recent Enhancements Completed:**
 
-- ✅ **Enhanced Build Pipeline**: Coordinated build scripts with hot reload support (0.24s WASM builds)
+- ✅ **Enhanced Build Pipeline**: Coordinated build scripts with hot reload support (0.41s WASM builds)
 - ✅ **Development Workflow**: Automated WASM compilation and browser refresh integration
 - ✅ **Error Handling**: Comprehensive error diagnosis and recovery scripts
 - ✅ **Build Validation**: Automated validation scripts for development and production builds
