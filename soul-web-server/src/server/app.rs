@@ -3,6 +3,8 @@
 use axum::{
     Router,
     routing::get,
+    response::{Html, IntoResponse},
+    http::StatusCode,
 };
 use std::sync::Arc;
 use tower_http::{
@@ -10,6 +12,7 @@ use tower_http::{
     trace::TraceLayer,
 };
 use tracing::info;
+use tokio::fs;
 
 use crate::{
     config::ServerConfig,
@@ -23,6 +26,26 @@ use crate::{
         websocket::websocket_handler,
     },
 };
+
+/// SPA fallback handler that serves index.html for all non-API routes
+/// This enables client-side routing for React Router
+async fn spa_fallback(config: Arc<ServerConfig>) -> impl IntoResponse {
+    let index_path = config.static_dir.join("index.html");
+    
+    match fs::read_to_string(&index_path).await {
+        Ok(content) => {
+            tracing::debug!("Serving index.html for SPA route");
+            Html(content).into_response()
+        }
+        Err(e) => {
+            tracing::error!("Failed to read index.html: {}", e);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Html("<h1>500 Internal Server Error</h1><p>Could not load application</p>".to_string())
+            ).into_response()
+        }
+    }
+}
 
 /// Create the Axum application with all routes and middleware
 pub fn create_app(config: Arc<ServerConfig>) -> Router {
@@ -94,15 +117,23 @@ pub fn create_app(config: Arc<ServerConfig>) -> Router {
         .route("/ws", get(websocket_handler))
         .with_state(state.clone());
     
-    // Static file serving for frontend
-    let static_service = ServeDir::new(&config.static_dir)
-        .append_index_html_on_directories(true);
+    // Static file serving
+    let static_service = ServeDir::new(&config.static_dir);
+    
+    // Create SPA fallback handler with config
+    let config_for_fallback = config.clone();
+    let spa_handler = move || spa_fallback(config_for_fallback.clone());
     
     // Combine all routes
     let mut app = Router::new()
         .nest("/api", api_routes)
         .merge(ws_route)
-        .fallback_service(static_service);
+        // Serve static files with higher priority
+        .route_service("/assets/*path", static_service.clone())
+        .route_service("/wasm/*path", static_service.clone())
+        .route_service("/vite.svg", static_service.clone())
+        // SPA fallback for all other routes (including /full-soul)
+        .fallback(get(spa_handler));
     
     // Add CORS middleware if enabled
     if config.enable_cors {
