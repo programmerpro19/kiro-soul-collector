@@ -123,44 +123,49 @@ export const useTopProcesses = (
 
       // Mock process data based on system metrics
       // This will be replaced with real process data from the backend
-      const mockProcesses: ProcessMetric[] = [
-        {
-          pid: 1234,
-          name: 'soul-web-server',
-          cpu_usage: Math.random() * 15 + 5, // 5-20% CPU
-          memory_usage: Math.random() * 500 * 1024 * 1024 + 100 * 1024 * 1024, // 100-600MB
-          disk_usage: {
-            read_bytes: Math.floor(Math.random() * 1000000),
-            write_bytes: Math.floor(Math.random() * 500000),
-          },
-          start_time: Date.now() - Math.random() * 86400000, // Started within last day
-          status: 'Running' as const,
-        },
-        {
-          pid: 5678,
-          name: 'system-monitor',
-          cpu_usage: Math.random() * 10 + 2, // 2-12% CPU
-          memory_usage: Math.random() * 200 * 1024 * 1024 + 50 * 1024 * 1024, // 50-250MB
-          disk_usage: {
-            read_bytes: Math.floor(Math.random() * 2000000),
-            write_bytes: Math.floor(Math.random() * 100000),
-          },
-          start_time: Date.now() - Math.random() * 3600000, // Started within last hour
-          status: 'Running' as const,
-        },
-        {
-          pid: 9012,
-          name: 'background-task',
-          cpu_usage: Math.random() * 5 + 1, // 1-6% CPU
-          memory_usage: Math.random() * 100 * 1024 * 1024 + 20 * 1024 * 1024, // 20-120MB
-          disk_usage: {
-            read_bytes: Math.floor(Math.random() * 500000),
-            write_bytes: Math.floor(Math.random() * 1500000),
-          },
-          start_time: Date.now() - Math.random() * 7200000, // Started within last 2 hours
-          status: 'Sleeping' as const,
-        },
+      const processNames = [
+        'soul-web-server',
+        'system-monitor',
+        'background-task',
+        'chrome',
+        'node',
+        'rust-analyzer',
+        'vscode',
+        'terminal',
+        'docker',
+        'postgres',
+        'redis',
+        'nginx',
+        'webpack-dev-server',
+        'typescript-compiler',
+        'cargo-build',
       ];
+
+      const statuses: ProcessMetric['status'][] = [
+        'Running',
+        'Sleeping',
+        'Running',
+        'Running',
+        'Sleeping',
+      ];
+
+      const mockProcesses: ProcessMetric[] = processNames
+        .slice(0, 15)
+        .map((name, index) => ({
+          pid: 1000 + index * 100 + Math.floor(Math.random() * 99),
+          name,
+          cpu_usage:
+            Math.random() * (index === 0 ? 25 : 15) + (index === 0 ? 5 : 1), // First process gets higher CPU
+          memory_usage:
+            Math.random() * (500 - index * 20) * 1024 * 1024 +
+            (50 + index * 10) * 1024 * 1024, // Varying memory usage
+          disk_usage: {
+            read_bytes: Math.floor(Math.random() * (2000000 - index * 100000)),
+            write_bytes: Math.floor(Math.random() * (1000000 - index * 50000)),
+          },
+          start_time: Date.now() - Math.random() * (86400000 - index * 3600000), // Varying start times
+          status: statuses[index % statuses.length],
+        }));
 
       return mockProcesses;
     },

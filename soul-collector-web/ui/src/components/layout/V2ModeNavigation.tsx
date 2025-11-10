@@ -32,9 +32,19 @@ const ModeNavigationContainer = styled.div<ThemedProps>`
 `;
 
 /**
- * Mode Indicator Badge
+ * Mode Selector Container
  */
-const ModeIndicator = styled.div<ThemedProps & { mode: 'wasm' | 'backend' }>`
+const ModeSelectorContainer = styled.div<ThemedProps>`
+  position: relative;
+  display: inline-block;
+`;
+
+/**
+ * Mode Indicator Badge (now clickable)
+ */
+const ModeIndicator = styled.button<
+  ThemedProps & { mode: 'wasm' | 'backend'; $isOpen: boolean }
+>`
   position: relative;
   padding: ${spacing.mobile.sm} ${spacing.mobile.md};
   background: ${props =>
@@ -51,6 +61,10 @@ const ModeIndicator = styled.div<ThemedProps & { mode: 'wasm' | 'backend' }>`
   display: flex;
   align-items: center;
   gap: ${spacing.mobile.sm};
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  justify-content: space-between;
 
   /* Responsive sizing */
   ${media.tablet} {
@@ -67,6 +81,12 @@ const ModeIndicator = styled.div<ThemedProps & { mode: 'wasm' | 'backend' }>`
   ${media.wide} {
     padding: ${spacing.wide.sm} ${spacing.wide.md};
     gap: ${spacing.wide.sm};
+  }
+
+  &:hover {
+    border-color: ${props => props.theme.colors.accent};
+    box-shadow: 0 0 8px ${props => props.theme.colors.glow};
+    animation: glitch 0.3s ease-in-out;
   }
 
   &::before {
@@ -91,6 +111,13 @@ const ModeIndicator = styled.div<ThemedProps & { mode: 'wasm' | 'backend' }>`
     }
   }
 
+  &::after {
+    content: '${props => (props.$isOpen ? '▲' : '▼')}';
+    font-size: 10px;
+    margin-left: auto;
+    transition: transform 0.2s ease;
+  }
+
   @keyframes pulse {
     0%,
     100% {
@@ -100,6 +127,47 @@ const ModeIndicator = styled.div<ThemedProps & { mode: 'wasm' | 'backend' }>`
       opacity: 0.3;
     }
   }
+
+  @keyframes glitch {
+    0% {
+      transform: translate(0);
+    }
+    20% {
+      transform: translate(-1px, 1px);
+    }
+    40% {
+      transform: translate(-1px, -1px);
+    }
+    60% {
+      transform: translate(1px, 1px);
+    }
+    80% {
+      transform: translate(1px, -1px);
+    }
+    100% {
+      transform: translate(0);
+    }
+  }
+`;
+
+/**
+ * Mode Dropdown Menu
+ */
+const ModeDropdown = styled.div<ThemedProps & { $isOpen: boolean }>`
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.95);
+  border: 1px solid ${props => props.theme.colors.secondary};
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  max-height: ${props => (props.$isOpen ? '400px' : '0')};
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
 `;
 
 /**
@@ -133,94 +201,51 @@ const V2Badge = styled.div<ThemedProps>`
 `;
 
 /**
- * Navigation Links Container
+ * Mode Option in Dropdown
  */
-const NavigationLinks = styled.div<ThemedProps>`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: rgba(0, 0, 0, 0.7);
-  border: 1px solid ${props => props.theme.colors.secondary};
-  border-radius: 4px;
-  padding: ${spacing.mobile.sm};
-
-  /* Responsive padding */
-  ${media.tablet} {
-    padding: ${spacing.tablet.sm};
-  }
-
-  ${media.desktop} {
-    padding: ${spacing.desktop.sm};
-  }
-
-  ${media.wide} {
-    padding: ${spacing.wide.sm};
-  }
-`;
-
-/**
- * Navigation Link
- */
-const NavigationLink = styled.a<ThemedProps & { $active?: boolean }>`
+const ModeOption = styled.a<ThemedProps & { $active?: boolean }>`
   display: block;
-  padding: 6px 12px;
+  padding: 4px 8px;
   color: ${props =>
-    props.$active ? props.theme.colors.accent : props.theme.colors.secondary};
+    props.$active ? props.theme.colors.accent : props.theme.colors.primary};
   text-decoration: none;
   font-family: ${props => props.theme.typography.fontFamily};
   font-size: 11px;
-  letter-spacing: 0.5px;
-  border: 1px solid
-    ${props =>
-      props.$active ? props.theme.colors.accent : props.theme.colors.secondary};
-  border-radius: 2px;
+  letter-spacing: 0.3px;
   background: ${props =>
-    props.$active ? `${props.theme.colors.accent}10` : 'transparent'};
+    props.$active ? `${props.theme.colors.accent}20` : 'transparent'};
   transition: all 0.2s ease;
   cursor: pointer;
+  border-bottom: 1px solid ${props => props.theme.colors.secondary}30;
+  line-height: 1.2;
 
-  /* Responsive link sizing */
+  /* Responsive option sizing */
   ${media.tablet} {
-    padding: 8px 14px;
+    padding: 5px 10px;
     font-size: 12px;
   }
 
   ${media.desktop} {
-    padding: 10px 16px;
-    font-size: 13px;
+    padding: 6px 12px;
+    font-size: 12px;
   }
 
-  ${media.wide} {
-    padding: 12px 18px;
-    font-size: 14px;
+  &:last-child {
+    border-bottom: none;
   }
 
   &:hover {
-    border-color: ${props => props.theme.colors.accent};
+    background: ${props => `${props.theme.colors.accent}30`};
     color: ${props => props.theme.colors.accent};
-    box-shadow: 0 0 8px ${props => props.theme.colors.glow};
-    animation: glitch 0.3s ease-in-out;
+    box-shadow: inset 0 0 10px ${props => props.theme.colors.glow};
   }
 
-  @keyframes glitch {
-    0% {
-      transform: translate(0);
-    }
-    20% {
-      transform: translate(-1px, 1px);
-    }
-    40% {
-      transform: translate(-1px, -1px);
-    }
-    60% {
-      transform: translate(1px, 1px);
-    }
-    80% {
-      transform: translate(1px, -1px);
-    }
-    100% {
-      transform: translate(0);
-    }
+  &::before {
+    content: '${props => (props.$active ? '●' : '○')}';
+    margin-right: 6px;
+    color: ${props =>
+      props.$active ? props.theme.colors.accent : props.theme.colors.secondary};
+    font-size: 8px;
   }
 `;
 
@@ -315,7 +340,8 @@ export interface V2ModeNavigationProps {
  * V2 Mode Navigation Component
  *
  * Provides mode switching navigation that integrates with the V2 layout
- * system to prevent overlap issues.
+ * system to prevent overlap issues. Now features a functional dropdown
+ * for mode selection.
  */
 export const V2ModeNavigation: React.FC<V2ModeNavigationProps> = ({
   mode,
@@ -325,61 +351,158 @@ export const V2ModeNavigation: React.FC<V2ModeNavigationProps> = ({
   'data-testid': testId,
 }) => {
   const currentPath = window.location.pathname;
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
+
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('[data-mode-selector]')) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [isDropdownOpen]);
+
+  const handleModeIndicatorClick = () => {
+    setIsDropdownOpen(!isDropdownOpen);
+  };
+
+  const handleModeSelect = (href: string) => {
+    setIsDropdownOpen(false);
+    window.location.href = href;
+  };
+
+  // Define available modes with their display names and paths
+  const availableModes = [
+    {
+      path: '/wasm/v2',
+      label: 'WASM V2',
+      description: 'Browser-based monitoring',
+      isNew: true,
+    },
+    {
+      path: '/full-soul/v2',
+      label: 'BACKEND V2',
+      description: 'Full system access',
+      isNew: true,
+    },
+    {
+      path: '/wasm/v1',
+      label: 'WASM V1',
+      description: 'Legacy browser mode',
+      isNew: false,
+    },
+    {
+      path: '/full-soul/v1',
+      label: 'BACKEND V1',
+      description: 'Legacy backend mode',
+      isNew: false,
+    },
+  ];
+
+  const currentMode = availableModes.find(m => m.path === currentPath);
+  const displayLabel = currentMode
+    ? currentMode.label
+    : `${mode.toUpperCase()} MODE ${version.toUpperCase()}`;
 
   return (
     <ModeNavigationContainer data-testid={testId}>
-      <div style={{ position: 'relative' }}>
-        <ModeIndicator mode={mode}>
-          {mode.toUpperCase()} MODE {version.toUpperCase()}
-        </ModeIndicator>
-        {version === 'v2' && <V2Badge>NEW</V2Badge>}
-      </div>
-
-      <NavigationLinks>
-        <NavigationLink href="/wasm/v1" $active={currentPath === '/wasm/v1'}>
-          ▸ WASM V1
-        </NavigationLink>
-
-        <NavigationLink href="/wasm/v2" $active={currentPath === '/wasm/v2'}>
-          ▸ WASM V2
-        </NavigationLink>
-
-        <NavigationLink
-          href="/full-soul/v1"
-          $active={currentPath === '/full-soul/v1'}
-        >
-          ▸ Backend V1
-        </NavigationLink>
-
-        <NavigationLink
-          href="/full-soul/v2"
-          $active={currentPath === '/full-soul/v2'}
-        >
-          ▸ Backend V2
-        </NavigationLink>
-
-        {/* Connection Status */}
-        {mode === 'backend' && connectionStatusComponent ? (
-          <div
-            style={{
-              borderTop: '1px solid var(--color-secondary)',
-              marginTop: '4px',
-              paddingTop: '8px',
-            }}
+      <ModeSelectorContainer data-mode-selector>
+        <div style={{ position: 'relative' }}>
+          <ModeIndicator
+            mode={mode}
+            $isOpen={isDropdownOpen}
+            onClick={handleModeIndicatorClick}
           >
-            {connectionStatusComponent}
-          </div>
-        ) : mode === 'backend' ? (
-          <ConnectionStatus $status={connectionStatus}>
-            {connectionStatus === 'connected' && 'Server Online'}
-            {connectionStatus === 'connecting' && 'Connecting...'}
-            {connectionStatus === 'disconnected' && 'Server Offline'}
-            {connectionStatus === 'error' && 'Connection Error'}
-          </ConnectionStatus>
-        ) : (
-          <ConnectionStatus $status="connected">Browser-based</ConnectionStatus>
-        )}
-      </NavigationLinks>
+            <span>{displayLabel}</span>
+          </ModeIndicator>
+          {version === 'v2' && <V2Badge>NEW</V2Badge>}
+        </div>
+
+        <ModeDropdown $isOpen={isDropdownOpen}>
+          {availableModes.map(modeOption => (
+            <ModeOption
+              key={modeOption.path}
+              href={modeOption.path}
+              $active={currentPath === modeOption.path}
+              onClick={e => {
+                e.preventDefault();
+                handleModeSelect(modeOption.path);
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <div>
+                  <div style={{ lineHeight: '1.1' }}>{modeOption.label}</div>
+                  <div
+                    style={{
+                      fontSize: '9px',
+                      opacity: 0.6,
+                      marginTop: '1px',
+                      lineHeight: '1.0',
+                    }}
+                  >
+                    {modeOption.description}
+                  </div>
+                </div>
+                {modeOption.isNew && (
+                  <span
+                    style={{
+                      fontSize: '8px',
+                      background: 'var(--color-accent)',
+                      color: 'var(--color-background)',
+                      padding: '1px 3px',
+                      borderRadius: '1px',
+                      fontWeight: 'bold',
+                    }}
+                  >
+                    NEW
+                  </span>
+                )}
+              </div>
+            </ModeOption>
+          ))}
+        </ModeDropdown>
+      </ModeSelectorContainer>
+
+      {/* Connection Status - only show when dropdown is closed */}
+      {!isDropdownOpen && (
+        <div style={{ marginTop: '8px' }}>
+          {mode === 'backend' && connectionStatusComponent ? (
+            <div
+              style={{
+                padding: '8px',
+                border: '1px solid var(--color-secondary)',
+                borderRadius: '4px',
+                background: 'rgba(0, 0, 0, 0.7)',
+              }}
+            >
+              {connectionStatusComponent}
+            </div>
+          ) : mode === 'backend' ? (
+            <ConnectionStatus $status={connectionStatus}>
+              {connectionStatus === 'connected' && 'Server Online'}
+              {connectionStatus === 'connecting' && 'Connecting...'}
+              {connectionStatus === 'disconnected' && 'Server Offline'}
+              {connectionStatus === 'error' && 'Connection Error'}
+            </ConnectionStatus>
+          ) : (
+            <ConnectionStatus $status="connected">
+              Browser-based
+            </ConnectionStatus>
+          )}
+        </div>
+      )}
     </ModeNavigationContainer>
   );
 };
