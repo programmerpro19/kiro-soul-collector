@@ -14,3 +14,6 @@ export * from './logs';
 
 // Theme Components
 export * from './themes';
+
+// Connection Components
+export * from './connection';

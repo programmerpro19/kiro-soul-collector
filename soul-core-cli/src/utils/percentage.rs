@@ -256,6 +256,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_get_percentage_color() {
         use console::Color;
         

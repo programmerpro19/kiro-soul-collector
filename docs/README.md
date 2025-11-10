@@ -16,6 +16,13 @@ Welcome to the comprehensive documentation for the Frankenstein Soul Collector: 
 - [**Build Pipeline**](build-pipeline.md) - Understanding the build process
 - [**Testing Strategy**](testing-strategy.md) - Testing approaches and validation
 
+### 🆕 V2 Documentation
+
+- [**V2 Migration Guide**](v2-migration-guide.md) - Comprehensive guide to V2 enhancements and migration
+- [**V2 API Reference**](v2-api-reference.md) - Complete API documentation for V2 components and features
+- [**V2 Development Guide**](v2-development-guide.md) - Development patterns and best practices for V2
+- [**V2 Deployment Guide**](v2-deployment-guide.md) - Platform-specific deployment instructions for V2
+
 ### 🎨 UI & Theming
 
 - [**Theme System**](theme-system.md) - Necro-CRT aesthetic implementation
@@ -32,9 +39,11 @@ Welcome to the comprehensive documentation for the Frankenstein Soul Collector: 
 
 ### For New Contributors
 
-1. Start with [Architecture Overview](architecture.md)
-2. Follow [Development Setup](development-setup.md)
-3. Review [Testing Strategy](testing-strategy.md)
+1. Start with [V2 Migration Guide](v2-migration-guide.md) to understand the latest enhancements
+2. Follow [V2 Development Guide](v2-development-guide.md) for development setup and patterns
+3. Review [V2 API Reference](v2-api-reference.md) for component documentation
+4. Check [Architecture Overview](architecture.md) for system design
+5. Follow [Development Setup](development-setup.md) for environment configuration
 
 ### For System Administrators
 
@@ -43,14 +52,18 @@ Welcome to the comprehensive documentation for the Frankenstein Soul Collector: 
 
 ### For Web Developers
 
-1. Check [Theme System](theme-system.md)
-2. Explore [Component Library](component-library.md)
-3. Follow [Web Deployment](web-deployment.md)
+1. Start with [V2 Migration Guide](v2-migration-guide.md) for V2 enhancements overview
+2. Use [V2 API Reference](v2-api-reference.md) for component development
+3. Follow [V2 Development Guide](v2-development-guide.md) for best practices
+4. Deploy with [V2 Deployment Guide](v2-deployment-guide.md)
+5. Check [Theme System](theme-system.md) for CRT styling
+6. Explore [Component Library](component-library.md) for UI components
 
 ### For DevOps Engineers
 
-1. Review [Build Pipeline](build-pipeline.md)
-2. See [Web Deployment](web-deployment.md)
+1. Use [V2 Deployment Guide](v2-deployment-guide.md) for comprehensive deployment instructions
+2. Review [Build Pipeline](build-pipeline.md) for build process understanding
+3. Check [V2 Development Guide](v2-development-guide.md) for build configuration
 
 ## 📋 Project Status
 

@@ -31,6 +31,8 @@ pub struct SystemMetrics {
     pub network: Vec<network::NetworkMetrics>,
     pub gpu: Option<gpu::GpuMetrics>,
     pub system_info: system_info::SystemInfo,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub processes: Option<Vec<crate::process::ProcessMetrics>>,
 }
 
 /// Metadata about the metrics collection process
@@ -41,6 +43,8 @@ pub struct MetricsMetadata {
     pub library_version: String,
     pub platform: String,
     pub collection_interval_ms: Option<u32>,
+    pub server_version: Option<String>,
+    pub data_freshness_ms: Option<u64>,
 }
 
 impl SystemMetrics {
@@ -75,6 +79,8 @@ impl SystemMetrics {
             library_version: env!("CARGO_PKG_VERSION").to_string(),
             platform: std::env::consts::OS.to_string(),
             collection_interval_ms: None,
+            server_version: None,
+            data_freshness_ms: None,
         };
 
         Ok(SystemMetrics {
@@ -86,6 +92,8 @@ impl SystemMetrics {
             network,
             gpu,
             system_info,
+            #[cfg(not(target_arch = "wasm32"))]
+            processes: None, // Processes are collected separately for performance reasons
         })
     }
 
@@ -140,6 +148,26 @@ pub fn collect_system_metrics() -> Result<SystemMetrics, crate::SoulCollectorErr
     SystemMetrics::collect()
 }
 
+/// Collect all system metrics including process data (native only)
+#[cfg(not(target_arch = "wasm32"))]
+pub fn collect_system_metrics_with_processes() -> Result<SystemMetrics, crate::SoulCollectorError> {
+    let mut metrics = SystemMetrics::collect()?;
+    
+    // Collect top resource-consuming processes
+    match crate::process::collect_top_resource_processes() {
+        Ok(processes) => {
+            metrics.processes = Some(processes);
+        }
+        Err(e) => {
+            // Log error but don't fail the entire collection
+            eprintln!("Warning: Failed to collect process metrics: {}", e);
+            metrics.processes = Some(Vec::new());
+        }
+    }
+    
+    Ok(metrics)
+}
+
 /// Create test metrics for testing purposes
 #[cfg(test)]
 pub fn create_test_metrics() -> SystemMetrics {
@@ -153,6 +181,8 @@ pub fn create_test_metrics() -> SystemMetrics {
             library_version: "0.1.0".to_string(),
             platform: "test".to_string(),
             collection_interval_ms: None,
+            server_version: None,
+            data_freshness_ms: None,
         },
         cpu_usage: vec![25.0, 30.0, 20.0, 35.0],
         memory: MemoryMetrics {
@@ -191,6 +221,8 @@ pub fn create_test_metrics() -> SystemMetrics {
             speed_bps: Some(1_000_000_000), // 1Gbps
         }],
         gpu: None,
+        #[cfg(not(target_arch = "wasm32"))]
+        processes: None,
         system_info: SystemInfo {
             os_name: "Test OS".to_string(),
             os_version: "1.0".to_string(),

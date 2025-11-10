@@ -25,6 +25,8 @@ mod integration_tests {
                 library_version: "0.1.0".to_string(),
                 platform: "integration_test".to_string(),
                 collection_interval_ms: Some(1000),
+                server_version: None,
+                data_freshness_ms: None,
             },
             cpu_usage: vec![25.5, 30.2, 15.8, 45.1, 22.3, 38.7, 12.9, 55.4],
             memory: MemoryMetrics {
@@ -117,6 +119,8 @@ mod integration_tests {
                 temperature: Some(42.0),
                 battery_level: Some(85.0),
             },
+            #[cfg(not(target_arch = "wasm32"))]
+            processes: None,
         }
     }
 

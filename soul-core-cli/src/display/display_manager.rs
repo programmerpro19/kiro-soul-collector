@@ -381,6 +381,8 @@ mod tests {
                 library_version: "0.1.0".to_string(),
                 platform: "test".to_string(),
                 collection_interval_ms: None,
+                server_version: None,
+                data_freshness_ms: None,
             },
             cpu_usage: vec![25.5, 30.2, 15.8, 45.1],
             memory: MemoryMetrics {
@@ -437,6 +439,8 @@ mod tests {
                 temperature: Some(45.0),
                 battery_level: None,
             },
+            #[cfg(not(target_arch = "wasm32"))]
+            processes: None,
         }
     }
     

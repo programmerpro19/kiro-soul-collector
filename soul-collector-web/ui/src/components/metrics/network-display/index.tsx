@@ -3,6 +3,7 @@
  * Clean re-export for the network monitoring component
  */
 
+export { ActiveNetworkDisplay } from './ActiveNetworkDisplay';
 export { NetworkDisplay } from './network-display';
 export type {
   NetworkAvailability,

@@ -145,7 +145,7 @@ export const useMetricsDiagnostics = (
     error: null,
   });
 
-  const intervalRef = useRef<number | null>(null);
+  const intervalRef = useRef<any>(null);
   const isUnmountedRef = useRef(false);
 
   // Reset unmounted flag when bridge changes

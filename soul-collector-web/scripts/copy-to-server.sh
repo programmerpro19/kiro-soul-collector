@@ -105,10 +105,28 @@ create_deployment_info() {
   "source": "soul-collector-web/ui/dist",
   "target": "soul-web-server/static",
   "version": "0.1.0",
+  "soul_collector_version": "v2",
   "deployment_type": "backend-server",
+  "v2_features": {
+    "versioned_routing": true,
+    "enhanced_connection_status": true,
+    "gpu_temperature_resolution": true,
+    "ui_overlap_prevention": true,
+    "active_network_filtering": true,
+    "top_processes_module": true,
+    "compact_ui_density": true
+  },
   "routes": {
-    "/": "WASM-based metrics (browser-only)",
-    "/full-soul": "Backend-connected metrics (native access)"
+    "v2_enhanced": {
+      "/": "Redirects to /wasm/v2 (Enhanced WASM mode)",
+      "/wasm/v2": "Enhanced WASM mode with active filtering and GPU improvements",
+      "/full-soul": "Redirects to /full-soul/v2 (Enhanced backend mode)",
+      "/full-soul/v2": "Enhanced backend mode with top processes and connection status"
+    },
+    "v1_preserved": {
+      "/wasm/v1": "Original WASM mode (preserved functionality)",
+      "/full-soul/v1": "Original backend mode (preserved functionality)"
+    }
   }
 }
 EOF
@@ -133,9 +151,15 @@ generate_summary() {
     info "  Total Size:  $total_size"
     info "  File Count:  $file_count"
     info ""
-    info "  Dual-Mode Routes:"
-    info "    /          → WASM-based metrics (browser-only)"
-    info "    /full-soul → Backend-connected metrics (native)"
+    info "  V2 Enhanced Routes (Default):"
+    info "    /          → Redirects to /wasm/v2 (Enhanced WASM)"
+    info "    /wasm/v2   → Enhanced WASM with active filtering"
+    info "    /full-soul → Redirects to /full-soul/v2 (Enhanced backend)"
+    info "    /full-soul/v2 → Enhanced backend with top processes"
+    info ""
+    info "  V1 Preserved Routes:"
+    info "    /wasm/v1      → Original WASM mode (preserved)"
+    info "    /full-soul/v1 → Original backend mode (preserved)"
     info ""
     info "═══════════════════════════════════════════════════════════"
     info ""

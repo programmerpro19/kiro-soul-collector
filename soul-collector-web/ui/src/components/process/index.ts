@@ -12,6 +12,10 @@ export type {
   ProcessStatus,
 } from './process-list';
 
+// Top Processes
+export { TopProcesses } from './top-processes';
+export type { ProcessMetric, TopProcessesProps } from './top-processes';
+
 // Alert Panel
 export { AlertPanel } from './alert-panel';
 export type {

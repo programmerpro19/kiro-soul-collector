@@ -77,7 +77,7 @@ build_wasm() {
     fi
     
     # Build WASM with production optimizations
-    if ! wasm-pack build --target web --out-dir pkg --features wasm --release; then
+    if ! wasm-pack build --target web --out-dir pkg --features wasm; then
         error "WASM build failed"
     fi
     
@@ -154,15 +154,37 @@ create_distribution() {
     cp "$ROOT_DIR/soul-core-cli/pkg/soul_core_bg.wasm" "$DIST_DIR/wasm/"
     cp "$ROOT_DIR/soul-core-cli/pkg/soul_core.d.ts" "$DIST_DIR/wasm/"
     
-    # Create deployment info
+    # Create deployment info with V2 information
     cat > "$DIST_DIR/deployment-info.json" << EOF
 {
   "build_timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "version": "0.1.0",
+  "soul_collector_version": "v2",
   "components": {
     "wasm_core": "soul-core-cli",
     "ui_framework": "React + Vite",
     "bridge": "TypeScript WASM Bridge"
+  },
+  "v2_features": {
+    "versioned_routing": true,
+    "enhanced_connection_status": true,
+    "gpu_temperature_resolution": true,
+    "ui_overlap_prevention": true,
+    "active_network_filtering": true,
+    "top_processes_module": true,
+    "compact_ui_density": true
+  },
+  "routes": {
+    "v2_default": {
+      "/": "Redirects to /wasm/v2",
+      "/wasm/v2": "Enhanced WASM mode with V2 features",
+      "/full-soul": "Redirects to /full-soul/v2",
+      "/full-soul/v2": "Enhanced backend mode with V2 features"
+    },
+    "v1_preserved": {
+      "/wasm/v1": "Original WASM mode (preserved)",
+      "/full-soul/v1": "Original backend mode (preserved)"
+    }
   },
   "deployment_ready": true
 }

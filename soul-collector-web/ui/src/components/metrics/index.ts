@@ -30,10 +30,13 @@ export type {
 } from './network-display';
 
 // GPU Monitor
-export { GpuMonitor } from './gpu-monitor';
+export { EnhancedGpuMonitor, GpuMonitor } from './gpu-monitor';
 export type {
+  EnhancedGpuData,
+  EnhancedGpuMonitorProps,
   GpuAvailability,
   GpuData,
+  GpuDisplayConfig,
   GpuError,
   GpuMonitorProps,
 } from './gpu-monitor';

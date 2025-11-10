@@ -11,11 +11,11 @@ import { ThemeConfig } from '../../../styles/themes';
  */
 export const GpuContainer = styled.div<{ theme: ThemeConfig }>`
   position: relative;
-  padding: 20px;
+  padding: var(--spacing-v2-cardPadding, 14px);
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(1px);
-  margin: 8px 0;
+  margin: var(--spacing-v2-small, 6px) 0;
 
   /* Scanline overlay effect */
   &::before {
@@ -64,7 +64,7 @@ export const GpuHeader = styled.h2<{ theme: ThemeConfig }>`
   font-size: ${props => props.theme.typography.fontSize.large};
   letter-spacing: ${props => props.theme.typography.letterSpacing};
   text-shadow: ${props => props.theme.effects.phosphorGlow};
-  margin: 0 0 16px 0;
+  margin: 0 0 var(--spacing-v2-medium, 12px) 0;
   font-weight: normal;
   text-align: center;
   position: relative;
@@ -77,7 +77,7 @@ export const GpuHeader = styled.h2<{ theme: ThemeConfig }>`
 export const GpuList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--spacing-v2-medium, 12px);
   position: relative;
   z-index: 2;
 `;
@@ -86,7 +86,7 @@ export const GpuList = styled.div`
  * Individual GPU Item with Interactive Effects
  */
 export const GpuItem = styled.div<{ theme: ThemeConfig }>`
-  padding: 16px;
+  padding: var(--spacing-v2-medium, 12px);
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.4);
   transition: all 0.2s ease-in-out;
@@ -131,8 +131,8 @@ export const GpuItem = styled.div<{ theme: ThemeConfig }>`
 export const GpuInfo = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 12px;
+  gap: var(--spacing-v2-small, 6px);
+  margin-bottom: var(--spacing-v2-medium, 12px);
 `;
 
 /**
@@ -165,8 +165,8 @@ export const GpuSpecs = styled.span<{ theme: ThemeConfig }>`
 export const GpuUsageBars = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--spacing-v2-small, 6px);
+  margin-bottom: var(--spacing-v2-medium, 12px);
 `;
 
 /**
@@ -175,7 +175,7 @@ export const GpuUsageBars = styled.div`
 export const GpuUsageBar = styled.div<{ theme: ThemeConfig }>`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-v2-small, 6px);
   height: 20px;
 `;
 
@@ -297,8 +297,8 @@ export const GpuUsageFill = styled.div<{
 export const GpuStats = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--spacing-v2-medium, 12px);
+  margin-bottom: var(--spacing-v2-medium, 12px);
 `;
 
 /**
@@ -308,7 +308,7 @@ export const GpuStatItem = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--spacing-v2-small, 6px) / 1.5);
 `;
 
 /**
@@ -420,13 +420,13 @@ export const GpuResponsiveContainer = styled.div`
   @media (max-width: 768px) {
     ${GpuStats} {
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: var(--spacing-v2-small, 6px);
     }
 
     ${GpuUsageBar} {
       flex-direction: column;
       height: auto;
-      gap: 4px;
+      gap: calc(var(--spacing-v2-small, 6px) / 1.5);
     }
 
     ${GpuUsageLabel} {
@@ -441,17 +441,17 @@ export const GpuResponsiveContainer = styled.div`
 
   @media (max-width: 480px) {
     ${GpuContainer} {
-      padding: 12px;
-      margin: 4px 0;
+      padding: var(--spacing-v2-medium, 12px);
+      margin: calc(var(--spacing-v2-small, 6px) / 1.5) 0;
     }
 
     ${GpuItem} {
-      padding: 12px;
+      padding: var(--spacing-v2-medium, 12px);
     }
 
     ${GpuStats} {
       grid-template-columns: 1fr;
-      gap: 6px;
+      gap: var(--spacing-v2-small, 6px);
     }
 
     ${GpuStatItem} {
@@ -460,7 +460,7 @@ export const GpuResponsiveContainer = styled.div`
     }
 
     ${GpuUsageBars} {
-      gap: 6px;
+      gap: var(--spacing-v2-small, 6px);
     }
 
     ${GpuUsageBar} {

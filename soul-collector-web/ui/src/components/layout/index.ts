@@ -1,18 +1,30 @@
 /**
- * Layout Components Barrel Export
+ * Layout Components Export
  */
 
 export {
-  DashboardLayout,
-  FlexLayout,
-  MetricCard,
-  ResponsiveLayout,
-} from './ResponsiveLayout';
+  FooterArea,
+  HeaderArea,
+  MainContentArea,
+  ModeNavigationArea,
+  ThemeSwitcherArea,
+  V2Layout,
+  V2LayoutContainer,
+} from './V2Layout';
+export type { V2LayoutProps } from './V2Layout';
+
+export { V2ModeNavigation } from './V2ModeNavigation';
+export type { V2ModeNavigationProps } from './V2ModeNavigation';
 
 export {
-  ContextMenu,
-  HoverEnhancement,
-  MultiColumnLayout,
-  ResizablePanel,
-  useKeyboardNavigation,
-} from './DesktopEnhancements';
+  CompactCard,
+  CompactGrid,
+  CompactLayout,
+  compactSpacing,
+  useCompactSpacing,
+} from './CompactLayout';
+export type {
+  CompactCardProps,
+  CompactGridProps,
+  CompactLayoutProps,
+} from './CompactLayout';

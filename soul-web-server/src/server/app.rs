@@ -51,45 +51,18 @@ async fn spa_fallback(config: Arc<ServerConfig>) -> impl IntoResponse {
 pub fn create_app(config: Arc<ServerConfig>) -> Router {
     info!("Creating Axum application with routing");
     
-    // Create metrics collector and broadcaster
-    let collector = Arc::new(MetricsCollector::new(
-        std::time::Duration::from_millis(config.metrics_interval)
-    ));
+    // Create metrics broadcaster and collector with broadcaster support
     let broadcaster = Arc::new(MetricsBroadcaster::new());
+    let collector = Arc::new(MetricsCollector::with_broadcaster(
+        std::time::Duration::from_millis(config.metrics_interval),
+        broadcaster.clone()
+    ));
     
-    // Start the metrics collector
+    // Start the metrics collector (it will handle broadcasting automatically)
     let collector_clone_for_start = collector.clone();
     tokio::spawn(async move {
         if let Err(e) = collector_clone_for_start.start().await {
             tracing::error!("Failed to start metrics collector: {}", e);
-        }
-    });
-    
-    // Start background task to broadcast metrics to WebSocket clients
-    let broadcaster_clone = broadcaster.clone();
-    let collector_clone = collector.clone();
-    let interval_ms = config.metrics_interval;
-    
-    tokio::spawn(async move {
-        info!("Starting metrics broadcast task (interval: {}ms)", interval_ms);
-        let mut interval = tokio::time::interval(std::time::Duration::from_millis(interval_ms));
-        
-        loop {
-            interval.tick().await;
-            
-            // Check if there are any connected clients
-            let client_count = broadcaster_clone.client_count().await;
-            if client_count == 0 {
-                continue;
-            }
-            
-            // Get current metrics and broadcast
-            let metrics = collector_clone.get_current().await;
-            let sent = broadcaster_clone.broadcast(&metrics).await;
-            
-            if sent > 0 {
-                tracing::trace!("Broadcast metrics to {} clients", sent);
-            }
         }
     });
     
@@ -154,8 +127,8 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
     
-    #[test]
-    fn test_create_app() {
+    #[tokio::test]
+    async fn test_create_app() {
         let config = Arc::new(ServerConfig {
             host: "127.0.0.1".to_string(),
             port: 8080,
@@ -165,7 +138,7 @@ mod tests {
             enable_cors: true,
         });
         
-        let app = create_app(config);
+        let _app = create_app(config);
         // If this compiles and runs, the router is correctly configured
         assert!(true);
     }

@@ -4,7 +4,7 @@
  */
 
 import styled from 'styled-components';
-import { media, spacing } from '../../../styles/responsive';
+import { media } from '../../../styles/responsive';
 import { ThemeConfig } from '../../../styles/themes';
 
 /**
@@ -12,30 +12,30 @@ import { ThemeConfig } from '../../../styles/themes';
  */
 export const CpuContainer = styled.div<{ theme: ThemeConfig }>`
   position: relative;
-  padding: ${spacing.mobile.md};
+  padding: var(--spacing-v2-cardPadding, 14px);
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(1px);
-  margin: ${spacing.mobile.sm} 0;
+  margin: var(--spacing-v2-small, 6px) 0;
   min-height: 200px;
   display: flex;
   flex-direction: column;
 
   ${media.tablet} {
-    padding: ${spacing.tablet.md};
-    margin: ${spacing.tablet.sm} 0;
+    padding: var(--spacing-v2-cardPadding, 14px);
+    margin: var(--spacing-v2-small, 6px) 0;
     min-height: 220px;
   }
 
   ${media.desktop} {
-    padding: ${spacing.desktop.lg};
-    margin: ${spacing.desktop.sm} 0;
+    padding: var(--spacing-v2-cardPadding, 14px);
+    margin: var(--spacing-v2-small, 6px) 0;
     min-height: 240px;
   }
 
   ${media.wide} {
-    padding: ${spacing.wide.xl};
-    margin: ${spacing.wide.sm} 0;
+    padding: var(--spacing-v2-cardPadding, 14px);
+    margin: var(--spacing-v2-small, 6px) 0;
     min-height: 260px;
   }
 
@@ -100,32 +100,32 @@ export const CpuOverallStats = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: ${spacing.mobile.md};
+  margin-bottom: var(--spacing-v2-medium, 12px);
   flex-wrap: wrap;
-  gap: ${spacing.mobile.sm};
+  gap: var(--spacing-v2-small, 6px);
   position: relative;
   z-index: 2;
 
   ${media.tablet} {
-    margin-bottom: ${spacing.tablet.md};
-    gap: ${spacing.tablet.sm};
+    margin-bottom: var(--spacing-v2-medium, 12px);
+    gap: var(--spacing-v2-small, 6px);
   }
 
   ${media.desktop} {
-    margin-bottom: ${spacing.desktop.lg};
-    gap: ${spacing.desktop.md};
+    margin-bottom: var(--spacing-v2-medium, 12px);
+    gap: var(--spacing-v2-medium, 12px);
   }
 
   ${media.wide} {
-    margin-bottom: ${spacing.wide.xl};
-    gap: ${spacing.wide.lg};
+    margin-bottom: var(--spacing-v2-large, 18px);
+    gap: var(--spacing-v2-medium, 12px);
   }
 
   /* Mobile: Stack vertically */
   ${media.maxMobile} {
     flex-direction: column;
     align-items: flex-start;
-    gap: ${spacing.mobile.xs};
+    gap: calc(var(--spacing-v2-small, 6px) / 2);
   }
 `;
 
@@ -181,7 +181,7 @@ export const CpuStatValue = styled.span<{
 export const CpuCoresList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${spacing.mobile.sm};
+  gap: var(--spacing-v2-small, 6px);
   position: relative;
   z-index: 2;
   flex: 1;
@@ -189,17 +189,17 @@ export const CpuCoresList = styled.div`
   max-height: 400px;
 
   ${media.tablet} {
-    gap: ${spacing.tablet.sm};
+    gap: var(--spacing-v2-small, 6px);
     max-height: 450px;
   }
 
   ${media.desktop} {
-    gap: ${spacing.desktop.md};
+    gap: var(--spacing-v2-medium, 12px);
     max-height: 500px;
   }
 
   ${media.wide} {
-    gap: ${spacing.wide.lg};
+    gap: var(--spacing-v2-medium, 12px);
     max-height: 600px;
   }
 
@@ -230,25 +230,25 @@ export const CpuCoresList = styled.div`
 export const CpuCoreItem = styled.div`
   display: flex;
   align-items: center;
-  gap: ${spacing.mobile.sm};
-  padding: ${spacing.mobile.xs} 0;
+  gap: var(--spacing-v2-small, 6px);
+  padding: calc(var(--spacing-v2-small, 6px) / 2) 0;
   min-height: 32px;
 
   ${media.tablet} {
-    gap: ${spacing.tablet.sm};
-    padding: ${spacing.tablet.xs} 0;
+    gap: var(--spacing-v2-small, 6px);
+    padding: calc(var(--spacing-v2-small, 6px) / 2) 0;
     min-height: 36px;
   }
 
   ${media.desktop} {
-    gap: ${spacing.desktop.md};
-    padding: ${spacing.desktop.xs} 0;
+    gap: var(--spacing-v2-medium, 12px);
+    padding: calc(var(--spacing-v2-small, 6px) / 2) 0;
     min-height: 40px;
   }
 
   ${media.wide} {
-    gap: ${spacing.wide.lg};
-    padding: ${spacing.wide.xs} 0;
+    gap: var(--spacing-v2-medium, 12px);
+    padding: calc(var(--spacing-v2-small, 6px) / 2) 0;
     min-height: 44px;
   }
 
@@ -256,8 +256,8 @@ export const CpuCoreItem = styled.div`
   @media (max-width: 480px) {
     flex-direction: column;
     align-items: flex-start;
-    gap: ${spacing.mobile.xs};
-    padding: ${spacing.mobile.sm} 0;
+    gap: calc(var(--spacing-v2-small, 6px) / 2);
+    padding: var(--spacing-v2-small, 6px) 0;
   }
 `;
 

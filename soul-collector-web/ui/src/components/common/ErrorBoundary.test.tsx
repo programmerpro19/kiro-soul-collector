@@ -36,6 +36,22 @@ const mockTheme = {
     fontSize: { small: '12px', medium: '14px', large: '16px' },
     letterSpacing: '0.5px',
   },
+  spacing: {
+    v1: {
+      small: '8px',
+      medium: '16px',
+      large: '24px',
+      componentGap: '16px',
+      cardPadding: '20px',
+    },
+    v2: {
+      small: '6px',
+      medium: '12px',
+      large: '18px',
+      componentGap: '12px',
+      cardPadding: '14px',
+    },
+  },
 };
 
 const renderWithTheme = (component: React.ReactElement) => {

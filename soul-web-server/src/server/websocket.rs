@@ -34,18 +34,13 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
     // Send initial metrics immediately
     tracing::debug!("Sending initial metrics to client {}", client_id);
     let metrics = state.collector.get_current().await;
-    let message = serde_json::json!({
-        "type": "metrics",
-        "data": metrics,
-        "timestamp": std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_millis() as u64,
-    });
     
-    match serde_json::to_string(&message) {
-        Ok(json) => {
-            if let Err(e) = sender.send(Message::Text(json)).await {
+    // Create WebSocket message with connection metadata
+    let ws_message = crate::metrics::broadcaster::WebSocketMessage::metrics(metrics);
+    
+    match ws_message.to_text_message() {
+        Ok(message) => {
+            if let Err(e) = sender.send(message).await {
                 tracing::error!(
                     "Failed to send initial metrics to client {}: {}",
                     client_id,

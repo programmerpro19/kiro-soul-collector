@@ -12,30 +12,30 @@ import { ThemeConfig } from '../../../styles/themes';
  */
 export const MemoryContainer = styled.div<{ theme: ThemeConfig }>`
   position: relative;
-  padding: ${spacing.mobile.md};
+  padding: var(--spacing-v2-cardPadding, 14px);
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(1px);
-  margin: ${spacing.mobile.sm} 0;
+  margin: var(--spacing-v2-small, 6px) 0;
   min-height: 200px;
   display: flex;
   flex-direction: column;
 
   ${media.tablet} {
-    padding: ${spacing.tablet.md};
-    margin: ${spacing.tablet.sm} 0;
+    padding: var(--spacing-v2-cardPadding, 14px);
+    margin: var(--spacing-v2-small, 6px) 0;
     min-height: 220px;
   }
 
   ${media.desktop} {
-    padding: ${spacing.desktop.lg};
-    margin: ${spacing.desktop.sm} 0;
+    padding: var(--spacing-v2-cardPadding, 14px);
+    margin: var(--spacing-v2-small, 6px) 0;
     min-height: 240px;
   }
 
   ${media.wide} {
-    padding: ${spacing.wide.xl};
-    margin: ${spacing.wide.sm} 0;
+    padding: var(--spacing-v2-cardPadding, 14px);
+    margin: var(--spacing-v2-small, 6px) 0;
     min-height: 260px;
   }
 
@@ -237,7 +237,7 @@ export const MemoryStatItem = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--spacing-v2-small, 6px) / 1.5);
 `;
 
 /**
@@ -286,8 +286,8 @@ export const MemoryStatValue = styled.span<{
 export const MemoryBreakdown = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--spacing-v2-small, 6px);
+  margin-top: var(--spacing-v2-medium, 12px);
   position: relative;
   z-index: 2;
 `;
@@ -298,7 +298,7 @@ export const MemoryBreakdown = styled.div`
 export const MemoryBreakdownItem = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-v2-small, 6px);
 `;
 
 /**
@@ -344,7 +344,7 @@ export const MemoryResponsiveContainer = styled.div`
   @media (max-width: 768px) {
     ${MemoryStatsGrid} {
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: var(--spacing-v2-medium, 12px);
     }
 
     ${MemoryUsageLabel} {
@@ -355,13 +355,13 @@ export const MemoryResponsiveContainer = styled.div`
 
   @media (max-width: 480px) {
     ${MemoryContainer} {
-      padding: 12px;
-      margin: 4px 0;
+      padding: var(--spacing-v2-medium, 12px);
+      margin: calc(var(--spacing-v2-small, 6px) / 1.5) 0;
     }
 
     ${MemoryStatsGrid} {
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: var(--spacing-v2-small, 6px);
     }
 
     ${MemoryStatItem} {

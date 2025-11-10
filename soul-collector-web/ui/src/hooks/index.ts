@@ -53,6 +53,15 @@ export {
   type UseMetricsSourceReturn,
 } from './useMetricsSource';
 
+// Process monitoring hooks
+export {
+  useTopProcesses,
+  type UseTopProcessesConfig,
+  type UseTopProcessesControls,
+  type UseTopProcessesReturn,
+  type UseTopProcessesState,
+} from './useTopProcesses';
+
 // Re-export hook types for external use
 // Note: Hook types are defined within the hook files
 // Components should use the hooks directly rather than importing these types

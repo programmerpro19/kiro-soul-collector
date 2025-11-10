@@ -110,11 +110,40 @@ Current Status:
 - Multi-environment monitoring (CLI on servers, web for teams)
 - Network-wide monitoring with mobile access
 
-## 🌐 Dual-Mode Web Architecture
+## 🌐 Dual-Mode Web Architecture with V2 Enhancements
 
-The Soul Collector web interface supports **two distinct modes** for system monitoring, providing flexibility between browser-only and full native access:
+The Soul Collector web interface supports **two distinct modes** with **versioned routing system** for system monitoring, providing flexibility between browser-only and full native access:
 
-### WASM Mode (`/`) - Browser-Only Metrics
+### 🆕 V2 Enhancements (Latest)
+
+Soul Collector V2 introduces significant improvements while maintaining full backward compatibility:
+
+- **Enhanced Connection Status**: Real-time server connection monitoring with 5-state system
+- **GPU Temperature Resolution**: Conditional display that hides misleading "0°C" readings
+- **UI Overlap Prevention**: CSS Grid layout system prevents component overlap
+- **Active Network Filtering**: Shows only interfaces with traffic, matching CLI behavior
+- **Top Processes Module**: Resource monitoring with smart sorting (Backend mode only)
+- **Compact UI Density**: 25-30% reduction in spacing for more information per screen
+- **Versioned Routing**: Access V1 and V2 versions side-by-side
+
+### Versioned Routing System
+
+**V2 Routes (Enhanced - Default):**
+
+- `/wasm/v2` - Enhanced WASM mode with active network filtering and GPU improvements
+- `/full-soul/v2` - Enhanced backend mode with top processes and connection status
+
+**V1 Routes (Preserved):**
+
+- `/wasm/v1` - Original WASM mode (preserved functionality)
+- `/full-soul/v1` - Original backend mode (preserved functionality)
+
+**Legacy Redirects:**
+
+- `/` → `/wasm/v2` (automatic redirect to enhanced version)
+- `/full-soul` → `/full-soul/v2` (automatic redirect to enhanced version)
+
+### WASM Mode - Browser-Only Metrics
 
 The WASM mode runs entirely in the browser using WebAssembly compiled from the Rust core. This mode:
 
@@ -127,7 +156,7 @@ The WASM mode runs entirely in the browser using WebAssembly compiled from the R
 
 **Access**: `http://localhost:3000/` (or wherever the UI is hosted)
 
-### Backend Mode (`/full-soul`) - Full Native Metrics
+### Backend Mode - Full Native Metrics
 
 The Backend mode connects to the `soul-web-server` Rust backend running natively on the host machine. This mode provides:
 
@@ -141,19 +170,23 @@ The Backend mode connects to the `soul-web-server` Rust backend running natively
 
 **Access**: `http://localhost:8080/full-soul` (default backend server port)
 
-### Comparison: WASM vs Backend Mode
+### Comparison: WASM vs Backend Mode (V2 Enhanced)
 
-| Feature                  | WASM Mode (`/`)     | Backend Mode (`/full-soul`) |
-| ------------------------ | ------------------- | --------------------------- |
-| **Backend Required**     | ❌ No               | ✅ Yes                      |
-| **Network Access**       | ❌ Local only       | ✅ Network-wide             |
-| **Real Interface Names** | ❌ Generic names    | ✅ eth0, en0, wlan0         |
-| **Complete GPU Info**    | ⚠️ Limited          | ✅ Full access              |
-| **Process Monitoring**   | ⚠️ Limited          | ✅ Complete details         |
-| **Disk I/O Stats**       | ⚠️ Limited          | ✅ Full statistics          |
-| **Real-time Updates**    | ✅ Yes (polling)    | ✅ Yes (WebSocket)          |
-| **Offline Use**          | ✅ Yes              | ❌ No                       |
-| **Mobile Access**        | ✅ Same device only | ✅ Any device on network    |
+| Feature                  | WASM V2             | Backend V2               | V1 (Both Modes)            |
+| ------------------------ | ------------------- | ------------------------ | -------------------------- |
+| **Backend Required**     | ❌ No               | ✅ Yes                   | Same as V2                 |
+| **Network Access**       | ❌ Local only       | ✅ Network-wide          | Same as V2                 |
+| **Real Interface Names** | ❌ Generic names    | ✅ eth0, en0, wlan0      | Same as V2                 |
+| **Network Filtering**    | ✅ Active traffic   | ✅ Active traffic        | ❌ Shows all interfaces    |
+| **Complete GPU Info**    | ⚠️ Limited          | ✅ Full access           | Same as V2                 |
+| **GPU Temperature**      | ✅ Conditional      | ✅ Conditional           | ❌ Shows "0°C" when N/A    |
+| **Process Monitoring**   | ⚠️ Limited          | ✅ Top Processes Module  | ❌ Not available           |
+| **Connection Status**    | ✅ Browser-based    | ✅ 5-state system        | ❌ Basic connected/offline |
+| **UI Layout**            | ✅ CSS Grid         | ✅ CSS Grid              | ❌ Basic flexbox           |
+| **UI Density**           | ✅ Compact (25% ↓)  | ✅ Compact (25% ↓)       | ❌ Standard spacing        |
+| **Real-time Updates**    | ✅ Yes (polling)    | ✅ Yes (WebSocket)       | Same as V2                 |
+| **Offline Use**          | ✅ Yes              | ❌ No                    | Same as V2                 |
+| **Mobile Access**        | ✅ Same device only | ✅ Any device on network | Same as V2                 |
 
 ### Network Accessibility
 

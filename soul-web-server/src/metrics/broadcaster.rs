@@ -16,6 +16,14 @@ use crate::error::{Result, ServerError};
 /// Uses an unbounded channel to avoid blocking the broadcaster
 pub type WebSocketSender = mpsc::UnboundedSender<Message>;
 
+/// Connection metadata for WebSocket messages
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConnectionMetadata {
+    pub server_version: String,
+    pub data_freshness_ms: u64,
+    pub collection_time_ms: f64,
+}
+
 /// Message types for WebSocket communication
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
@@ -24,6 +32,7 @@ pub enum WebSocketMessage {
     Metrics {
         data: SystemMetrics,
         timestamp: u64,
+        connection_metadata: ConnectionMetadata,
     },
     /// Error message
     Error {
@@ -48,7 +57,20 @@ impl WebSocketMessage {
             .unwrap_or_default()
             .as_millis() as u64;
         
-        Self::Metrics { data, timestamp }
+        // Calculate data freshness (time since metrics were collected)
+        let data_age = timestamp.saturating_sub(data.timestamp);
+        
+        let connection_metadata = ConnectionMetadata {
+            server_version: env!("CARGO_PKG_VERSION").to_string(),
+            data_freshness_ms: data_age,
+            collection_time_ms: data.metadata.collection_time_ms,
+        };
+        
+        Self::Metrics { 
+            data, 
+            timestamp,
+            connection_metadata,
+        }
     }
 
     /// Create an error message
@@ -161,7 +183,7 @@ impl MetricsBroadcaster {
     /// let broadcaster = MetricsBroadcaster::new();
     /// let client_id = Uuid::new_v4();
     /// 
-    /// broadcaster.remove_client(client_id).await;
+    /// broadcaster.remove_client(&client_id).await;
     /// # }
     /// ```
     pub async fn remove_client(&self, id: &Uuid) {
@@ -428,6 +450,8 @@ mod tests {
                 library_version: "0.1.0".to_string(),
                 platform: "test".to_string(),
                 collection_interval_ms: Some(1000),
+                server_version: Some("0.1.0".to_string()),
+                data_freshness_ms: Some(0),
             },
             cpu_usage: vec![25.5, 30.2],
             memory: soul_core::metrics::MemoryMetrics {
@@ -457,6 +481,7 @@ mod tests {
                 temperature: None,
                 battery_level: None,
             },
+            processes: Some(Vec::new()),
         };
 
         let msg = WebSocketMessage::metrics(metrics);

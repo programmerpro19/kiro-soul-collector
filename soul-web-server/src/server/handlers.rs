@@ -54,7 +54,7 @@ pub async fn health_check() -> impl IntoResponse {
 /// `GET /api/metrics`
 /// 
 /// # Response
-/// Returns the complete `SystemMetrics` structure as JSON.
+/// Returns the complete `SystemMetrics` structure as JSON with connection metadata.
 /// 
 /// # Errors
 /// Returns an error if metrics collection has failed or if serialization fails.
@@ -62,14 +62,37 @@ pub async fn get_all_metrics(
     State(state): State<AppState>,
 ) -> Result<impl IntoResponse> {
     tracing::debug!("GET /api/metrics - Fetching all system metrics");
-    let metrics = state.collector.get_current().await;
+    let mut metrics = state.collector.get_current().await;
+    
+    // Add connection metadata for HTTP API
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    
+    // Calculate data freshness (time since metrics were collected)
+    let data_age = now.saturating_sub(metrics.timestamp);
+    metrics.metadata.data_freshness_ms = Some(data_age);
+    metrics.metadata.server_version = Some(env!("CARGO_PKG_VERSION").to_string());
+    
     tracing::trace!(
-        "Metrics retrieved: {} CPU cores, {} network interfaces, {} disks",
+        "Metrics retrieved: {} CPU cores, {} network interfaces, {} disks (data age: {}ms)",
         metrics.cpu_usage.len(),
         metrics.network.len(),
-        metrics.disk.len()
+        metrics.disk.len(),
+        data_age
     );
-    Ok(Json(metrics))
+    
+    // Return metrics with additional connection metadata
+    Ok(Json(json!({
+        "data": metrics,
+        "timestamp": now,
+        "connection_metadata": {
+            "server_version": env!("CARGO_PKG_VERSION"),
+            "data_freshness_ms": data_age,
+            "collection_time_ms": metrics.metadata.collection_time_ms
+        }
+    })))
 }
 
 /// Get CPU metrics endpoint handler
@@ -245,7 +268,7 @@ pub async fn get_system_info(
 /// use axum::Router;
 /// 
 /// let cors_layer = configure_cors();
-/// let app = Router::new().layer(cors_layer);
+/// let app: Router = Router::new().layer(cors_layer);
 /// ```
 pub fn configure_cors() -> tower_http::cors::CorsLayer {
     use tower_http::cors::{Any, CorsLayer};

@@ -111,8 +111,8 @@ export const useSystemMetrics = (
   });
 
   // Refs for managing intervals and preventing stale closures
-  const pollingIntervalRef = useRef<number | null>(null);
-  const retryTimeoutRef = useRef<number | null>(null);
+  const pollingIntervalRef = useRef<any>(null);
+  const retryTimeoutRef = useRef<any>(null);
   const isUnmountedRef = useRef(false);
 
   // Reset unmounted flag on mount and when bridge changes

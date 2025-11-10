@@ -11,11 +11,11 @@ import { ThemeConfig } from '../../../styles/themes';
  */
 export const DiskContainer = styled.div<{ theme: ThemeConfig }>`
   position: relative;
-  padding: 20px;
+  padding: var(--spacing-v2-cardPadding, 14px);
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(1px);
-  margin: 8px 0;
+  margin: var(--spacing-v2-small, 6px) 0;
 
   /* Scanline overlay effect */
   &::before {
@@ -77,7 +77,7 @@ export const DiskHeader = styled.h2<{ theme: ThemeConfig }>`
 export const DiskList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--spacing-v2-medium, 12px);
   position: relative;
   z-index: 2;
 `;
@@ -86,7 +86,7 @@ export const DiskList = styled.div`
  * Individual Disk Item with Interactive Effects
  */
 export const DiskItem = styled.div<{ theme: ThemeConfig }>`
-  padding: 16px;
+  padding: var(--spacing-v2-medium, 12px);
   border: 1px solid ${props => props.theme.colors.secondary};
   background: rgba(0, 0, 0, 0.4);
   transition: all 0.2s ease-in-out;
@@ -132,9 +132,9 @@ export const DiskInfo = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: var(--spacing-v2-medium, 12px);
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--spacing-v2-small, 6px);
 `;
 
 /**
@@ -247,8 +247,8 @@ export const DiskUsageFill = styled.div<{
 export const DiskStats = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--spacing-v2-medium, 12px);
+  margin-bottom: var(--spacing-v2-medium, 12px);
 `;
 
 /**
@@ -258,7 +258,7 @@ export const DiskStatItem = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--spacing-v2-small, 6px) / 1.5);
 `;
 
 /**
@@ -382,29 +382,29 @@ export const DiskResponsiveContainer = styled.div`
 
     ${DiskStats} {
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: var(--spacing-v2-small, 6px);
     }
 
     ${DiskIOStats} {
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: calc(var(--spacing-v2-small, 6px) / 1.5);
     }
   }
 
   @media (max-width: 480px) {
     ${DiskContainer} {
-      padding: 12px;
-      margin: 4px 0;
+      padding: var(--spacing-v2-medium, 12px);
+      margin: calc(var(--spacing-v2-small, 6px) / 1.5) 0;
     }
 
     ${DiskItem} {
-      padding: 12px;
+      padding: var(--spacing-v2-medium, 12px);
     }
 
     ${DiskStats} {
       grid-template-columns: 1fr;
-      gap: 6px;
+      gap: var(--spacing-v2-small, 6px);
     }
 
     ${DiskStatItem} {

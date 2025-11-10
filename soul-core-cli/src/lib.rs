@@ -41,22 +41,22 @@ pub mod utils;
 #[cfg(target_arch = "wasm32")]
 use metrics::{cpu, disk, gpu, memory, network};
 
-// Test modules - only included during testing
-#[cfg(test)]
+// Test modules - only included during testing and for non-WASM targets
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_percentage_fix;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_disk_percentage_fix;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_display_consistency;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_csv_generation;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_cpu_percentage_unit;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_disk_percentage_unit;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_display_integration;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod test_output_format_consistency;
 
 // Re-export core types for library users

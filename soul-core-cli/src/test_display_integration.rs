@@ -84,7 +84,11 @@ mod tests {
                 library_version: "1.0.0".to_string(),
                 platform: "macOS".to_string(),
                 collection_interval_ms: Some(1000),
+                server_version: None,
+                data_freshness_ms: None,
             },
+            #[cfg(not(target_arch = "wasm32"))]
+            processes: None,
         }
     }
 

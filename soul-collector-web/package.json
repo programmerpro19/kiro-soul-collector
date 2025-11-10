@@ -27,6 +27,8 @@
     "build": "npm run build:wasm:optimized && npm run build:bridge && npm run build:ui",
     "build:parallel": "npx concurrently \"npm run build:wasm:optimized\" \"npm run build:bridge\" && npm run build:ui",
     "build:server": "npm run build && npm run copy:server",
+    "build:production": "bash scripts/build-production.sh",
+    "build:v2": "npm run build:production",
     "copy:server": "bash scripts/copy-to-server.sh",
     "dev:wasm": "npm run build:wasm:dev",
     "dev:bridge": "npx npm run dev --workspace=wasm-bridge",
@@ -44,6 +46,9 @@
     "test": "npx npm run test --workspace=wasm-bridge && npx npm run test --workspace=ui",
     "test:cli": "cd ../soul-core-cli && cargo test",
     "test:all": "npm run test:cli && npm run test",
+    "test:v2": "npm run test && bash scripts/test-v2-deployment.sh",
+    "test:deployment": "bash scripts/test-deployment.sh",
+    "test:v2-deployment": "bash scripts/test-v2-deployment.sh",
     "prebuild": "npm run clean:wasm",
     "predev": "npm run clean:wasm",
     "prepublishOnly": "npm run build && npm run test:all",
@@ -58,7 +63,7 @@
     "ci:test": "npm run test:all"
   },
   "devDependencies": {
-    "concurrently": "8.2.0"
+    "concurrently": "^8.2.0"
   },
   "engines": {
     "node": ">=18.17.0",

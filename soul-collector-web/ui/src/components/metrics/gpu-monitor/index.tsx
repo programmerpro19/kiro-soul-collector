@@ -10,3 +10,10 @@ export type {
   GpuError,
   GpuMonitorProps,
 } from './gpu-monitor';
+
+export { EnhancedGpuMonitor } from './enhanced-gpu-monitor';
+export type {
+  EnhancedGpuData,
+  EnhancedGpuMonitorProps,
+  GpuDisplayConfig,
+} from './enhanced-gpu-monitor';

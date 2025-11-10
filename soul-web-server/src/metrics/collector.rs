@@ -6,6 +6,8 @@ use std::time::Duration;
 use tokio::sync::RwLock;
 use tokio_util::sync::CancellationToken;
 
+use crate::metrics::MetricsBroadcaster;
+
 // Re-export SystemMetrics from soul-core
 pub use soul_core::metrics::SystemMetrics;
 
@@ -23,6 +25,8 @@ pub struct MetricsCollector {
     cache: Arc<RwLock<SystemMetrics>>,
     /// Cancellation token for graceful shutdown
     shutdown: CancellationToken,
+    /// Optional broadcaster for WebSocket clients
+    broadcaster: Option<Arc<MetricsBroadcaster>>,
 }
 
 impl MetricsCollector {
@@ -48,6 +52,8 @@ impl MetricsCollector {
                 library_version: env!("CARGO_PKG_VERSION").to_string(),
                 platform: std::env::consts::OS.to_string(),
                 collection_interval_ms: Some(interval.as_millis() as u32),
+                server_version: Some(env!("CARGO_PKG_VERSION").to_string()),
+                data_freshness_ms: Some(0),
             },
             cpu_usage: vec![],
             memory: soul_core::metrics::MemoryMetrics {
@@ -77,12 +83,71 @@ impl MetricsCollector {
                 temperature: None,
                 battery_level: None,
             },
+            processes: Some(Vec::new()),
         };
 
         Self {
             interval,
             cache: Arc::new(RwLock::new(initial_metrics)),
             shutdown: CancellationToken::new(),
+            broadcaster: None,
+        }
+    }
+
+    /// Create a new metrics collector with broadcaster support
+    /// 
+    /// # Arguments
+    /// * `interval` - How often to collect metrics
+    /// * `broadcaster` - Optional broadcaster for WebSocket clients
+    pub fn with_broadcaster(interval: Duration, broadcaster: Arc<MetricsBroadcaster>) -> Self {
+        // Initialize with empty metrics (will be populated on first collection)
+        let initial_metrics = SystemMetrics {
+            timestamp: 0,
+            metadata: soul_core::metrics::MetricsMetadata {
+                collection_time_ms: 0.0,
+                metrics_count: 0,
+                library_version: env!("CARGO_PKG_VERSION").to_string(),
+                platform: std::env::consts::OS.to_string(),
+                collection_interval_ms: Some(interval.as_millis() as u32),
+                server_version: Some(env!("CARGO_PKG_VERSION").to_string()),
+                data_freshness_ms: Some(0),
+            },
+            cpu_usage: vec![],
+            memory: soul_core::metrics::MemoryMetrics {
+                total: 0,
+                used: 0,
+                available: 0,
+                free: 0,
+                swap_total: 0,
+                swap_used: 0,
+                swap_free: 0,
+                usage_percentage: 0.0,
+            },
+            disk: vec![],
+            network: vec![],
+            gpu: None,
+            system_info: soul_core::metrics::SystemInfo {
+                os_name: String::new(),
+                os_version: String::new(),
+                kernel_version: String::new(),
+                hostname: String::new(),
+                uptime: 0,
+                boot_time: 0,
+                cpu_count: 0,
+                cpu_arch: String::new(),
+                process_count: 0,
+                load_average: None,
+                temperature: None,
+                battery_level: None,
+            },
+            processes: Some(Vec::new()),
+        };
+
+        Self {
+            interval,
+            cache: Arc::new(RwLock::new(initial_metrics)),
+            shutdown: CancellationToken::new(),
+            broadcaster: Some(broadcaster),
         }
     }
 
@@ -124,6 +189,7 @@ impl MetricsCollector {
         let interval = self.interval;
         let cache = Arc::clone(&self.cache);
         let shutdown = self.shutdown.clone();
+        let broadcaster = self.broadcaster.clone();
 
         tokio::spawn(async move {
             let mut interval_timer = tokio::time::interval(interval);
@@ -133,19 +199,45 @@ impl MetricsCollector {
                     _ = interval_timer.tick() => {
                         // Collect metrics
                         match Self::collect_metrics_static().await {
-                            Ok(metrics) => {
-                                // Update cache
-                                let mut cache_guard = cache.write().await;
-                                *cache_guard = metrics;
+                            Ok(mut metrics) => {
+                                // Add server metadata
+                                metrics.metadata.server_version = Some(env!("CARGO_PKG_VERSION").to_string());
+                                metrics.metadata.data_freshness_ms = Some(0); // Fresh data
                                 
-                                tracing::debug!(
-                                    "Metrics collected successfully ({}ms)",
-                                    cache_guard.metadata.collection_time_ms
-                                );
+                                // Update cache
+                                {
+                                    let mut cache_guard = cache.write().await;
+                                    *cache_guard = metrics.clone();
+                                }
+                                
+                                // Broadcast to WebSocket clients if broadcaster is available
+                                if let Some(ref broadcaster) = broadcaster {
+                                    let sent_count = broadcaster.broadcast(&metrics).await;
+                                    if sent_count > 0 {
+                                        tracing::debug!(
+                                            "Broadcast metrics to {} clients ({}ms collection time)",
+                                            sent_count,
+                                            metrics.metadata.collection_time_ms
+                                        );
+                                    }
+                                } else {
+                                    tracing::debug!(
+                                        "Metrics collected successfully ({}ms)",
+                                        metrics.metadata.collection_time_ms
+                                    );
+                                }
                             }
                             Err(e) => {
                                 // Log error but continue collecting
                                 tracing::error!("Failed to collect metrics: {}", e);
+                                
+                                // Broadcast error to clients if broadcaster is available
+                                if let Some(ref broadcaster) = broadcaster {
+                                    broadcaster.broadcast_error(
+                                        format!("Failed to collect metrics: {}", e),
+                                        "METRICS_COLLECTION_ERROR"
+                                    ).await;
+                                }
                             }
                         }
                     }
@@ -217,7 +309,7 @@ impl MetricsCollector {
         // Run the blocking metrics collection in a separate thread pool
         // to avoid blocking the async runtime
         tokio::task::spawn_blocking(|| {
-            soul_core::metrics::collect_system_metrics()
+            soul_core::metrics::collect_system_metrics_with_processes()
                 .map_err(|e| ServerError::metrics(format!("Failed to collect metrics: {}", e)))
         })
         .await

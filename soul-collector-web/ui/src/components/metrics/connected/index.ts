@@ -16,8 +16,20 @@ export type { ConnectedDiskMonitorProps } from './ConnectedDiskMonitor';
 export { ConnectedNetworkDisplay } from './ConnectedNetworkDisplay';
 export type { ConnectedNetworkDisplayProps } from './ConnectedNetworkDisplay';
 
+export { ConnectedActiveNetworkDisplay } from './ConnectedActiveNetworkDisplay';
+export type { ConnectedActiveNetworkDisplayProps } from './ConnectedActiveNetworkDisplay';
+
+export { ConnectedActiveNetworkDisplayBackend } from './ConnectedActiveNetworkDisplayBackend';
+export type { ConnectedActiveNetworkDisplayBackendProps } from './ConnectedActiveNetworkDisplayBackend';
+
 export { ConnectedGpuMonitor } from './ConnectedGpuMonitor';
 export type { ConnectedGpuMonitorProps } from './ConnectedGpuMonitor';
+
+export { ConnectedEnhancedGpuMonitor } from './ConnectedEnhancedGpuMonitor';
+export type { ConnectedEnhancedGpuMonitorProps } from './ConnectedEnhancedGpuMonitor';
+
+export { ConnectedEnhancedGpuMonitorBackend } from './ConnectedEnhancedGpuMonitorBackend';
+export type { ConnectedEnhancedGpuMonitorBackendProps } from './ConnectedEnhancedGpuMonitorBackend';
 
 export { ConnectedSystemInfo } from './ConnectedSystemInfo';
 export type { ConnectedSystemInfoProps } from './ConnectedSystemInfo';

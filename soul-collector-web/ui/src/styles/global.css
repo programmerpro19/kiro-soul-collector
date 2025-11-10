@@ -34,6 +34,20 @@
   --breakpoint-desktop: 1024px;
   --breakpoint-wide: 1440px;
   
+  /* V1 Spacing (Original) */
+  --spacing-v1-small: 8px;
+  --spacing-v1-medium: 16px;
+  --spacing-v1-large: 24px;
+  --spacing-v1-componentGap: 16px;
+  --spacing-v1-cardPadding: 20px;
+  
+  /* V2 Compact Spacing (25-30% reduction) */
+  --spacing-v2-small: 6px;
+  --spacing-v2-medium: 12px;
+  --spacing-v2-large: 18px;
+  --spacing-v2-componentGap: 12px;
+  --spacing-v2-cardPadding: 14px;
+  
   /* Responsive Spacing - Mobile */
   --spacing-mobile-xs: 4px;
   --spacing-mobile-sm: 8px;

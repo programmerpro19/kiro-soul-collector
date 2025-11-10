@@ -36,6 +36,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_in_place_renderer_creation() {
         let renderer = InPlaceRenderer::new();
         match renderer {
@@ -47,6 +48,13 @@ mod tests {
                 // This is acceptable for the test
             }
         }
+    }
+
+    #[test]
+    #[cfg(target_arch = "wasm32")]
+    fn test_in_place_renderer_creation_wasm() {
+        let renderer = InPlaceRenderer::new();
+        assert!(!renderer.is_initialized());
     }
 
     #[test]
