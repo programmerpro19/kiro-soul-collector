@@ -791,6 +791,16 @@ cd soul-core-cli && cargo build --release
 cd ../soul-collector-web && npm run build:wasm
 ```
 
+#### Manual Testing & Verification
+
+For comprehensive manual testing and verification:
+
+1. **Use the Manual Test Verification Hook**: Available in Kiro IDE
+2. **Create Verification Reports**: Use timestamp naming convention
+   - **Format**: `MANUAL_TEST_YYYY_MM_DD_HH_mm_ss.md`
+   - **Example**: `MANUAL_TEST_2025_11_09_20_07_10.md`
+3. **Include**: CLI testing, web interface screenshots, network accessibility, component validation
+
 ### 📊 Performance Validation
 
 **System Performance (Measured & Optimized):**

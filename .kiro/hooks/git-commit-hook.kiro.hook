@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "name": "Git Commit",
+  "name": "Git Commit & Push",
   "description": "Automatically adds all files (changed and staged), analyzes git diff to generate meaningful conventional commit messages, and commits changes locally without pushing to remote repository",
   "version": "1",
   "when": {

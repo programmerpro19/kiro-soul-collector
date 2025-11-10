@@ -324,6 +324,14 @@ npm run dev
 # Open http://localhost:5173
 ```
 
+#### Manual Test Reports
+
+When conducting comprehensive manual testing, create verification reports using the timestamp naming convention:
+
+- **Format**: `MANUAL_TEST_YYYY_MM_DD_HH_mm_ss.md`
+- **Example**: `MANUAL_TEST_2025_11_09_20_07_10.md`
+- **Content**: Include CLI testing results, web interface screenshots, network accessibility verification, and component functionality validation
+
 ## Contributing
 
 When adding new tests:

@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Manual Test Verification",
+  "description": "Manually verify all components by testing CLI functionality through terminal commands and web components by starting the server and taking screenshots with Chrome DevTools to validate all web app page functionality",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "I need you to manually verify all components in this project. For CLI components (soul-core-cli), test them using terminal commands and validate their functionality. For web components (soul-collector-web and soul-web-server), start the development server and take screenshots using Chrome DevTools to verify all web app pages and functionality work correctly. Document any issues found and provide verification screenshots for each major component and page. Create a comprehensive verification report and save it as MANUAL_TEST_YYYY_MM_DD_HH_mm_ss.md with the current timestamp."
+  }
+}
