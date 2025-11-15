@@ -257,10 +257,12 @@ mod tests {
 
         // Verify that each process has valid data
         for process in &processes {
-            assert!(process.pid > 0, "Process PID should be positive");
+            // PID is u32, so it's always non-negative by type definition
+            // On Windows, PID 0 is the System Idle Process, which is valid
+            // On Unix systems, PID 0 is the kernel scheduler
             assert!(!process.name.is_empty(), "Process name should not be empty");
             assert!(process.cpu_usage >= 0.0, "CPU usage should not be negative");
-            // assert!(process.memory_usage >= 0, "Memory usage should not be negative"); // Removed useless comparison - u64 is always non-negative
+            // memory_usage is u64, so it's always non-negative by type definition
         }
     }
 
