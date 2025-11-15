@@ -134,6 +134,8 @@ jobs:
           npm ci
           npm ci --workspace=wasm-bridge
           npm ci --workspace=ui
+          # Force install optional dependencies for Rollup
+          npm install --no-save --force @rollup/rollup-linux-x64-gnu || true
         working-directory: soul-collector-web
 
       - name: Build WASM
