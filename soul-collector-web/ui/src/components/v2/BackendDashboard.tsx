@@ -10,7 +10,7 @@ import { useBackendMetrics } from '../../hooks/useBackendMetrics';
 import { CRTHeading, CRTSubheading } from '../../styles/styled-components';
 import { EnhancedConnectionStatus } from '../connection';
 import { V2Layout, V2ModeNavigation } from '../layout';
-import { ThemeSwitcher, useTheme } from '../themes';
+import { ThemeSwitcher } from '../themes';
 import { EnhancedBackendDashboard } from './EnhancedBackendDashboard';
 
 // Header Content Component
@@ -28,7 +28,7 @@ const HeaderContent: React.FC = () => (
  * Uses the new V2 layout system to prevent UI element overlap
  */
 export const BackendDashboardV2: React.FC = () => {
-  const { themeConfig } = useTheme();
+  // const { themeConfig } = useTheme();
   const { isConnected, isConnecting, isFailed, error, lastUpdate } =
     useBackendMetrics({
       autoConnect: true, // Enable auto-connect for v2

@@ -7,7 +7,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  createRealTimeNetworkFilter,
   DEFAULT_NETWORK_FILTER_CONFIG,
   getNetworkInterfaceStats,
   transformAndFilterBackendNetworkData,
@@ -93,10 +92,10 @@ export const ActiveNetworkDisplay: React.FC<ActiveNetworkDisplayProps> = ({
   const [showAllInterfaces, setShowAllInterfaces] = useState(false);
 
   // Create real-time filter function
-  const realTimeFilter = useMemo(
-    () => createRealTimeNetworkFilter(localFilterConfig),
-    [localFilterConfig]
-  );
+  // const realTimeFilter = useMemo(
+  //   () => createRealTimeNetworkFilter(localFilterConfig),
+  //   [localFilterConfig]
+  // );
 
   /**
    * Transform and filter network data based on data source

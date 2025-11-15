@@ -321,7 +321,7 @@ describe.skip('useTopProcesses', () => {
         expect(result.current.processes.length).toBeGreaterThan(0);
       });
 
-      const initialProcessCount = result.current.processes.length;
+      // const initialProcessCount = result.current.processes.length;
 
       // Update metrics
       const updatedMetrics = {

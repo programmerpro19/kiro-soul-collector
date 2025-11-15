@@ -371,7 +371,7 @@ describe.skip('Layout Visual Regression Tests', () => {
       );
 
       const element = screen.getByTestId('crt-element');
-      const style = getComputedStyle(element);
+      // const style = getComputedStyle(element);
       const pseudoStyle = getComputedStyle(element, '::before');
 
       // Should have scanline overlay

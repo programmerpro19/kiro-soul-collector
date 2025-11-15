@@ -281,8 +281,8 @@ export const EnhancedBackendDashboard: React.FC<
   const {
     processes,
     isLoading: processesLoading,
-    error: processesError,
-    totalProcessCount,
+    // error: processesError,
+    // totalProcessCount,
   } = useTopProcesses({
     maxProcesses,
     refreshInterval: 2000,
