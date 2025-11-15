@@ -52,9 +52,9 @@ impl From<std::time::SystemTimeError> for SoulCollectorError {
 impl From<SoulCollectorError> for wasm_bindgen::JsValue {
     fn from(error: SoulCollectorError) -> Self {
         use js_sys::Object;
-        
+
         let error_obj = Object::new();
-        
+
         let (error_type, message) = match error {
             SoulCollectorError::SystemMetricsError(msg) => ("SystemMetricsError", msg),
             SoulCollectorError::SerializationError(msg) => ("SerializationError", msg),
@@ -65,10 +65,10 @@ impl From<SoulCollectorError> for wasm_bindgen::JsValue {
             SoulCollectorError::SystemTimeError(e) => ("SystemMetricsError", e.to_string()),
             SoulCollectorError::InvalidConfiguration(msg) => ("InvalidConfiguration", msg),
         };
-        
+
         js_sys::Reflect::set(&error_obj, &"type".into(), &error_type.into()).unwrap();
         js_sys::Reflect::set(&error_obj, &"message".into(), &message.into()).unwrap();
-        
+
         error_obj.into()
     }
 }
@@ -80,7 +80,10 @@ mod tests {
     #[test]
     fn test_error_creation() {
         let error = SoulCollectorError::SystemMetricsError("Test error".to_string());
-        assert_eq!(error.to_string(), "System metrics collection error: Test error");
+        assert_eq!(
+            error.to_string(),
+            "System metrics collection error: Test error"
+        );
     }
 
     #[test]
@@ -109,7 +112,10 @@ mod tests {
         for error in errors {
             let error_string = error.to_string();
             assert!(!error_string.is_empty(), "Error string should not be empty");
-            assert!(error_string.contains("error"), "Error string should contain 'error'");
+            assert!(
+                error_string.contains("error"),
+                "Error string should contain 'error'"
+            );
         }
     }
 }

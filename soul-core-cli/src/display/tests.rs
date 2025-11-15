@@ -3,8 +3,12 @@
 //! These tests verify that the display module compiles correctly in different contexts
 
 #[cfg(test)]
-mod tests {
-    use crate::display::{DisplayError, DisplayConfig, DisplayMode, DisplayManager, TerminalCapabilities, TerminalController, InPlaceRenderer, ScreenBuffer, DisplayRenderer, TerminalControl, ScreenBufferManager};
+mod display_tests {
+    use crate::display::{
+        DisplayConfig, DisplayError, DisplayManager, DisplayMode, DisplayRenderer, InPlaceRenderer,
+        ScreenBuffer, ScreenBufferManager, TerminalCapabilities, TerminalControl,
+        TerminalController,
+    };
 
     #[test]
     fn test_display_error_creation() {
@@ -69,10 +73,10 @@ mod tests {
     fn test_wasm_display_operations_fail_gracefully() {
         let config = DisplayConfig::default();
         let mut manager = DisplayManager::new(config).unwrap();
-        
+
         // These should fail gracefully with appropriate error messages
         assert!(manager.initialize().is_err());
-        
+
         let mut controller = TerminalController::new().unwrap();
         assert!(controller.move_cursor_to(0, 0).is_err());
         assert!(controller.clear_screen().is_err());
@@ -85,7 +89,7 @@ mod tests {
         // Terminal controller should be created successfully
         let controller = TerminalController::new();
         assert!(controller.is_ok());
-        
+
         // Operations may succeed or fail depending on terminal environment
         // but should not panic
         if let Ok(controller) = controller {

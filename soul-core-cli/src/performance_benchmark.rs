@@ -6,8 +6,8 @@
 
 use crate::metrics::collect_system_metrics;
 use crate::SoulCollectorError;
-use std::time::Instant;
 use serde::{Deserialize, Serialize};
+use std::time::Instant;
 
 /// Performance benchmark results
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -61,17 +61,20 @@ pub struct PerformanceSummary {
 }
 
 /// Run comprehensive performance benchmarks
-pub fn run_performance_assessment(iterations: usize) -> Result<PerformanceAssessment, SoulCollectorError> {
+pub fn run_performance_assessment(
+    iterations: usize,
+) -> Result<PerformanceAssessment, SoulCollectorError> {
     println!("🔍 Starting comprehensive performance assessment...");
     println!("📊 Running {} iterations for each benchmark", iterations);
-    
+
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_err(|e| SoulCollectorError::SystemMetricsError(e.to_string()))?
         .as_millis() as u64;
 
-    let system_info = format!("{} {} - {} cores", 
-        std::env::consts::OS, 
+    let system_info = format!(
+        "{} {} - {} cores",
+        std::env::consts::OS,
         std::env::consts::ARCH,
         num_cpus::get()
     );
@@ -125,12 +128,14 @@ pub fn run_performance_assessment(iterations: usize) -> Result<PerformanceAssess
 }
 
 /// Benchmark full system metrics collection
-fn benchmark_full_metrics_collection(iterations: usize) -> Result<BenchmarkResults, SoulCollectorError> {
+fn benchmark_full_metrics_collection(
+    iterations: usize,
+) -> Result<BenchmarkResults, SoulCollectorError> {
     let mut times = Vec::with_capacity(iterations);
-    
+
     // Warm-up run
     let _ = collect_system_metrics()?;
-    
+
     for _ in 0..iterations {
         let start = Instant::now();
         let _metrics = collect_system_metrics()?;
@@ -138,16 +143,19 @@ fn benchmark_full_metrics_collection(iterations: usize) -> Result<BenchmarkResul
         times.push(elapsed.as_millis() as f64);
     }
 
-    Ok(calculate_benchmark_results("Full System Metrics Collection", times))
+    Ok(calculate_benchmark_results(
+        "Full System Metrics Collection",
+        times,
+    ))
 }
 
 /// Benchmark CPU metrics collection only
 fn benchmark_cpu_metrics(iterations: usize) -> Result<BenchmarkResults, SoulCollectorError> {
     let mut times = Vec::with_capacity(iterations);
-    
+
     // Warm-up run
     let _ = crate::metrics::cpu::collect_cpu_usage()?;
-    
+
     for _ in 0..iterations {
         let start = Instant::now();
         let _cpu_usage = crate::metrics::cpu::collect_cpu_usage()?;
@@ -161,10 +169,10 @@ fn benchmark_cpu_metrics(iterations: usize) -> Result<BenchmarkResults, SoulColl
 /// Benchmark disk metrics collection only
 fn benchmark_disk_metrics(iterations: usize) -> Result<BenchmarkResults, SoulCollectorError> {
     let mut times = Vec::with_capacity(iterations);
-    
+
     // Warm-up run
     let _ = crate::metrics::disk::collect_disk_metrics()?;
-    
+
     for _ in 0..iterations {
         let start = Instant::now();
         let _disk_metrics = crate::metrics::disk::collect_disk_metrics()?;
@@ -172,16 +180,19 @@ fn benchmark_disk_metrics(iterations: usize) -> Result<BenchmarkResults, SoulCol
         times.push(elapsed.as_millis() as f64);
     }
 
-    Ok(calculate_benchmark_results("Disk Metrics Collection", times))
+    Ok(calculate_benchmark_results(
+        "Disk Metrics Collection",
+        times,
+    ))
 }
 
 /// Benchmark memory metrics collection only
 fn benchmark_memory_metrics(iterations: usize) -> Result<BenchmarkResults, SoulCollectorError> {
     let mut times = Vec::with_capacity(iterations);
-    
+
     // Warm-up run
     let _ = crate::metrics::memory::collect_memory_metrics()?;
-    
+
     for _ in 0..iterations {
         let start = Instant::now();
         let _memory_metrics = crate::metrics::memory::collect_memory_metrics()?;
@@ -189,13 +200,18 @@ fn benchmark_memory_metrics(iterations: usize) -> Result<BenchmarkResults, SoulC
         times.push(elapsed.as_millis() as f64);
     }
 
-    Ok(calculate_benchmark_results("Memory Metrics Collection", times))
+    Ok(calculate_benchmark_results(
+        "Memory Metrics Collection",
+        times,
+    ))
 }
 
 /// Benchmark percentage calculation operations
-fn benchmark_percentage_calculations(iterations: usize) -> Result<BenchmarkResults, SoulCollectorError> {
+fn benchmark_percentage_calculations(
+    iterations: usize,
+) -> Result<BenchmarkResults, SoulCollectorError> {
     let mut times = Vec::with_capacity(iterations);
-    
+
     // Test data for percentage calculations
     let test_values = vec![
         (319_100_000_000u64, 460_400_000_000u64), // Disk usage example
@@ -203,29 +219,32 @@ fn benchmark_percentage_calculations(iterations: usize) -> Result<BenchmarkResul
         (75u64, 100u64),                          // CPU usage example
         (1_500_000_000u64, 2_000_000_000u64),     // Network usage example
     ];
-    
+
     for _ in 0..iterations {
         let start = Instant::now();
-        
+
         // Perform multiple percentage calculations
         for (used, total) in &test_values {
             let _percentage = crate::utils::percentage::calculate_percentage_u64(*used, *total);
         }
-        
+
         let elapsed = start.elapsed();
         times.push(elapsed.as_nanos() as f64 / 1_000_000.0); // Convert to milliseconds
     }
 
-    Ok(calculate_benchmark_results("Percentage Calculations", times))
+    Ok(calculate_benchmark_results(
+        "Percentage Calculations",
+        times,
+    ))
 }
 
 /// Benchmark JSON serialization performance
 fn benchmark_serialization(iterations: usize) -> Result<BenchmarkResults, SoulCollectorError> {
     let mut times = Vec::with_capacity(iterations);
-    
+
     // Get sample metrics for serialization
     let sample_metrics = collect_system_metrics()?;
-    
+
     for _ in 0..iterations {
         let start = Instant::now();
         let _json = serde_json::to_string(&sample_metrics)
@@ -244,13 +263,15 @@ fn calculate_benchmark_results(test_name: &str, times: Vec<f64>) -> BenchmarkRes
     let avg_time_ms = total_time_ms / iterations as f64;
     let min_time_ms = times.iter().fold(f64::INFINITY, |a, &b| a.min(b));
     let max_time_ms = times.iter().fold(0.0f64, |a, &b| a.max(b));
-    
+
     // Calculate standard deviation
-    let variance: f64 = times.iter()
+    let variance: f64 = times
+        .iter()
         .map(|&x| (x - avg_time_ms).powi(2))
-        .sum::<f64>() / iterations as f64;
+        .sum::<f64>()
+        / iterations as f64;
     let std_dev_ms = variance.sqrt();
-    
+
     let ops_per_second = if avg_time_ms > 0.0 {
         1000.0 / avg_time_ms
     } else {
@@ -272,35 +293,49 @@ fn calculate_benchmark_results(test_name: &str, times: Vec<f64>) -> BenchmarkRes
 
 /// Calculate overall performance summary
 fn calculate_performance_summary(benchmarks: &[BenchmarkResults]) -> PerformanceSummary {
-    let avg_collection_time_ms = benchmarks.iter()
+    let avg_collection_time_ms = benchmarks
+        .iter()
         .find(|b| b.test_name == "Full System Metrics Collection")
         .map(|b| b.avg_time_ms)
         .unwrap_or(0.0);
 
     // Performance regression threshold: 10% increase in collection time
     let regression_threshold_ms = avg_collection_time_ms * 0.1;
-    
+
     // For now, we'll consider performance acceptable if collection time is under 100ms
     let performance_acceptable = avg_collection_time_ms < 100.0;
-    
+
     let mut recommendations = Vec::new();
-    
+
     if avg_collection_time_ms > 50.0 {
-        recommendations.push("Consider optimizing system metrics collection - average time exceeds 50ms".to_string());
+        recommendations.push(
+            "Consider optimizing system metrics collection - average time exceeds 50ms".to_string(),
+        );
     }
-    
-    if let Some(cpu_benchmark) = benchmarks.iter().find(|b| b.test_name == "CPU Metrics Collection") {
+
+    if let Some(cpu_benchmark) = benchmarks
+        .iter()
+        .find(|b| b.test_name == "CPU Metrics Collection")
+    {
         if cpu_benchmark.avg_time_ms > 20.0 {
-            recommendations.push("CPU metrics collection is slow - consider optimizing sysinfo usage".to_string());
+            recommendations.push(
+                "CPU metrics collection is slow - consider optimizing sysinfo usage".to_string(),
+            );
         }
     }
-    
-    if let Some(disk_benchmark) = benchmarks.iter().find(|b| b.test_name == "Disk Metrics Collection") {
+
+    if let Some(disk_benchmark) = benchmarks
+        .iter()
+        .find(|b| b.test_name == "Disk Metrics Collection")
+    {
         if disk_benchmark.avg_time_ms > 30.0 {
-            recommendations.push("Disk metrics collection is slow - consider caching or reducing refresh frequency".to_string());
+            recommendations.push(
+                "Disk metrics collection is slow - consider caching or reducing refresh frequency"
+                    .to_string(),
+            );
         }
     }
-    
+
     if recommendations.is_empty() {
         recommendations.push("Performance is within acceptable limits".to_string());
     }
@@ -328,7 +363,10 @@ fn print_performance_summary(assessment: &PerformanceAssessment) {
         println!("🔹 {}", benchmark.test_name);
         println!("   Iterations: {}", benchmark.iterations);
         println!("   Average: {:.2}ms", benchmark.avg_time_ms);
-        println!("   Min/Max: {:.2}ms / {:.2}ms", benchmark.min_time_ms, benchmark.max_time_ms);
+        println!(
+            "   Min/Max: {:.2}ms / {:.2}ms",
+            benchmark.min_time_ms, benchmark.max_time_ms
+        );
         println!("   Std Dev: {:.2}ms", benchmark.std_dev_ms);
         println!("   Ops/sec: {:.1}", benchmark.ops_per_second);
         println!();
@@ -336,15 +374,27 @@ fn print_performance_summary(assessment: &PerformanceAssessment) {
 
     println!("🎯 PERFORMANCE SUMMARY:");
     println!("─────────────────────");
-    println!("   Average Collection Time: {:.2}ms", assessment.summary.avg_collection_time_ms);
-    println!("   Regression Threshold: {:.2}ms", assessment.summary.regression_threshold_ms);
-    println!("   Performance Acceptable: {}", 
-        if assessment.summary.performance_acceptable { "✅ YES" } else { "❌ NO" });
-    
+    println!(
+        "   Average Collection Time: {:.2}ms",
+        assessment.summary.avg_collection_time_ms
+    );
+    println!(
+        "   Regression Threshold: {:.2}ms",
+        assessment.summary.regression_threshold_ms
+    );
+    println!(
+        "   Performance Acceptable: {}",
+        if assessment.summary.performance_acceptable {
+            "✅ YES"
+        } else {
+            "❌ NO"
+        }
+    );
+
     if let Some(impact) = assessment.summary.performance_impact_percent {
         println!("   Performance Impact: {:.1}%", impact);
     }
-    
+
     println!();
     println!("💡 RECOMMENDATIONS:");
     println!("─────────────────");
@@ -360,18 +410,20 @@ pub fn compare_performance_assessments(
     after: &PerformanceAssessment,
 ) -> PerformanceComparison {
     let mut comparisons = Vec::new();
-    
+
     for before_bench in &before.benchmarks {
-        if let Some(after_bench) = after.benchmarks.iter()
-            .find(|b| b.test_name == before_bench.test_name) {
-            
+        if let Some(after_bench) = after
+            .benchmarks
+            .iter()
+            .find(|b| b.test_name == before_bench.test_name)
+        {
             let time_diff_ms = after_bench.avg_time_ms - before_bench.avg_time_ms;
             let percent_change = if before_bench.avg_time_ms > 0.0 {
                 (time_diff_ms / before_bench.avg_time_ms) * 100.0
             } else {
                 0.0
             };
-            
+
             comparisons.push(BenchmarkComparison {
                 test_name: before_bench.test_name.clone(),
                 before_avg_ms: before_bench.avg_time_ms,
@@ -382,12 +434,13 @@ pub fn compare_performance_assessments(
             });
         }
     }
-    
-    let overall_impact = comparisons.iter()
+
+    let overall_impact = comparisons
+        .iter()
         .find(|c| c.test_name == "Full System Metrics Collection")
         .map(|c| c.percent_change)
         .unwrap_or(0.0);
-    
+
     PerformanceComparison {
         before_timestamp: before.timestamp,
         after_timestamp: after.timestamp,
@@ -425,9 +478,9 @@ pub struct BenchmarkComparison {
 pub enum PerformanceImpact {
     SignificantImprovement, // > 20% faster
     Improvement,            // 5-20% faster
-    Neutral,               // -5% to +5%
-    Regression,            // 5-20% slower
-    SignificantRegression, // > 20% slower
+    Neutral,                // -5% to +5%
+    Regression,             // 5-20% slower
+    SignificantRegression,  // > 20% slower
 }
 
 fn classify_performance_impact(percent_change: f64) -> PerformanceImpact {
@@ -457,25 +510,30 @@ pub fn save_performance_assessment(
 ) -> Result<(), SoulCollectorError> {
     let json = serde_json::to_string_pretty(assessment)
         .map_err(|e| SoulCollectorError::SerializationError(e.to_string()))?;
-    
-    std::fs::write(filename, json)
-        .map_err(|e| SoulCollectorError::SystemMetricsError(
-            format!("Failed to write performance assessment: {}", e)
-        ))?;
-    
+
+    std::fs::write(filename, json).map_err(|e| {
+        SoulCollectorError::SystemMetricsError(format!(
+            "Failed to write performance assessment: {}",
+            e
+        ))
+    })?;
+
     println!("💾 Performance assessment saved to: {}", filename);
     Ok(())
 }
 
 /// Load performance assessment from JSON file
-pub fn load_performance_assessment(filename: &str) -> Result<PerformanceAssessment, SoulCollectorError> {
-    let json = std::fs::read_to_string(filename)
-        .map_err(|e| SoulCollectorError::SystemMetricsError(
-            format!("Failed to read performance assessment: {}", e)
-        ))?;
-    
-    serde_json::from_str(&json)
-        .map_err(|e| SoulCollectorError::SerializationError(e.to_string()))
+pub fn load_performance_assessment(
+    filename: &str,
+) -> Result<PerformanceAssessment, SoulCollectorError> {
+    let json = std::fs::read_to_string(filename).map_err(|e| {
+        SoulCollectorError::SystemMetricsError(format!(
+            "Failed to read performance assessment: {}",
+            e
+        ))
+    })?;
+
+    serde_json::from_str(&json).map_err(|e| SoulCollectorError::SerializationError(e.to_string()))
 }
 
 #[cfg(test)]
@@ -485,7 +543,7 @@ mod tests {
     #[test]
     fn test_performance_assessment() {
         let assessment = run_performance_assessment(5).unwrap();
-        
+
         assert!(!assessment.benchmarks.is_empty());
         assert!(assessment.summary.avg_collection_time_ms > 0.0);
         assert!(!assessment.summary.recommendations.is_empty());
@@ -495,7 +553,7 @@ mod tests {
     fn test_benchmark_calculation() {
         let times = vec![10.0, 12.0, 8.0, 15.0, 11.0];
         let results = calculate_benchmark_results("Test", times);
-        
+
         assert_eq!(results.iterations, 5);
         assert_eq!(results.avg_time_ms, 11.2);
         assert_eq!(results.min_time_ms, 8.0);
@@ -506,10 +564,25 @@ mod tests {
 
     #[test]
     fn test_performance_impact_classification() {
-        assert!(matches!(classify_performance_impact(-25.0), PerformanceImpact::SignificantImprovement));
-        assert!(matches!(classify_performance_impact(-10.0), PerformanceImpact::Improvement));
-        assert!(matches!(classify_performance_impact(2.0), PerformanceImpact::Neutral));
-        assert!(matches!(classify_performance_impact(10.0), PerformanceImpact::Regression));
-        assert!(matches!(classify_performance_impact(25.0), PerformanceImpact::SignificantRegression));
+        assert!(matches!(
+            classify_performance_impact(-25.0),
+            PerformanceImpact::SignificantImprovement
+        ));
+        assert!(matches!(
+            classify_performance_impact(-10.0),
+            PerformanceImpact::Improvement
+        ));
+        assert!(matches!(
+            classify_performance_impact(2.0),
+            PerformanceImpact::Neutral
+        ));
+        assert!(matches!(
+            classify_performance_impact(10.0),
+            PerformanceImpact::Regression
+        ));
+        assert!(matches!(
+            classify_performance_impact(25.0),
+            PerformanceImpact::SignificantRegression
+        ));
     }
 }

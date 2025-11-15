@@ -106,26 +106,30 @@ mod tests {
         let args = vec![
             "soul-collector",
             "monitor",
-            "--interval", "2000",
+            "--interval",
+            "2000",
             "--processes",
-            "--cpu-threshold", "85.0",
-            "--memory-threshold", "95.0",
-            "--disk-threshold", "98.0",
+            "--cpu-threshold",
+            "85.0",
+            "--memory-threshold",
+            "95.0",
+            "--disk-threshold",
+            "98.0",
         ];
 
         let cli = Cli::try_parse_from(args).unwrap();
-        
+
         assert!(!cli.verbose);
         assert!(matches!(cli.format, OutputFormat::Table));
         assert!(cli.output.is_none());
 
         match cli.command {
-            Commands::Monitor { 
-                interval, 
-                processes, 
-                cpu_threshold, 
-                memory_threshold, 
-                disk_threshold 
+            Commands::Monitor {
+                interval,
+                processes,
+                cpu_threshold,
+                memory_threshold,
+                disk_threshold,
             } => {
                 assert_eq!(interval, 2000);
                 assert!(processes);
@@ -139,9 +143,15 @@ mod tests {
 
     #[test]
     fn test_cli_parsing_snapshot() {
-        let args = vec!["soul-collector", "snapshot", "--format", "json", "--verbose"];
+        let args = vec![
+            "soul-collector",
+            "snapshot",
+            "--format",
+            "json",
+            "--verbose",
+        ];
         let cli = Cli::try_parse_from(args).unwrap();
-        
+
         assert!(cli.verbose);
         assert!(matches!(cli.format, OutputFormat::Json));
         assert!(matches!(cli.command, Commands::Snapshot));
@@ -149,9 +159,16 @@ mod tests {
 
     #[test]
     fn test_cli_parsing_info() {
-        let args = vec!["soul-collector", "info", "--output", "system-info.yaml", "--format", "yaml"];
+        let args = vec![
+            "soul-collector",
+            "info",
+            "--output",
+            "system-info.yaml",
+            "--format",
+            "yaml",
+        ];
         let cli = Cli::try_parse_from(args).unwrap();
-        
+
         assert_eq!(cli.output, Some("system-info.yaml".to_string()));
         assert!(matches!(cli.format, OutputFormat::Yaml));
         assert!(matches!(cli.command, Commands::Info));
@@ -161,18 +178,18 @@ mod tests {
     fn test_cli_parsing_defaults() {
         let args = vec!["soul-collector", "monitor"];
         let cli = Cli::try_parse_from(args).unwrap();
-        
+
         assert!(!cli.verbose);
         assert!(matches!(cli.format, OutputFormat::Table));
         assert!(cli.output.is_none());
 
         match cli.command {
-            Commands::Monitor { 
-                interval, 
-                processes, 
-                cpu_threshold, 
-                memory_threshold, 
-                disk_threshold 
+            Commands::Monitor {
+                interval,
+                processes,
+                cpu_threshold,
+                memory_threshold,
+                disk_threshold,
             } => {
                 assert_eq!(interval, 1000);
                 assert!(!processes);
@@ -205,7 +222,7 @@ mod tests {
         let mut cli = Cli::command();
         let help = cli.render_help();
         let help_str = help.to_string();
-        
+
         assert!(help_str.contains("soul-collector"));
         assert!(help_str.contains("monitor"));
         assert!(help_str.contains("snapshot"));
@@ -225,9 +242,21 @@ mod tests {
     #[test]
     fn test_global_flags_with_subcommands() {
         let test_cases = vec![
-            (vec!["soul-collector", "--verbose", "snapshot"], true, OutputFormat::Table),
-            (vec!["soul-collector", "--format", "json", "info"], false, OutputFormat::Json),
-            (vec!["soul-collector", "-v", "-f", "csv", "monitor"], true, OutputFormat::Csv),
+            (
+                vec!["soul-collector", "--verbose", "snapshot"],
+                true,
+                OutputFormat::Table,
+            ),
+            (
+                vec!["soul-collector", "--format", "json", "info"],
+                false,
+                OutputFormat::Json,
+            ),
+            (
+                vec!["soul-collector", "-v", "-f", "csv", "monitor"],
+                true,
+                OutputFormat::Csv,
+            ),
         ];
 
         for (args, expected_verbose, _expected_format) in test_cases {
@@ -242,7 +271,7 @@ mod tests {
         // Test minimum interval
         let args = vec!["soul-collector", "monitor", "--interval", "0"];
         let cli = Cli::try_parse_from(args).unwrap();
-        
+
         match cli.command {
             Commands::Monitor { interval, .. } => {
                 assert_eq!(interval, 0);
@@ -255,20 +284,24 @@ mod tests {
     #[test]
     fn test_threshold_values() {
         let args = vec![
-            "soul-collector", "monitor",
-            "--cpu-threshold", "0.0",
-            "--memory-threshold", "100.0",
-            "--disk-threshold", "50.5",
+            "soul-collector",
+            "monitor",
+            "--cpu-threshold",
+            "0.0",
+            "--memory-threshold",
+            "100.0",
+            "--disk-threshold",
+            "50.5",
         ];
-        
+
         let cli = Cli::try_parse_from(args).unwrap();
-        
+
         match cli.command {
-            Commands::Monitor { 
-                cpu_threshold, 
-                memory_threshold, 
-                disk_threshold, 
-                .. 
+            Commands::Monitor {
+                cpu_threshold,
+                memory_threshold,
+                disk_threshold,
+                ..
             } => {
                 assert_eq!(cpu_threshold, 0.0);
                 assert_eq!(memory_threshold, 100.0);

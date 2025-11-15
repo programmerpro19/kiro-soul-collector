@@ -60,51 +60,53 @@ static NETWORK_TRACKER: Mutex<Option<HashMap<String, NetworkTrafficSnapshot>>> =
 
 /// Calculate network traffic rates based on previous measurements
 #[cfg(not(target_arch = "wasm32"))]
-fn calculate_traffic_rates(
-    interface_name: &str,
-    current_rx: u64,
-    current_tx: u64,
-) -> (u64, u64) {
+fn calculate_traffic_rates(interface_name: &str, current_rx: u64, current_tx: u64) -> (u64, u64) {
     let mut tracker_guard = NETWORK_TRACKER.lock().unwrap();
-    
+
     // Initialize the tracker if it hasn't been initialized yet
     if tracker_guard.is_none() {
         *tracker_guard = Some(HashMap::new());
     }
-    
+
     let tracker = tracker_guard.as_mut().unwrap();
     let now = Instant::now();
-    
+
     if let Some(previous) = tracker.get(interface_name) {
         let time_diff = now.duration_since(previous.timestamp);
         let time_diff_secs = time_diff.as_secs_f64();
-        
+
         // Only calculate rates if we have a reasonable time difference (at least 100ms)
         if time_diff_secs >= 0.1 {
             let rx_diff = current_rx.saturating_sub(previous.bytes_received);
             let tx_diff = current_tx.saturating_sub(previous.bytes_transmitted);
-            
+
             let rx_rate = (rx_diff as f64 / time_diff_secs) as u64;
             let tx_rate = (tx_diff as f64 / time_diff_secs) as u64;
-            
+
             // Update the tracker with current values
-            tracker.insert(interface_name.to_string(), NetworkTrafficSnapshot {
-                bytes_received: current_rx,
-                bytes_transmitted: current_tx,
-                timestamp: now,
-            });
-            
+            tracker.insert(
+                interface_name.to_string(),
+                NetworkTrafficSnapshot {
+                    bytes_received: current_rx,
+                    bytes_transmitted: current_tx,
+                    timestamp: now,
+                },
+            );
+
             return (rx_rate, tx_rate);
         }
     }
-    
+
     // First measurement or time difference too small - store current values and return 0 rates
-    tracker.insert(interface_name.to_string(), NetworkTrafficSnapshot {
-        bytes_received: current_rx,
-        bytes_transmitted: current_tx,
-        timestamp: now,
-    });
-    
+    tracker.insert(
+        interface_name.to_string(),
+        NetworkTrafficSnapshot {
+            bytes_received: current_rx,
+            bytes_transmitted: current_tx,
+            timestamp: now,
+        },
+    );
+
     (0, 0)
 }
 
@@ -124,7 +126,7 @@ pub fn collect_network_metrics() -> Result<Vec<NetworkMetrics>, SoulCollectorErr
             }
         }
     }
-    
+
     #[cfg(target_os = "linux")]
     {
         match collect_network_metrics_linux() {
@@ -157,7 +159,7 @@ fn collect_network_metrics_sysinfo() -> Result<Vec<NetworkMetrics>, SoulCollecto
         let errors_transmitted = network.errors_on_transmitted();
 
         // Calculate traffic rates
-        let (bytes_received_per_sec, bytes_transmitted_per_sec) = 
+        let (bytes_received_per_sec, bytes_transmitted_per_sec) =
             calculate_traffic_rates(interface_name, bytes_received, bytes_transmitted);
 
         // Determine if interface is up using proper system call
@@ -192,38 +194,45 @@ fn collect_network_metrics_sysinfo() -> Result<Vec<NetworkMetrics>, SoulCollecto
 /// Collect network metrics on macOS using netstat
 #[cfg(target_os = "macos")]
 fn collect_network_metrics_macos() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
-    use std::process::Command;
     use std::collections::HashMap;
+    use std::process::Command;
 
     // Run netstat -i -b to get interface statistics
     let output = Command::new("netstat")
         .args(["-i", "-b"])
         .output()
-        .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to run netstat: {}", e)))?;
+        .map_err(|e| {
+            SoulCollectorError::SystemMetricsError(format!("Failed to run netstat: {}", e))
+        })?;
 
     let output_str = String::from_utf8_lossy(&output.stdout);
-    
+
     // Parse netstat output to extract interface statistics
     let mut interface_stats: HashMap<String, (u64, u64, u64, u64)> = HashMap::new();
-    
-    for line in output_str.lines().skip(1) { // Skip header
+
+    for line in output_str.lines().skip(1) {
+        // Skip header
         let fields: Vec<&str> = line.split_whitespace().collect();
         if fields.len() >= 10 {
             let interface_name = fields[0];
-            
+
             // Skip if interface name contains special characters (IPv6 entries, etc.)
             if interface_name.contains(':') || interface_name.contains('*') {
                 continue;
             }
-            
+
             // Parse bytes received and transmitted (fields 6 and 9)
-            if let (Ok(bytes_in), Ok(bytes_out)) = (fields[6].parse::<u64>(), fields[9].parse::<u64>()) {
+            if let (Ok(bytes_in), Ok(bytes_out)) =
+                (fields[6].parse::<u64>(), fields[9].parse::<u64>())
+            {
                 // Parse packets received and transmitted (fields 4 and 7)
                 let packets_in = fields[4].parse::<u64>().unwrap_or(0);
                 let packets_out = fields[7].parse::<u64>().unwrap_or(0);
-                
+
                 // Accumulate stats for interfaces that appear multiple times (IPv4/IPv6)
-                let entry = interface_stats.entry(interface_name.to_string()).or_insert((0, 0, 0, 0));
+                let entry = interface_stats
+                    .entry(interface_name.to_string())
+                    .or_insert((0, 0, 0, 0));
                 entry.0 += bytes_in;
                 entry.1 += bytes_out;
                 entry.2 += packets_in;
@@ -234,9 +243,13 @@ fn collect_network_metrics_macos() -> Result<Vec<NetworkMetrics>, SoulCollectorE
 
     let mut network_metrics = Vec::new();
 
-    for (interface_name, (bytes_received, bytes_transmitted, packets_received, packets_transmitted)) in interface_stats {
+    for (
+        interface_name,
+        (bytes_received, bytes_transmitted, packets_received, packets_transmitted),
+    ) in interface_stats
+    {
         // Calculate traffic rates
-        let (bytes_received_per_sec, bytes_transmitted_per_sec) = 
+        let (bytes_received_per_sec, bytes_transmitted_per_sec) =
             calculate_traffic_rates(&interface_name, bytes_received, bytes_transmitted);
 
         // Determine if interface is up
@@ -273,12 +286,14 @@ fn collect_network_metrics_macos() -> Result<Vec<NetworkMetrics>, SoulCollectorE
 fn collect_network_metrics_linux() -> Result<Vec<NetworkMetrics>, SoulCollectorError> {
     use std::fs;
 
-    let proc_net_dev = fs::read_to_string("/proc/net/dev")
-        .map_err(|e| SoulCollectorError::SystemMetricsError(format!("Failed to read /proc/net/dev: {}", e)))?;
+    let proc_net_dev = fs::read_to_string("/proc/net/dev").map_err(|e| {
+        SoulCollectorError::SystemMetricsError(format!("Failed to read /proc/net/dev: {}", e))
+    })?;
 
     let mut network_metrics = Vec::new();
 
-    for line in proc_net_dev.lines().skip(2) { // Skip header lines
+    for line in proc_net_dev.lines().skip(2) {
+        // Skip header lines
         let line = line.trim();
         if let Some(colon_pos) = line.find(':') {
             let interface_name = line[..colon_pos].trim().to_string();
@@ -297,7 +312,7 @@ fn collect_network_metrics_linux() -> Result<Vec<NetworkMetrics>, SoulCollectorE
                 let errors_transmitted = fields[10].parse::<u64>().unwrap_or(0);
 
                 // Calculate traffic rates
-                let (bytes_received_per_sec, bytes_transmitted_per_sec) = 
+                let (bytes_received_per_sec, bytes_transmitted_per_sec) =
                     calculate_traffic_rates(&interface_name, bytes_received, bytes_transmitted);
 
                 // Determine if interface is up
@@ -336,14 +351,11 @@ fn collect_network_metrics_linux() -> Result<Vec<NetworkMetrics>, SoulCollectorE
 #[cfg(not(target_arch = "wasm32"))]
 fn check_interface_status(interface_name: &str) -> bool {
     use std::process::Command;
-    
+
     // Use ifconfig to check interface status on Unix-like systems
     #[cfg(unix)]
     {
-        match Command::new("ifconfig")
-            .arg(interface_name)
-            .output()
-        {
+        match Command::new("ifconfig").arg(interface_name).output() {
             Ok(output) => {
                 let output_str = String::from_utf8_lossy(&output.stdout);
                 // Check for UP flag in ifconfig output
@@ -369,7 +381,7 @@ fn check_interface_status(interface_name: &str) -> bool {
             }
         }
     }
-    
+
     // For non-Unix systems (Windows), use different approach
     #[cfg(not(unix))]
     {
@@ -608,7 +620,7 @@ mod tests {
     }
 }
 /// WASM version: Collect network metrics using browser Network Information API where available
-/// 
+///
 /// Note: Browser environments cannot access real network interfaces like eth0 or en0.
 /// This returns an empty array since meaningful network traffic data is not available.
 #[cfg(target_arch = "wasm32")]
@@ -635,15 +647,15 @@ struct NetworkConnectionInfo {
 fn get_network_connection_info() -> Result<NetworkConnectionInfo, String> {
     let window = web_sys::window().ok_or("No window object available")?;
     let navigator = window.navigator();
-    
+
     // Check if we're online
     let is_online = navigator.on_line();
-    
+
     // Try to get Network Information API data
     let connection = js_sys::Reflect::get(&navigator, &"connection".into())
         .or_else(|_| js_sys::Reflect::get(&navigator, &"mozConnection".into()))
         .or_else(|_| js_sys::Reflect::get(&navigator, &"webkitConnection".into()));
-    
+
     match connection {
         Ok(conn) if !conn.is_undefined() => {
             // Extract connection information
@@ -651,22 +663,23 @@ fn get_network_connection_info() -> Result<NetworkConnectionInfo, String> {
                 .ok()
                 .and_then(|v| v.as_string())
                 .unwrap_or_else(|| "unknown".to_string());
-            
+
             let effective_type = js_sys::Reflect::get(&conn, &"effectiveType".into())
                 .ok()
                 .and_then(|v| v.as_string());
-            
+
             let downlink = js_sys::Reflect::get(&conn, &"downlink".into())
                 .ok()
                 .and_then(|v| v.as_f64());
-            
+
             let rtt = js_sys::Reflect::get(&conn, &"rtt".into())
                 .ok()
                 .and_then(|v| v.as_f64())
                 .map(|r| r as u32);
-            
+
             Ok(NetworkConnectionInfo {
-                connection_type: format!("{} ({})", 
+                connection_type: format!(
+                    "{} ({})",
                     connection_type,
                     effective_type.as_deref().unwrap_or("unknown")
                 ),
@@ -679,7 +692,11 @@ fn get_network_connection_info() -> Result<NetworkConnectionInfo, String> {
         _ => {
             // Network Information API not available, provide basic info
             Ok(NetworkConnectionInfo {
-                connection_type: if is_online { "online".to_string() } else { "offline".to_string() },
+                connection_type: if is_online {
+                    "online".to_string()
+                } else {
+                    "offline".to_string()
+                },
                 is_online,
                 downlink_mbps: None,
                 effective_type: None,
@@ -708,7 +725,7 @@ pub fn get_network_connection_details() -> Result<JsValue, JsValue> {
                     "Real-time monitoring limited by browser APIs"
                 ]
             });
-            
+
             serde_wasm_bindgen::to_value(&details)
                 .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
         }
@@ -727,7 +744,7 @@ pub fn get_network_connection_details() -> Result<JsValue, JsValue> {
                     "No connection speed or type information available"
                 ]
             });
-            
+
             serde_wasm_bindgen::to_value(&error_details)
                 .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
         }

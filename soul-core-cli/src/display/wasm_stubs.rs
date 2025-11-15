@@ -3,9 +3,9 @@
 //! These stubs ensure that display-related code can compile for WASM targets
 //! without including terminal-specific dependencies
 
-use crate::metrics::SystemMetrics;
 use super::error::{DisplayError, DisplayResult};
-use super::traits::{DisplayRenderer, TerminalControl, ScreenBufferManager};
+use super::traits::{DisplayRenderer, ScreenBufferManager, TerminalControl};
+use crate::metrics::SystemMetrics;
 
 /// Display mode enumeration (WASM-safe)
 #[derive(Debug, Clone, PartialEq)]
@@ -20,13 +20,16 @@ pub enum DisplayMode {
 
 impl std::str::FromStr for DisplayMode {
     type Err = String;
-    
+
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_lowercase().as_str() {
             "in-place" | "inplace" => Ok(DisplayMode::InPlace),
             "scrolling" | "scroll" => Ok(DisplayMode::Scrolling),
             "auto" => Ok(DisplayMode::Auto),
-            _ => Err(format!("Invalid display mode '{}'. Valid options: in-place, scrolling, auto", s)),
+            _ => Err(format!(
+                "Invalid display mode '{}'. Valid options: in-place, scrolling, auto",
+                s
+            )),
         }
     }
 }
@@ -99,26 +102,26 @@ impl DisplayManager {
     pub fn new(config: DisplayConfig) -> DisplayResult<Self> {
         Ok(Self { config })
     }
-    
+
     /// Get the current display mode
     pub fn display_mode(&self) -> &DisplayMode {
         &self.config.mode
     }
-    
+
     /// Render metrics (WASM stub - does nothing)
     pub fn render(&mut self, _metrics: &SystemMetrics) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedDisplayMode(
-            "Display rendering not supported in WASM environment".to_string()
+            "Display rendering not supported in WASM environment".to_string(),
         ))
     }
-    
+
     /// Initialize display (WASM stub)
     pub fn initialize(&mut self) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedDisplayMode(
-            "Display initialization not supported in WASM environment".to_string()
+            "Display initialization not supported in WASM environment".to_string(),
         ))
     }
-    
+
     /// Cleanup display (WASM stub)
     pub fn cleanup(&mut self) -> DisplayResult<()> {
         Ok(()) // No cleanup needed for stub
@@ -157,7 +160,7 @@ impl TerminalController {
             capabilities: TerminalCapabilities::default(),
         })
     }
-    
+
     /// Get terminal capabilities
     pub fn capabilities(&self) -> &TerminalCapabilities {
         &self.capabilities
@@ -168,46 +171,46 @@ impl TerminalControl for TerminalController {
     /// Move cursor (WASM stub - not supported)
     fn move_cursor_to(&mut self, _row: u16, _col: u16) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedTerminal(
-            "Cursor control not supported in WASM environment".to_string()
+            "Cursor control not supported in WASM environment".to_string(),
         ))
     }
-    
+
     /// Clear screen (WASM stub - not supported)
     fn clear_screen(&mut self) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedTerminal(
-            "Screen clearing not supported in WASM environment".to_string()
+            "Screen clearing not supported in WASM environment".to_string(),
         ))
     }
-    
+
     /// Hide cursor (WASM stub - not supported)
     fn hide_cursor(&mut self) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedTerminal(
-            "Cursor control not supported in WASM environment".to_string()
+            "Cursor control not supported in WASM environment".to_string(),
         ))
     }
-    
+
     /// Show cursor (WASM stub - not supported)
     fn show_cursor(&mut self) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedTerminal(
-            "Cursor control not supported in WASM environment".to_string()
+            "Cursor control not supported in WASM environment".to_string(),
         ))
     }
-    
+
     /// Get terminal size (WASM stub)
     fn terminal_size(&self) -> DisplayResult<(u16, u16)> {
         Ok(self.capabilities.terminal_size)
     }
-    
+
     /// Check ANSI support (WASM stub - always false)
     fn supports_ansi(&self) -> bool {
         self.capabilities.supports_ansi
     }
-    
+
     /// Check cursor control support (WASM stub - always false)
     fn supports_cursor_control(&self) -> bool {
         self.capabilities.supports_cursor_control
     }
-    
+
     /// Check color support (WASM stub - always false)
     fn supports_colors(&self) -> bool {
         self.capabilities.supports_colors
@@ -235,20 +238,20 @@ impl InPlaceRenderer {
 impl DisplayRenderer for InPlaceRenderer {
     fn render(&mut self, _metrics: &SystemMetrics) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedDisplayMode(
-            "In-place rendering not supported in WASM environment".to_string()
+            "In-place rendering not supported in WASM environment".to_string(),
         ))
     }
-    
+
     fn initialize(&mut self) -> DisplayResult<()> {
         Err(DisplayError::UnsupportedDisplayMode(
-            "Display initialization not supported in WASM environment".to_string()
+            "Display initialization not supported in WASM environment".to_string(),
         ))
     }
-    
+
     fn cleanup(&mut self) -> DisplayResult<()> {
         Ok(()) // No cleanup needed for stub
     }
-    
+
     fn is_initialized(&self) -> bool {
         self.initialized
     }
@@ -272,23 +275,23 @@ impl ScreenBufferManager for ScreenBuffer {
     fn update_content(&mut self, _content: &str) -> DisplayResult<()> {
         Ok(()) // Stub implementation
     }
-    
+
     /// Get changed lines (WASM stub - returns empty)
     fn get_changed_lines(&self) -> Vec<(usize, String)> {
         Vec::new()
     }
-    
+
     /// Clear buffer (WASM stub - does nothing)
     fn clear(&mut self) {
         // Stub implementation
     }
-    
+
     /// Resize buffer (WASM stub)
     fn resize(&mut self, width: u16, height: u16) {
         self.width = width;
         self.height = height;
     }
-    
+
     /// Get buffer dimensions
     fn dimensions(&self) -> (u16, u16) {
         (self.width, self.height)

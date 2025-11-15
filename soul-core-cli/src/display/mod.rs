@@ -12,7 +12,7 @@ pub use error::DisplayError;
 
 // Trait definitions that can be used in both CLI and WASM contexts
 pub mod traits;
-pub use traits::{DisplayRenderer, TerminalControl, ScreenBufferManager};
+pub use traits::{DisplayRenderer, ScreenBufferManager, TerminalControl};
 
 // WASM-safe stub implementations (also used as placeholders for CLI during development)
 pub mod wasm_stubs;
@@ -38,22 +38,22 @@ pub mod screen_buffer;
 
 // Re-export CLI-specific types when available
 #[cfg(all(feature = "cli-display", not(target_arch = "wasm32")))]
-pub use terminal_controller::{TerminalController, TerminalCapabilities, TerminalState};
+pub use terminal_controller::{TerminalCapabilities, TerminalController, TerminalState};
 
 #[cfg(all(feature = "cli-display", not(target_arch = "wasm32")))]
-pub use signal_handler::{SignalHandler, SimpleSignalHandler, install_panic_hook};
+pub use signal_handler::{install_panic_hook, SignalHandler, SimpleSignalHandler};
 
 #[cfg(all(feature = "cli-display", not(target_arch = "wasm32")))]
 pub use display_manager::DisplayManager;
 
 #[cfg(all(feature = "cli-display", not(target_arch = "wasm32")))]
-pub use screen_buffer::{ScreenBuffer, BufferDiff, BufferStats};
+pub use screen_buffer::{BufferDiff, BufferStats, ScreenBuffer};
 
 #[cfg(all(feature = "cli-display", not(target_arch = "wasm32")))]
-pub use in_place_renderer::{InPlaceRenderer, InPlaceConfig, InPlaceStats};
+pub use in_place_renderer::{InPlaceConfig, InPlaceRenderer, InPlaceStats};
 
 // Always export these types from WASM stubs for consistency
-pub use wasm_stubs::{DisplayMode, DisplayConfig, DisplayState};
+pub use wasm_stubs::{DisplayConfig, DisplayMode, DisplayState};
 
 // Tests for conditional compilation
 #[cfg(test)]

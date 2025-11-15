@@ -1,10 +1,10 @@
 // Metrics collection module for Soul Collector Web Server
 
-pub mod collector;
 pub mod broadcaster;
+pub mod collector;
 
-pub use collector::{MetricsCollector, SystemMetrics};
 pub use broadcaster::MetricsBroadcaster;
+pub use collector::{MetricsCollector, SystemMetrics};
 
 // Re-export network selection utilities
 pub use collector::network_selection;

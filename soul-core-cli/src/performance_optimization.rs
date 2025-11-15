@@ -3,7 +3,7 @@
 //! Provides analysis and recommendations for optimizing metrics collection performance.
 //! This module identifies bottlenecks and suggests specific optimizations.
 
-use crate::performance_benchmark::{PerformanceAssessment, BenchmarkResults};
+use crate::performance_benchmark::{BenchmarkResults, PerformanceAssessment};
 use crate::SoulCollectorError;
 use serde::{Deserialize, Serialize};
 
@@ -72,37 +72,37 @@ pub struct PerformanceImprovement {
 /// Bottleneck severity levels
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum BottleneckSeverity {
-    Critical,   // > 100ms
-    High,       // 50-100ms
-    Medium,     // 20-50ms
-    Low,        // < 20ms
+    Critical, // > 100ms
+    High,     // 50-100ms
+    Medium,   // 20-50ms
+    Low,      // < 20ms
 }
 
 /// Implementation difficulty levels
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ImplementationDifficulty {
-    Easy,       // Simple configuration changes
-    Medium,     // Code modifications required
-    Hard,       // Significant refactoring needed
-    Complex,    // Architecture changes required
+    Easy,    // Simple configuration changes
+    Medium,  // Code modifications required
+    Hard,    // Significant refactoring needed
+    Complex, // Architecture changes required
 }
 
 /// Recommendation priority levels
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum RecommendationPriority {
-    Immediate,  // Should be implemented ASAP
-    High,       // Important for next release
-    Medium,     // Nice to have
-    Low,        // Future consideration
+    Immediate, // Should be implemented ASAP
+    High,      // Important for next release
+    Medium,    // Nice to have
+    Low,       // Future consideration
 }
 
 /// Overall optimization priority
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum OptimizationPriority {
-    Critical,   // Performance is unacceptable
-    High,       // Significant improvements needed
-    Medium,     // Some optimizations beneficial
-    Low,        // Performance is acceptable
+    Critical, // Performance is unacceptable
+    High,     // Significant improvements needed
+    Medium,   // Some optimizations beneficial
+    Low,      // Performance is acceptable
 }
 
 /// Analyze performance assessment and provide optimization recommendations
@@ -116,13 +116,13 @@ pub fn analyze_performance_optimization(
 
     // Identify bottlenecks
     let bottlenecks = identify_bottlenecks(&assessment.benchmarks);
-    
+
     // Generate recommendations
     let recommendations = generate_recommendations(&bottlenecks);
-    
+
     // Estimate improvements
     let estimated_improvements = estimate_improvements(&assessment.benchmarks, &recommendations);
-    
+
     // Determine overall priority
     let priority = determine_optimization_priority(&assessment.summary, &bottlenecks);
 
@@ -142,7 +142,7 @@ fn identify_bottlenecks(benchmarks: &[BenchmarkResults]) -> Vec<PerformanceBottl
 
     for benchmark in benchmarks {
         let severity = classify_bottleneck_severity(benchmark.avg_time_ms);
-        
+
         if matches!(severity, BottleneckSeverity::Low) {
             continue; // Skip low-severity items
         }
@@ -166,9 +166,14 @@ fn identify_bottlenecks(benchmarks: &[BenchmarkResults]) -> Vec<PerformanceBottl
             BottleneckSeverity::Medium => 2,
             BottleneckSeverity::Low => 3,
         };
-        
-        severity_order(&a.severity).cmp(&severity_order(&b.severity))
-            .then(b.impact_percentage.partial_cmp(&a.impact_percentage).unwrap())
+
+        severity_order(&a.severity)
+            .cmp(&severity_order(&b.severity))
+            .then(
+                b.impact_percentage
+                    .partial_cmp(&a.impact_percentage)
+                    .unwrap(),
+            )
     });
 
     bottlenecks
@@ -226,7 +231,9 @@ fn analyze_root_cause(benchmark: &BenchmarkResults) -> (String, f64) {
 }
 
 /// Generate optimization recommendations based on bottlenecks
-fn generate_recommendations(bottlenecks: &[PerformanceBottleneck]) -> Vec<OptimizationRecommendation> {
+fn generate_recommendations(
+    bottlenecks: &[PerformanceBottleneck],
+) -> Vec<OptimizationRecommendation> {
     let mut recommendations = Vec::new();
 
     for bottleneck in bottlenecks {
@@ -309,9 +316,14 @@ fn generate_recommendations(bottlenecks: &[PerformanceBottleneck]) -> Vec<Optimi
             RecommendationPriority::Medium => 2,
             RecommendationPriority::Low => 3,
         };
-        
-        priority_order(&a.priority).cmp(&priority_order(&b.priority))
-            .then(b.expected_gain_percentage.partial_cmp(&a.expected_gain_percentage).unwrap())
+
+        priority_order(&a.priority)
+            .cmp(&priority_order(&b.priority))
+            .then(
+                b.expected_gain_percentage
+                    .partial_cmp(&a.expected_gain_percentage)
+                    .unwrap(),
+            )
     });
 
     recommendations
@@ -341,7 +353,8 @@ fn estimate_improvements(
             .fold(0.0, |acc, gain| acc + gain * (1.0 - acc / 100.0));
 
         let optimized_time = benchmark.avg_time_ms * (1.0 - total_improvement / 100.0);
-        let improvement_percentage = (benchmark.avg_time_ms - optimized_time) / benchmark.avg_time_ms * 100.0;
+        let improvement_percentage =
+            (benchmark.avg_time_ms - optimized_time) / benchmark.avg_time_ms * 100.0;
 
         improvements.push(PerformanceImprovement {
             component: benchmark.test_name.clone(),
@@ -365,19 +378,25 @@ fn determine_optimization_priority(
     }
 
     // Check for critical bottlenecks
-    let has_critical = bottlenecks.iter().any(|b| matches!(b.severity, BottleneckSeverity::Critical));
+    let has_critical = bottlenecks
+        .iter()
+        .any(|b| matches!(b.severity, BottleneckSeverity::Critical));
     if has_critical {
         return OptimizationPriority::Critical;
     }
 
     // Check for high-severity bottlenecks
-    let has_high = bottlenecks.iter().any(|b| matches!(b.severity, BottleneckSeverity::High));
+    let has_high = bottlenecks
+        .iter()
+        .any(|b| matches!(b.severity, BottleneckSeverity::High));
     if has_high {
         return OptimizationPriority::High;
     }
 
     // Check for medium-severity bottlenecks
-    let has_medium = bottlenecks.iter().any(|b| matches!(b.severity, BottleneckSeverity::Medium));
+    let has_medium = bottlenecks
+        .iter()
+        .any(|b| matches!(b.severity, BottleneckSeverity::Medium));
     if has_medium {
         return OptimizationPriority::Medium;
     }
@@ -392,7 +411,7 @@ pub fn print_optimization_analysis(analysis: &OptimizationAnalysis) {
     println!("🖥️  System: {}", analysis.system_info);
     println!("⏰ Timestamp: {}", analysis.timestamp);
     println!("🎯 Priority: {:?}", analysis.priority);
-    
+
     if !analysis.bottlenecks.is_empty() {
         println!("\n🚨 IDENTIFIED BOTTLENECKS:");
         println!("─────────────────────────");
@@ -403,8 +422,9 @@ pub fn print_optimization_analysis(analysis: &OptimizationAnalysis) {
                 BottleneckSeverity::Medium => "🟡",
                 BottleneckSeverity::Low => "🟢",
             };
-            
-            println!("{} {} ({:.2}ms) - Impact: {:.1}%", 
+
+            println!(
+                "{} {} ({:.2}ms) - Impact: {:.1}%",
                 severity_icon,
                 bottleneck.component,
                 bottleneck.current_time_ms,
@@ -425,15 +445,16 @@ pub fn print_optimization_analysis(analysis: &OptimizationAnalysis) {
                 RecommendationPriority::Medium => "💡",
                 RecommendationPriority::Low => "💭",
             };
-            
+
             let difficulty_icon = match rec.difficulty {
                 ImplementationDifficulty::Easy => "🟢",
                 ImplementationDifficulty::Medium => "🟡",
                 ImplementationDifficulty::Hard => "🟠",
                 ImplementationDifficulty::Complex => "🔴",
             };
-            
-            println!("{}. {} {} [{}] {}", 
+
+            println!(
+                "{}. {} {} [{}] {}",
                 i + 1,
                 priority_icon,
                 difficulty_icon,
@@ -450,7 +471,8 @@ pub fn print_optimization_analysis(analysis: &OptimizationAnalysis) {
         println!("📈 ESTIMATED IMPROVEMENTS:");
         println!("─────────────────────────");
         for improvement in &analysis.estimated_improvements {
-            println!("🔹 {}: {:.2}ms → {:.2}ms ({:.1}% faster)", 
+            println!(
+                "🔹 {}: {:.2}ms → {:.2}ms ({:.1}% faster)",
                 improvement.component,
                 improvement.current_time_ms,
                 improvement.optimized_time_ms,
@@ -468,10 +490,22 @@ mod tests {
 
     #[test]
     fn test_bottleneck_classification() {
-        assert!(matches!(classify_bottleneck_severity(150.0), BottleneckSeverity::Critical));
-        assert!(matches!(classify_bottleneck_severity(75.0), BottleneckSeverity::High));
-        assert!(matches!(classify_bottleneck_severity(35.0), BottleneckSeverity::Medium));
-        assert!(matches!(classify_bottleneck_severity(10.0), BottleneckSeverity::Low));
+        assert!(matches!(
+            classify_bottleneck_severity(150.0),
+            BottleneckSeverity::Critical
+        ));
+        assert!(matches!(
+            classify_bottleneck_severity(75.0),
+            BottleneckSeverity::High
+        ));
+        assert!(matches!(
+            classify_bottleneck_severity(35.0),
+            BottleneckSeverity::Medium
+        ));
+        assert!(matches!(
+            classify_bottleneck_severity(10.0),
+            BottleneckSeverity::Low
+        ));
     }
 
     #[test]
@@ -502,28 +536,31 @@ mod tests {
         ];
 
         let bottlenecks = identify_bottlenecks(&benchmarks);
-        
+
         // Should identify CPU as critical severity (200ms > 100ms threshold), skip memory as low severity
         assert_eq!(bottlenecks.len(), 1);
         assert_eq!(bottlenecks[0].component, "CPU Metrics Collection");
-        assert!(matches!(bottlenecks[0].severity, BottleneckSeverity::Critical));
+        assert!(matches!(
+            bottlenecks[0].severity,
+            BottleneckSeverity::Critical
+        ));
     }
 
     #[test]
     fn test_recommendation_generation() {
-        let bottlenecks = vec![
-            PerformanceBottleneck {
-                component: "CPU Metrics Collection".to_string(),
-                current_time_ms: 200.0,
-                severity: BottleneckSeverity::High,
-                root_cause: "Test cause".to_string(),
-                impact_percentage: 60.0,
-            },
-        ];
+        let bottlenecks = vec![PerformanceBottleneck {
+            component: "CPU Metrics Collection".to_string(),
+            current_time_ms: 200.0,
+            severity: BottleneckSeverity::High,
+            root_cause: "Test cause".to_string(),
+            impact_percentage: 60.0,
+        }];
 
         let recommendations = generate_recommendations(&bottlenecks);
-        
+
         assert!(!recommendations.is_empty());
-        assert!(recommendations.iter().any(|r| r.component == "CPU Metrics Collection"));
+        assert!(recommendations
+            .iter()
+            .any(|r| r.component == "CPU Metrics Collection"));
     }
 }

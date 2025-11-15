@@ -7,7 +7,6 @@ use serde::{Deserialize, Serialize};
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
-
 #[cfg(not(target_arch = "wasm32"))]
 use sysinfo::{ComponentExt, CpuExt, System, SystemExt};
 
@@ -214,6 +213,60 @@ pub fn format_uptime(uptime_seconds: u64) -> String {
     }
 }
 
+/// Get current timestamp in seconds - cross-platform implementation
+#[cfg(not(target_arch = "wasm32"))]
+fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|e| crate::SoulCollectorError::SystemMetricsError(e.to_string()))
+        .map(|d| d.as_secs())
+}
+
+/// WASM version: Use browser APIs to get basic system information
+#[cfg(target_arch = "wasm32")]
+pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
+    use web_sys::window;
+
+    let timestamp = js_sys::Date::now() as u64;
+
+    // Get basic info from browser
+    let (user_agent, _platform) = if let Some(window) = window() {
+        let navigator = window.navigator();
+        let user_agent = navigator
+            .user_agent()
+            .unwrap_or_else(|_| "Unknown".to_string());
+        let platform = navigator
+            .platform()
+            .unwrap_or_else(|_| "Unknown".to_string());
+        (user_agent, platform)
+    } else {
+        ("Unknown".to_string(), "Unknown".to_string())
+    };
+
+    // Get CPU count from navigator
+    let cpu_count = if let Some(window) = window() {
+        let navigator = window.navigator();
+        navigator.hardware_concurrency() as u32
+    } else {
+        4
+    };
+
+    Ok(SystemInfo {
+        os_name: "Browser".to_string(),
+        os_version: user_agent,
+        kernel_version: "WebAssembly".to_string(),
+        hostname: "localhost".to_string(),
+        uptime: 3600, // Default 1 hour
+        boot_time: timestamp - 3600,
+        cpu_count,
+        cpu_arch: "wasm32".to_string(),
+        process_count: 1,                    // Browser process
+        load_average: Some([0.5, 0.6, 0.7]), // Default load
+        temperature: None,                   // Not available in browser
+        battery_level: None,                 // Could be implemented with Battery API
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -300,55 +353,4 @@ mod tests {
         assert_eq!(format_uptime(3661), "1h 1m 1s");
         assert_eq!(format_uptime(90061), "1d 1h 1m 1s");
     }
-}
-
-/// Get current timestamp in seconds - cross-platform implementation
-#[cfg(not(target_arch = "wasm32"))]
-fn get_current_timestamp_seconds() -> Result<u64, crate::SoulCollectorError> {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|e| crate::SoulCollectorError::SystemMetricsError(e.to_string()))
-        .map(|d| d.as_secs())
-}
-
-
-/// WASM version: Use browser APIs to get basic system information
-#[cfg(target_arch = "wasm32")]
-pub fn collect_system_info() -> Result<SystemInfo, SoulCollectorError> {
-    use web_sys::window;
-    
-    let timestamp = js_sys::Date::now() as u64;
-    
-    // Get basic info from browser
-    let (user_agent, _platform) = if let Some(window) = window() {
-        let navigator = window.navigator();
-        let user_agent = navigator.user_agent().unwrap_or_else(|_| "Unknown".to_string());
-        let platform = navigator.platform().unwrap_or_else(|_| "Unknown".to_string());
-        (user_agent, platform)
-    } else {
-        ("Unknown".to_string(), "Unknown".to_string())
-    };
-    
-    // Get CPU count from navigator
-    let cpu_count = if let Some(window) = window() {
-        let navigator = window.navigator();
-        navigator.hardware_concurrency() as u32
-    } else {
-        4
-    };
-    
-    Ok(SystemInfo {
-        os_name: "Browser".to_string(),
-        os_version: user_agent,
-        kernel_version: "WebAssembly".to_string(),
-        hostname: "localhost".to_string(),
-        uptime: 3600, // Default 1 hour
-        boot_time: timestamp - 3600,
-        cpu_count,
-        cpu_arch: "wasm32".to_string(),
-        process_count: 1, // Browser process
-        load_average: Some([0.5, 0.6, 0.7]), // Default load
-        temperature: None, // Not available in browser
-        battery_level: None, // Could be implemented with Battery API
-    })
 }

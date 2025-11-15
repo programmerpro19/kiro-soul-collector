@@ -47,7 +47,9 @@ pub fn format_metrics(
             output.push_str(&format!("Timestamp: {}\n", metrics.timestamp));
             output.push_str(&format!(
                 "CPU Usage: {}\n",
-                percentage::format_percentage(metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64)
+                percentage::format_percentage(
+                    metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64
+                )
             ));
             output.push_str(&format!(
                 "Memory Usage: {}\n",
@@ -67,13 +69,16 @@ pub fn format_metrics(
             let cpu_avg = metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
             csv.push_str(&format!(
                 "cpu,overall_usage,{},percent,{}\n",
-                percentage::format_percentage_csv(cpu_avg), metrics.timestamp
+                percentage::format_percentage_csv(cpu_avg),
+                metrics.timestamp
             ));
 
             for (i, usage) in metrics.cpu_usage.iter().enumerate() {
                 csv.push_str(&format!(
                     "cpu,core_{}_usage,{},percent,{}\n",
-                    i, percentage::format_percentage_csv(*usage), metrics.timestamp
+                    i,
+                    percentage::format_percentage_csv(*usage),
+                    metrics.timestamp
                 ));
             }
 
@@ -88,7 +93,8 @@ pub fn format_metrics(
             ));
             csv.push_str(&format!(
                 "memory,usage_percentage,{},percent,{}\n",
-                percentage::format_percentage_csv(metrics.memory.usage_percentage as f64), metrics.timestamp
+                percentage::format_percentage_csv(metrics.memory.usage_percentage as f64),
+                metrics.timestamp
             ));
 
             // Disk metrics
@@ -104,7 +110,9 @@ pub fn format_metrics(
                 ));
                 csv.push_str(&format!(
                     "disk,{}_usage_percentage,{},percent,{}\n",
-                    disk_name, percentage::format_percentage_csv(disk.usage_percentage as f64), metrics.timestamp
+                    disk_name,
+                    percentage::format_percentage_csv(disk.usage_percentage as f64),
+                    metrics.timestamp
                 ));
             }
 

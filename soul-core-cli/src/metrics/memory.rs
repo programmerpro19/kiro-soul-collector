@@ -78,7 +78,7 @@ pub fn collect_memory_metrics() -> Result<MemoryMetrics, SoulCollectorError> {
 pub fn collect_memory_metrics() -> Result<MemoryMetrics, SoulCollectorError> {
     use wasm_bindgen::prelude::*;
     use web_sys::window;
-    
+
     // Try to get memory info from browser performance API
     let (total, used) = if let Some(window) = window() {
         if let Some(performance) = window.performance() {
@@ -89,10 +89,10 @@ pub fn collect_memory_metrics() -> Result<MemoryMetrics, SoulCollectorError> {
                         .unwrap_or(JsValue::from(0));
                     let used_js_heap = js_sys::Reflect::get(&memory, &"usedJSHeapSize".into())
                         .unwrap_or(JsValue::from(0));
-                    
+
                     let total = total_js_heap.as_f64().unwrap_or(0.0) as u64;
                     let used = used_js_heap.as_f64().unwrap_or(0.0) as u64;
-                    
+
                     if total > 0 {
                         (total * 1000, used * 1000) // Scale up to simulate system memory
                     } else {
@@ -110,21 +110,21 @@ pub fn collect_memory_metrics() -> Result<MemoryMetrics, SoulCollectorError> {
     } else {
         (8 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024) // 8GB total, 4GB used default
     };
-    
+
     let available = total - used;
     let free = available;
-    
+
     // Simulate some swap usage
     let swap_total = total / 4; // 25% of RAM as swap
     let swap_used = swap_total / 8; // 12.5% of swap used
     let swap_free = swap_total - swap_used;
-    
+
     let usage_percentage = if total > 0 {
         (used as f64 / total as f64 * 100.0) as f32
     } else {
         0.0
     };
-    
+
     Ok(MemoryMetrics {
         total,
         used,

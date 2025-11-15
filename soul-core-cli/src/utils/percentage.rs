@@ -54,13 +54,13 @@ where
 {
     let used_f64 = f64::from(used);
     let total_f64 = f64::from(total);
-    
+
     if total_f64 <= 0.0 {
         return 0.0;
     }
-    
+
     let percentage = (used_f64 / total_f64) * 100.0;
-    
+
     // Clamp to valid range and convert to f32
     percentage.clamp(0.0, 100.0) as f32
 }
@@ -80,9 +80,9 @@ pub fn calculate_percentage_u64(used: u64, total: u64) -> f32 {
     if total == 0 {
         return 0.0;
     }
-    
+
     let percentage = (used as f64 / total as f64) * 100.0;
-    
+
     // Clamp to valid range and convert to f32
     percentage.clamp(0.0, 100.0) as f32
 }
@@ -97,9 +97,10 @@ pub fn calculate_percentage_u64(used: u64, total: u64) -> f32 {
 /// * Result indicating if the value is valid
 pub fn validate_percentage(value: f64, context: &str) -> Result<(), SoulCollectorError> {
     if !(0.0..=100.0).contains(&value) {
-        return Err(SoulCollectorError::SystemMetricsError(
-            format!("Invalid percentage value for {}: {}%. Expected range: 0.0-100.0", context, value),
-        ));
+        return Err(SoulCollectorError::SystemMetricsError(format!(
+            "Invalid percentage value for {}: {}%. Expected range: 0.0-100.0",
+            context, value
+        )));
     }
     Ok(())
 }
@@ -123,7 +124,7 @@ pub fn calculate_progress_bar_fill(percentage: f64, bar_width: usize) -> usize {
     if percentage >= 100.0 {
         return bar_width;
     }
-    
+
     let filled_width = ((percentage / 100.0) * bar_width as f64) as usize;
     filled_width.min(bar_width)
 }
@@ -141,10 +142,10 @@ pub fn calculate_progress_bar_fill(percentage: f64, bar_width: usize) -> usize {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn format_percentage_styled(value: f64) -> console::StyledObject<String> {
     use console::style;
-    
+
     let formatted = format_percentage(value);
     let color = get_percentage_color(value);
-    
+
     style(formatted).fg(color).bold()
 }
 
@@ -205,10 +206,10 @@ mod tests {
         assert_eq!(calculate_percentage(50u32, 100u32), 50.0);
         assert_eq!(calculate_percentage(0u32, 100u32), 0.0);
         assert_eq!(calculate_percentage(100u32, 100u32), 100.0);
-        
+
         // Test with floats
         assert!((calculate_percentage(319.1f64, 460.4f64) - 69.3).abs() < 0.1);
-        
+
         // Test edge cases
         assert_eq!(calculate_percentage(50u32, 0u32), 0.0); // Division by zero
         assert_eq!(calculate_percentage(150u32, 100u32), 100.0); // Over 100% clamped
@@ -220,13 +221,13 @@ mod tests {
         assert_eq!(calculate_percentage_u64(50, 100), 50.0);
         assert_eq!(calculate_percentage_u64(0, 100), 0.0);
         assert_eq!(calculate_percentage_u64(100, 100), 100.0);
-        
+
         // Test with large values (disk sizes)
         let used_gb = 319_100_000_000u64; // 319.1 GB in bytes
         let total_gb = 460_400_000_000u64; // 460.4 GB in bytes
         let result = calculate_percentage_u64(used_gb, total_gb);
         assert!((result - 69.3).abs() < 0.1);
-        
+
         // Test edge cases
         assert_eq!(calculate_percentage_u64(50, 0), 0.0); // Division by zero
         assert_eq!(calculate_percentage_u64(150, 100), 100.0); // Over 100% clamped
@@ -237,7 +238,7 @@ mod tests {
         assert!(validate_percentage(0.0, "test").is_ok());
         assert!(validate_percentage(50.0, "test").is_ok());
         assert!(validate_percentage(100.0, "test").is_ok());
-        
+
         assert!(validate_percentage(-1.0, "test").is_err());
         assert!(validate_percentage(101.0, "test").is_err());
     }
@@ -248,7 +249,7 @@ mod tests {
         assert_eq!(calculate_progress_bar_fill(50.0, 20), 10);
         assert_eq!(calculate_progress_bar_fill(100.0, 20), 20);
         assert_eq!(calculate_progress_bar_fill(25.0, 20), 5);
-        
+
         // Test truncation (matches original behavior)
         assert_eq!(calculate_progress_bar_fill(12.5, 20), 2); // 2.5 truncates to 2
         assert_eq!(calculate_progress_bar_fill(87.5, 20), 17); // 17.5 truncates to 17
@@ -259,7 +260,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     fn test_get_percentage_color() {
         use console::Color;
-        
+
         assert_eq!(get_percentage_color(10.0), Color::Green);
         assert_eq!(get_percentage_color(45.0), Color::Yellow);
         assert_eq!(get_percentage_color(70.0), Color::Magenta);
@@ -270,7 +271,7 @@ mod tests {
     fn test_format_percentage_list() {
         let values = vec![10.5, 25.0, 69.3, 95.7];
         let formatted = format_percentage_list(&values);
-        
+
         assert_eq!(formatted, vec!["10.5%", "25.0%", "69.3%", "95.7%"]);
     }
 
@@ -278,15 +279,19 @@ mod tests {
     fn test_precision_consistency() {
         // Test that our formatting is consistent with the expected precision
         let test_values = vec![
-            (69.26, "69.3%"), // Rounds up
-            (69.24, "69.2%"), // Rounds down
-            (0.05, "0.1%"),   // Rounds up from very small
+            (69.26, "69.3%"),  // Rounds up
+            (69.24, "69.2%"),  // Rounds down
+            (0.05, "0.1%"),    // Rounds up from very small
             (99.95, "100.0%"), // Rounds to 100
         ];
-        
+
         for (input, expected) in test_values {
             let actual = format_percentage(input);
-            assert_eq!(actual, expected, "Input: {} should format as {}, got {}", input, expected, actual);
+            assert_eq!(
+                actual, expected,
+                "Input: {} should format as {}, got {}",
+                input, expected, actual
+            );
         }
     }
 }

@@ -14,7 +14,7 @@ pub use soul_core::metrics::SystemMetrics;
 use crate::error::{Result, ServerError};
 
 /// Metrics collector that periodically collects system metrics
-/// 
+///
 /// This collector runs in the background, periodically gathering system metrics
 /// using the soul_core library and caching them for efficient access by
 /// multiple clients.
@@ -31,15 +31,15 @@ pub struct MetricsCollector {
 
 impl MetricsCollector {
     /// Create a new metrics collector with the specified interval
-    /// 
+    ///
     /// # Arguments
     /// * `interval` - How often to collect metrics (e.g., Duration::from_millis(1000))
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use std::time::Duration;
     /// use soul_web_server::metrics::MetricsCollector;
-    /// 
+    ///
     /// let collector = MetricsCollector::new(Duration::from_secs(1));
     /// ```
     pub fn new(interval: Duration) -> Self {
@@ -95,7 +95,7 @@ impl MetricsCollector {
     }
 
     /// Create a new metrics collector with broadcaster support
-    /// 
+    ///
     /// # Arguments
     /// * `interval` - How often to collect metrics
     /// * `broadcaster` - Optional broadcaster for WebSocket clients
@@ -152,18 +152,18 @@ impl MetricsCollector {
     }
 
     /// Start collecting metrics in the background
-    /// 
+    ///
     /// This method spawns a background task that periodically collects system metrics
     /// and updates the cache. It will continue running until `shutdown()` is called.
-    /// 
+    ///
     /// # Errors
     /// Returns an error if the initial metrics collection fails.
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use std::time::Duration;
     /// use soul_web_server::metrics::MetricsCollector;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() {
     ///     let collector = MetricsCollector::new(Duration::from_secs(1));
@@ -173,7 +173,7 @@ impl MetricsCollector {
     pub async fn start(&self) -> Result<()> {
         // Collect initial metrics to ensure everything works
         let initial_metrics = self.collect_metrics().await?;
-        
+
         // Update cache with initial metrics
         {
             let mut cache = self.cache.write().await;
@@ -193,7 +193,7 @@ impl MetricsCollector {
 
         tokio::spawn(async move {
             let mut interval_timer = tokio::time::interval(interval);
-            
+
             loop {
                 tokio::select! {
                     _ = interval_timer.tick() => {
@@ -203,13 +203,13 @@ impl MetricsCollector {
                                 // Add server metadata
                                 metrics.metadata.server_version = Some(env!("CARGO_PKG_VERSION").to_string());
                                 metrics.metadata.data_freshness_ms = Some(0); // Fresh data
-                                
+
                                 // Update cache
                                 {
                                     let mut cache_guard = cache.write().await;
                                     *cache_guard = metrics.clone();
                                 }
-                                
+
                                 // Broadcast to WebSocket clients if broadcaster is available
                                 if let Some(ref broadcaster) = broadcaster {
                                     let sent_count = broadcaster.broadcast(&metrics).await;
@@ -230,7 +230,7 @@ impl MetricsCollector {
                             Err(e) => {
                                 // Log error but continue collecting
                                 tracing::error!("Failed to collect metrics: {}", e);
-                                
+
                                 // Broadcast error to clients if broadcaster is available
                                 if let Some(ref broadcaster) = broadcaster {
                                     broadcaster.broadcast_error(
@@ -253,15 +253,15 @@ impl MetricsCollector {
     }
 
     /// Get the current cached metrics
-    /// 
+    ///
     /// Returns a clone of the most recently collected metrics. This is efficient
     /// because all clients share the same cached data.
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use std::time::Duration;
     /// use soul_web_server::metrics::MetricsCollector;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() {
     ///     let collector = MetricsCollector::new(Duration::from_secs(1));
@@ -276,15 +276,15 @@ impl MetricsCollector {
     }
 
     /// Shutdown the metrics collector gracefully
-    /// 
+    ///
     /// This signals the background collection task to stop. The task will complete
     /// its current collection cycle before shutting down.
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use std::time::Duration;
     /// use soul_web_server::metrics::MetricsCollector;
-    /// 
+    ///
     /// #[tokio::main]
     /// async fn main() {
     ///     let collector = MetricsCollector::new(Duration::from_secs(1));
@@ -342,13 +342,17 @@ mod tests {
     async fn test_collector_start() {
         let collector = MetricsCollector::new(Duration::from_millis(100));
         let result = collector.start().await;
-        assert!(result.is_ok(), "Failed to start collector: {:?}", result.err());
-        
+        assert!(
+            result.is_ok(),
+            "Failed to start collector: {:?}",
+            result.err()
+        );
+
         // Get initial metrics
         let metrics = collector.get_current().await;
         assert!(metrics.timestamp > 0, "Timestamp should be set");
         assert!(!metrics.cpu_usage.is_empty(), "Should have CPU data");
-        
+
         collector.shutdown();
     }
 
@@ -356,24 +360,24 @@ mod tests {
     async fn test_collector_metrics_update() {
         let collector = MetricsCollector::new(Duration::from_millis(100));
         collector.start().await.expect("Failed to start");
-        
+
         // Get initial timestamp
         let initial_metrics = collector.get_current().await;
         let initial_timestamp = initial_metrics.timestamp;
-        
+
         // Wait for at least one collection cycle
         tokio::time::sleep(Duration::from_millis(150)).await;
-        
+
         // Get updated metrics
         let updated_metrics = collector.get_current().await;
         let updated_timestamp = updated_metrics.timestamp;
-        
+
         // Timestamp should have been updated
         assert!(
             updated_timestamp >= initial_timestamp,
             "Metrics should have been updated"
         );
-        
+
         collector.shutdown();
     }
 
@@ -381,19 +385,23 @@ mod tests {
     async fn test_collector_shutdown() {
         let collector = MetricsCollector::new(Duration::from_secs(1));
         collector.start().await.expect("Failed to start");
-        
+
         assert!(!collector.is_shutdown());
-        
+
         collector.shutdown();
-        
+
         assert!(collector.is_shutdown());
     }
 
     #[tokio::test]
     async fn test_metrics_collection() {
         let result = MetricsCollector::collect_metrics_static().await;
-        assert!(result.is_ok(), "Metrics collection failed: {:?}", result.err());
-        
+        assert!(
+            result.is_ok(),
+            "Metrics collection failed: {:?}",
+            result.err()
+        );
+
         let metrics = result.unwrap();
         assert!(metrics.timestamp > 0);
         assert!(!metrics.cpu_usage.is_empty());
@@ -402,31 +410,31 @@ mod tests {
 }
 
 /// Network interface selection logic
-/// 
+///
 /// This module provides functions to filter and select the most relevant network
 /// interfaces for display, following the priority order specified in the requirements.
 pub mod network_selection {
     use soul_core::metrics::NetworkMetrics;
 
     /// Select the most relevant network interfaces based on activity and type
-    /// 
+    ///
     /// Priority order:
     /// 1. Active interfaces (is_up = true) with non-zero traffic
     /// 2. Default interface (eth0 on Linux, en0 on macOS) if no traffic
     /// 3. First active interface as fallback
     /// 4. All interfaces if nothing else works
-    /// 
+    ///
     /// # Arguments
     /// * `all_interfaces` - All available network interfaces
-    /// 
+    ///
     /// # Returns
     /// A filtered list of the most relevant interfaces
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use soul_web_server::metrics::network_selection::select_network_interfaces;
     /// use soul_core::metrics::collect_system_metrics;
-    /// 
+    ///
     /// # async fn example() {
     /// let metrics = collect_system_metrics().unwrap();
     /// let selected = select_network_interfaces(&metrics.network);
@@ -435,10 +443,8 @@ pub mod network_selection {
     /// ```
     pub fn select_network_interfaces(all_interfaces: &[NetworkMetrics]) -> Vec<NetworkMetrics> {
         // Step 1: Filter to active interfaces (is_up = true)
-        let active_interfaces: Vec<&NetworkMetrics> = all_interfaces
-            .iter()
-            .filter(|iface| iface.is_up)
-            .collect();
+        let active_interfaces: Vec<&NetworkMetrics> =
+            all_interfaces.iter().filter(|iface| iface.is_up).collect();
 
         if active_interfaces.is_empty() {
             // No active interfaces, return all interfaces as fallback
@@ -449,9 +455,7 @@ pub mod network_selection {
         // Step 2: Filter to interfaces with non-zero traffic
         let interfaces_with_traffic: Vec<&NetworkMetrics> = active_interfaces
             .iter()
-            .filter(|iface| {
-                iface.bytes_received > 0 || iface.bytes_transmitted > 0
-            })
+            .filter(|iface| iface.bytes_received > 0 || iface.bytes_transmitted > 0)
             .copied()
             .collect();
 
@@ -465,9 +469,10 @@ pub mod network_selection {
         }
 
         // Step 4: No traffic detected, look for default interface (eth0 or en0)
-        if let Some(default_interface) = active_interfaces.iter().find(|iface| {
-            iface.interface_name == "eth0" || iface.interface_name == "en0"
-        }) {
+        if let Some(default_interface) = active_interfaces
+            .iter()
+            .find(|iface| iface.interface_name == "eth0" || iface.interface_name == "en0")
+        {
             tracing::debug!(
                 "No traffic detected, using default interface: {}",
                 default_interface.interface_name
@@ -536,8 +541,7 @@ pub mod network_selection {
         }
 
         // Ethernet interfaces get priority over others
-        if interface.interface_name.starts_with("eth")
-            || interface.interface_name.starts_with("en")
+        if interface.interface_name.starts_with("eth") || interface.interface_name.starts_with("en")
         {
             score += 10;
         }
@@ -559,9 +563,7 @@ pub mod network_selection {
 
     /// Sort interfaces by priority (most relevant first)
     pub fn sort_interfaces_by_priority(interfaces: &mut [NetworkMetrics]) {
-        interfaces.sort_by(|a, b| {
-            get_interface_priority(b).cmp(&get_interface_priority(a))
-        });
+        interfaces.sort_by(|a, b| get_interface_priority(b).cmp(&get_interface_priority(a)));
     }
 
     #[cfg(test)]
@@ -593,7 +595,7 @@ pub mod network_selection {
             ];
 
             let selected = select_network_interfaces(&interfaces);
-            
+
             // Should return interfaces with traffic
             assert_eq!(selected.len(), 2);
             assert!(selected.iter().any(|i| i.interface_name == "eth0"));
@@ -609,7 +611,7 @@ pub mod network_selection {
             ];
 
             let selected = select_network_interfaces(&interfaces);
-            
+
             // Should return eth0 as default
             assert_eq!(selected.len(), 1);
             assert_eq!(selected[0].interface_name, "eth0");
@@ -624,7 +626,7 @@ pub mod network_selection {
             ];
 
             let selected = select_network_interfaces(&interfaces);
-            
+
             // Should return en0 as default
             assert_eq!(selected.len(), 1);
             assert_eq!(selected[0].interface_name, "en0");
@@ -639,7 +641,7 @@ pub mod network_selection {
             ];
 
             let selected = select_network_interfaces(&interfaces);
-            
+
             // Should return first active interface
             assert_eq!(selected.len(), 1);
             assert_eq!(selected[0].interface_name, "wlan0");
@@ -653,7 +655,7 @@ pub mod network_selection {
             ];
 
             let selected = select_network_interfaces(&interfaces);
-            
+
             // Should return all interfaces when none are active
             assert_eq!(selected.len(), 2);
         }
@@ -667,7 +669,7 @@ pub mod network_selection {
             ];
 
             let active = filter_active_interfaces(&interfaces);
-            
+
             assert_eq!(active.len(), 2);
             assert!(active.iter().all(|i| i.is_up));
         }
@@ -681,7 +683,7 @@ pub mod network_selection {
             ];
 
             let with_traffic = filter_interfaces_with_traffic(&interfaces);
-            
+
             assert_eq!(with_traffic.len(), 1);
             assert_eq!(with_traffic[0].interface_name, "eth0");
         }
@@ -695,7 +697,7 @@ pub mod network_selection {
             ];
 
             let default = find_default_interface(&interfaces);
-            
+
             assert!(default.is_some());
             assert_eq!(default.unwrap().interface_name, "eth0");
         }
@@ -707,8 +709,14 @@ pub mod network_selection {
             let lo_up_no_traffic = create_test_interface("lo", true, false);
             let eth1_down = create_test_interface("eth1", false, false);
 
-            assert!(get_interface_priority(&eth0_up_traffic) > get_interface_priority(&wlan0_up_traffic));
-            assert!(get_interface_priority(&wlan0_up_traffic) > get_interface_priority(&lo_up_no_traffic));
+            assert!(
+                get_interface_priority(&eth0_up_traffic)
+                    > get_interface_priority(&wlan0_up_traffic)
+            );
+            assert!(
+                get_interface_priority(&wlan0_up_traffic)
+                    > get_interface_priority(&lo_up_no_traffic)
+            );
             assert!(get_interface_priority(&lo_up_no_traffic) > get_interface_priority(&eth1_down));
         }
 

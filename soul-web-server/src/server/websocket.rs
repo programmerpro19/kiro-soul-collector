@@ -1,7 +1,10 @@
 // WebSocket connection handling
 
 use axum::{
-    extract::{ws::{WebSocket, WebSocketUpgrade, Message}, State},
+    extract::{
+        ws::{Message, WebSocket, WebSocketUpgrade},
+        State,
+    },
     response::IntoResponse,
 };
 use futures::{sink::SinkExt, stream::StreamExt};
@@ -22,22 +25,22 @@ pub async fn websocket_handler(
 async fn handle_socket(socket: WebSocket, state: AppState) {
     let client_id = Uuid::new_v4();
     tracing::info!("WebSocket connection established: client_id={}", client_id);
-    
+
     let (mut sender, mut receiver) = socket.split();
-    
+
     // Create a channel for this client
     let (tx, mut rx) = mpsc::unbounded_channel();
-    
+
     // Add client to broadcaster
     state.broadcaster.add_client(client_id, tx).await;
-    
+
     // Send initial metrics immediately
     tracing::debug!("Sending initial metrics to client {}", client_id);
     let metrics = state.collector.get_current().await;
-    
+
     // Create WebSocket message with connection metadata
     let ws_message = crate::metrics::broadcaster::WebSocketMessage::metrics(metrics);
-    
+
     match ws_message.to_text_message() {
         Ok(message) => {
             if let Err(e) = sender.send(message).await {
@@ -58,7 +61,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
             );
         }
     }
-    
+
     // Spawn task to send messages from broadcaster to client
     let send_client_id = client_id;
     let mut send_task = tokio::spawn(async move {
@@ -86,7 +89,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
             message_count
         );
     });
-    
+
     // Handle incoming messages from client (ping/pong)
     let recv_client_id = client_id;
     let mut recv_task = tokio::spawn(async move {
@@ -156,7 +159,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
             message_count
         );
     });
-    
+
     // Wait for either task to complete
     tokio::select! {
         _ = (&mut send_task) => {
@@ -168,7 +171,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
             send_task.abort();
         }
     }
-    
+
     // Remove client from broadcaster
     state.broadcaster.remove_client(&client_id).await;
     tracing::info!("WebSocket connection closed: client_id={}", client_id);

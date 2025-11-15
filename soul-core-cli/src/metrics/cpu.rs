@@ -17,7 +17,7 @@ use sysinfo::{CpuExt, System, SystemExt};
 /// This function performs two measurements with a small interval to calculate
 /// accurate CPU usage percentages. The first call to refresh_cpu() initializes
 /// the CPU data, and the second call after a brief sleep provides the actual usage.
-/// 
+///
 /// Fixed to ensure consistent data type handling and proper measurement timing.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
@@ -40,9 +40,9 @@ pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
         .iter()
         .map(|cpu| {
             let raw_usage = cpu.cpu_usage(); // f32 from sysinfo
-            // Ensure the value is in the expected 0.0-100.0 range
+                                             // Ensure the value is in the expected 0.0-100.0 range
             let usage_f64 = raw_usage as f64;
-            
+
             // Clamp to valid range to prevent any edge case issues
             usage_f64.clamp(0.0, 100.0)
         })
@@ -57,9 +57,10 @@ pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
     // Validate that all values are in the expected range
     for (i, &usage) in cpu_usage.iter().enumerate() {
         if !(0.0..=100.0).contains(&usage) {
-            return Err(SoulCollectorError::SystemMetricsError(
-                format!("Invalid CPU usage value for core {}: {}%. Expected range: 0.0-100.0", i, usage),
-            ));
+            return Err(SoulCollectorError::SystemMetricsError(format!(
+                "Invalid CPU usage value for core {}: {}%. Expected range: 0.0-100.0",
+                i, usage
+            )));
         }
     }
 
@@ -70,18 +71,18 @@ pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
 #[cfg(target_arch = "wasm32")]
 pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
     use web_sys::window;
-    
+
     let core_count = if let Some(window) = window() {
         let navigator = window.navigator();
         navigator.hardware_concurrency() as usize
     } else {
         4 // Default fallback
     };
-    
+
     // Generate realistic CPU usage values based on current time
     let now = js_sys::Date::now() as u64;
     let mut cpu_usage = Vec::with_capacity(core_count);
-    
+
     for i in 0..core_count {
         // Create pseudo-random but realistic CPU usage values
         let base = ((now / 1000 + i as u64 * 17) % 100) as f64;
@@ -89,7 +90,7 @@ pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
         let usage = (base * 0.3 + variation).min(95.0).max(1.0);
         cpu_usage.push(usage);
     }
-    
+
     Ok(cpu_usage)
 }
 
@@ -117,14 +118,14 @@ pub fn get_cpu_core_count() -> Result<usize, SoulCollectorError> {
 #[cfg(target_arch = "wasm32")]
 pub fn get_cpu_core_count() -> Result<usize, SoulCollectorError> {
     use web_sys::window;
-    
+
     let core_count = if let Some(window) = window() {
         let navigator = window.navigator();
         navigator.hardware_concurrency() as usize
     } else {
         4 // Default fallback
     };
-    
+
     Ok(core_count.max(1)) // Ensure at least 1 core
 }
 

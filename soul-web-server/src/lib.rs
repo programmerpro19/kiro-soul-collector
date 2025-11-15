@@ -8,4 +8,4 @@ pub mod server;
 
 // Re-export commonly used types
 pub use config::ServerConfig;
-pub use error::{ServerError, Result};
+pub use error::{Result, ServerError};

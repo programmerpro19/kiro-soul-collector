@@ -5,19 +5,18 @@
 //! - Terminal capability detection
 //! - Terminal state preservation and restoration
 
-use std::io::{self, Write};
-use crossterm::{
-    cursor::{Hide, MoveTo, Show},
-    execute,
-    terminal::{
-        Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen,
-        disable_raw_mode, size,
-    },
-};
 use super::{
     error::{DisplayError, DisplayResult},
     traits::TerminalControl,
 };
+use crossterm::{
+    cursor::{Hide, MoveTo, Show},
+    execute,
+    terminal::{
+        disable_raw_mode, size, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen,
+    },
+};
+use std::io::{self, Write};
 
 // For TTY detection - use a simple check if atty is not available
 #[cfg(feature = "cli-display")]
@@ -152,7 +151,7 @@ impl TerminalController {
         let mut stdout = io::stdout();
         let capabilities = Self::detect_capabilities(&mut stdout)?;
         let original_state = Self::capture_current_state(&capabilities)?;
-        
+
         Ok(Self {
             capabilities,
             original_state: original_state.clone(),
@@ -225,8 +224,13 @@ impl TerminalController {
         if let Ok(term) = std::env::var("TERM") {
             // Known color-supporting terminal types
             let color_terms = [
-                "xterm-256color", "screen-256color", "tmux-256color",
-                "xterm-color", "ansi", "linux", "cygwin"
+                "xterm-256color",
+                "screen-256color",
+                "tmux-256color",
+                "xterm-color",
+                "ansi",
+                "linux",
+                "cygwin",
             ];
             if color_terms.iter().any(|&ct| term.contains(ct)) {
                 return true;
@@ -254,8 +258,15 @@ impl TerminalController {
         if let Ok(term) = std::env::var("TERM") {
             // Terminals known to support alternate screen
             let alt_screen_terms = [
-                "xterm", "screen", "tmux", "alacritty", "kitty", 
-                "iterm", "gnome-terminal", "konsole", "terminal"
+                "xterm",
+                "screen",
+                "tmux",
+                "alacritty",
+                "kitty",
+                "iterm",
+                "gnome-terminal",
+                "konsole",
+                "terminal",
             ];
             if alt_screen_terms.iter().any(|&t| term.contains(t)) {
                 return true;
@@ -277,16 +288,26 @@ impl TerminalController {
         // Check TERM environment variable
         if let Ok(term) = std::env::var("TERM") {
             let cursor_supporting_terms = [
-                "xterm", "screen", "tmux", "alacritty", "kitty",
-                "iterm", "gnome-terminal", "konsole", "terminal",
-                "rxvt", "urxvt", "st"
+                "xterm",
+                "screen",
+                "tmux",
+                "alacritty",
+                "kitty",
+                "iterm",
+                "gnome-terminal",
+                "konsole",
+                "terminal",
+                "rxvt",
+                "urxvt",
+                "st",
             ];
             return cursor_supporting_terms.iter().any(|&t| term.contains(t));
         }
 
         // Check for Windows Terminal or ConEmu
-        if cfg!(windows) && (std::env::var("WT_SESSION").is_ok() || 
-           std::env::var("ConEmuPID").is_ok()) {
+        if cfg!(windows)
+            && (std::env::var("WT_SESSION").is_ok() || std::env::var("ConEmuPID").is_ok())
+        {
             return true;
         }
 
@@ -299,12 +320,12 @@ impl TerminalController {
         if cfg!(windows) {
             Self::apply_windows_adjustments(capabilities);
         }
-        
+
         // macOS-specific adjustments
         if cfg!(target_os = "macos") {
             Self::apply_macos_adjustments(capabilities);
         }
-        
+
         // Linux-specific adjustments
         if cfg!(target_os = "linux") {
             Self::apply_linux_adjustments(capabilities);
@@ -406,8 +427,12 @@ impl TerminalController {
 
         // Enter alternate screen if supported
         if self.capabilities.supports_alternate_screen {
-            execute!(self.stdout, EnterAlternateScreen)
-                .map_err(|e| DisplayError::InitializationFailed(format!("Failed to enter alternate screen: {}", e)))?;
+            execute!(self.stdout, EnterAlternateScreen).map_err(|e| {
+                DisplayError::InitializationFailed(format!(
+                    "Failed to enter alternate screen: {}",
+                    e
+                ))
+            })?;
             self.current_state.alternate_screen_active = true;
         }
 
@@ -475,26 +500,31 @@ impl TerminalController {
                 if current_size != self.capabilities.terminal_size {
                     let old_size = self.capabilities.terminal_size;
                     self.capabilities.terminal_size = current_size;
-                    
+
                     // Handle resize event
                     self.handle_resize_event(old_size, current_size)?;
-                    
+
                     Ok(Some(current_size))
                 } else {
                     Ok(None)
                 }
             }
-            Err(e) => Err(DisplayError::CapabilityDetectionFailed(
-                format!("Failed to get terminal size: {}", e)
-            )),
+            Err(e) => Err(DisplayError::CapabilityDetectionFailed(format!(
+                "Failed to get terminal size: {}",
+                e
+            ))),
         }
     }
-    
+
     /// Handle terminal resize event with proper cleanup and reinitialization
-    fn handle_resize_event(&mut self, old_size: (u16, u16), new_size: (u16, u16)) -> DisplayResult<()> {
+    fn handle_resize_event(
+        &mut self,
+        old_size: (u16, u16),
+        new_size: (u16, u16),
+    ) -> DisplayResult<()> {
         // Clear screen to handle potential artifacts from resize
         self.clear_screen()?;
-        
+
         // If terminal became very small, we might need to adjust our approach
         if new_size.0 < 40 || new_size.1 < 10 {
             // Terminal is very small - we'll need compact mode
@@ -503,43 +533,43 @@ impl TerminalController {
             // Terminal was small but now is larger - exit compact mode
             self.exit_compact_mode()?;
         }
-        
+
         // Move cursor to home position after resize
         self.move_cursor_home()?;
-        
+
         Ok(())
     }
-    
+
     /// Enter compact display mode for very small terminals
     fn enter_compact_mode(&mut self) -> DisplayResult<()> {
         // In compact mode, we might disable certain features or use abbreviated output
         // This is a placeholder for compact mode logic
         Ok(())
     }
-    
+
     /// Exit compact display mode when terminal becomes larger
     fn exit_compact_mode(&mut self) -> DisplayResult<()> {
         // Restore full display mode
         // This is a placeholder for exiting compact mode logic
         Ok(())
     }
-    
+
     /// Get minimum terminal size requirements
     pub fn get_minimum_size() -> (u16, u16) {
         (40, 10) // Minimum 40 columns, 10 rows
     }
-    
+
     /// Check if current terminal size meets minimum requirements
     pub fn meets_minimum_size(&self) -> bool {
         let (min_width, min_height) = Self::get_minimum_size();
-        self.capabilities.terminal_size.0 >= min_width && 
-        self.capabilities.terminal_size.1 >= min_height
+        self.capabilities.terminal_size.0 >= min_width
+            && self.capabilities.terminal_size.1 >= min_height
     }
-    
+
     /// Get terminal size category for layout decisions
     pub fn get_size_category(&self) -> TerminalSizeCategory {
         let (width, height) = self.capabilities.terminal_size;
-        
+
         if width < 40 || height < 10 {
             TerminalSizeCategory::VerySmall
         } else if width < 80 || height < 24 {
@@ -575,8 +605,6 @@ impl TerminalController {
         }
     }
 
-
-
     /// Detect Unicode support
     fn detect_unicode_support() -> bool {
         // Check locale settings
@@ -597,16 +625,20 @@ impl TerminalController {
         // Most modern terminals support mouse events
         if let Ok(term) = std::env::var("TERM") {
             let mouse_supporting_terms = [
-                "xterm", "screen", "tmux", "alacritty", "kitty",
-                "iterm", "gnome-terminal", "konsole"
+                "xterm",
+                "screen",
+                "tmux",
+                "alacritty",
+                "kitty",
+                "iterm",
+                "gnome-terminal",
+                "konsole",
             ];
             return mouse_supporting_terms.iter().any(|&t| term.contains(t));
         }
 
         false
     }
-
-
 
     /// Apply platform-specific optimizations for display operations
     pub fn apply_platform_optimizations(&mut self) -> DisplayResult<()> {
@@ -663,35 +695,36 @@ impl TerminalController {
 
     /// Clear from cursor to end of screen
     pub fn clear_from_cursor_down(&mut self) -> DisplayResult<()> {
-        execute!(self.stdout, Clear(ClearType::FromCursorDown))
-            .map_err(|e| DisplayError::CursorControlError(format!("Failed to clear from cursor down: {}", e)))?;
+        execute!(self.stdout, Clear(ClearType::FromCursorDown)).map_err(|e| {
+            DisplayError::CursorControlError(format!("Failed to clear from cursor down: {}", e))
+        })?;
         Ok(())
     }
 
     /// Clear current line
     pub fn clear_current_line(&mut self) -> DisplayResult<()> {
-        execute!(self.stdout, Clear(ClearType::CurrentLine))
-            .map_err(|e| DisplayError::CursorControlError(format!("Failed to clear current line: {}", e)))?;
+        execute!(self.stdout, Clear(ClearType::CurrentLine)).map_err(|e| {
+            DisplayError::CursorControlError(format!("Failed to clear current line: {}", e))
+        })?;
         Ok(())
     }
 
     /// Write text at current cursor position
     pub fn write_text(&mut self, text: &str) -> DisplayResult<()> {
-        write!(self.stdout, "{}", text)
-            .map_err(DisplayError::TerminalWriteError)?;
+        write!(self.stdout, "{}", text).map_err(DisplayError::TerminalWriteError)?;
         Ok(())
     }
 
     /// Write a batch of text/ANSI sequences in a single operation for better performance
     pub fn write_batch(&mut self, batch: &str) -> DisplayResult<()> {
-        write!(self.stdout, "{}", batch)
-            .map_err(DisplayError::TerminalWriteError)?;
+        write!(self.stdout, "{}", batch).map_err(DisplayError::TerminalWriteError)?;
         Ok(())
     }
 
     /// Flush output buffer
     pub fn flush(&mut self) -> DisplayResult<()> {
-        self.stdout.flush()
+        self.stdout
+            .flush()
             .map_err(DisplayError::TerminalWriteError)?;
         Ok(())
     }
@@ -705,27 +738,34 @@ impl TerminalControl for TerminalController {
             ));
         }
 
-        execute!(self.stdout, MoveTo(col, row))
-            .map_err(|e| DisplayError::CursorControlError(format!("Failed to move cursor to ({}, {}): {}", row, col, e)))?;
+        execute!(self.stdout, MoveTo(col, row)).map_err(|e| {
+            DisplayError::CursorControlError(format!(
+                "Failed to move cursor to ({}, {}): {}",
+                row, col, e
+            ))
+        })?;
         Ok(())
     }
 
     fn clear_screen(&mut self) -> DisplayResult<()> {
-        execute!(self.stdout, Clear(ClearType::All))
-            .map_err(|e| DisplayError::CursorControlError(format!("Failed to clear screen: {}", e)))?;
+        execute!(self.stdout, Clear(ClearType::All)).map_err(|e| {
+            DisplayError::CursorControlError(format!("Failed to clear screen: {}", e))
+        })?;
         Ok(())
     }
 
     fn hide_cursor(&mut self) -> DisplayResult<()> {
-        execute!(self.stdout, Hide)
-            .map_err(|e| DisplayError::CursorControlError(format!("Failed to hide cursor: {}", e)))?;
+        execute!(self.stdout, Hide).map_err(|e| {
+            DisplayError::CursorControlError(format!("Failed to hide cursor: {}", e))
+        })?;
         self.current_state.cursor_visible = false;
         Ok(())
     }
 
     fn show_cursor(&mut self) -> DisplayResult<()> {
-        execute!(self.stdout, Show)
-            .map_err(|e| DisplayError::CursorControlError(format!("Failed to show cursor: {}", e)))?;
+        execute!(self.stdout, Show).map_err(|e| {
+            DisplayError::CursorControlError(format!("Failed to show cursor: {}", e))
+        })?;
         self.current_state.cursor_visible = true;
         Ok(())
     }
@@ -750,78 +790,78 @@ impl TerminalControl for TerminalController {
 // Additional methods for TerminalController (outside trait implementation)
 impl TerminalController {
     // Static methods for ANSI sequence generation (used in tests)
-    
+
     /// Generate cursor position ANSI sequence
     pub fn cursor_position_sequence(row: u16, col: u16) -> String {
         format!("\x1b[{};{}H", row, col)
     }
-    
+
     /// Generate screen clear ANSI sequence
     pub fn clear_screen_sequence() -> &'static str {
         "\x1b[2J"
     }
-    
+
     /// Generate line clear ANSI sequence
     pub fn clear_line_sequence() -> &'static str {
         "\x1b[2K"
     }
-    
+
     /// Generate clear to end of line ANSI sequence
     pub fn clear_to_end_of_line_sequence() -> &'static str {
         "\x1b[0K"
     }
-    
+
     /// Generate hide cursor ANSI sequence
     pub fn hide_cursor_sequence() -> &'static str {
         "\x1b[?25l"
     }
-    
+
     /// Generate show cursor ANSI sequence
     pub fn show_cursor_sequence() -> &'static str {
         "\x1b[?25h"
     }
-    
+
     /// Generate enter alternate screen ANSI sequence
     pub fn enter_alternate_screen_sequence() -> &'static str {
         "\x1b[?1049h"
     }
-    
+
     /// Generate exit alternate screen ANSI sequence
     pub fn exit_alternate_screen_sequence() -> &'static str {
         "\x1b[?1049l"
     }
-    
+
     /// Generate cursor movement ANSI sequences
     pub fn cursor_up_sequence(lines: u16) -> String {
         format!("\x1b[{}A", lines)
     }
-    
+
     pub fn cursor_down_sequence(lines: u16) -> String {
         format!("\x1b[{}B", lines)
     }
-    
+
     pub fn cursor_right_sequence(cols: u16) -> String {
         format!("\x1b[{}C", cols)
     }
-    
+
     pub fn cursor_left_sequence(cols: u16) -> String {
         format!("\x1b[{}D", cols)
     }
-    
+
     /// Generate cursor save/restore ANSI sequences
     pub fn save_cursor_sequence() -> &'static str {
         "\x1b[s"
     }
-    
+
     pub fn restore_cursor_sequence() -> &'static str {
         "\x1b[u"
     }
-    
+
     /// Generate cursor home ANSI sequence
     pub fn cursor_home_sequence() -> &'static str {
         "\x1b[H"
     }
-    
+
     /// Detect ANSI support based on environment
     pub fn detect_ansi_support() -> bool {
         if let Ok(term) = std::env::var("TERM") {
@@ -830,7 +870,7 @@ impl TerminalController {
             false
         }
     }
-    
+
     /// Detect terminal type from environment variables
     pub fn detect_terminal_type() -> TerminalType {
         // Check TERM_PROGRAM first (macOS and some others)
@@ -842,7 +882,7 @@ impl TerminalController {
                 _ => {}
             }
         }
-        
+
         // Check TERM variable
         if let Ok(term) = std::env::var("TERM") {
             if term.starts_with("screen") {
@@ -857,7 +897,7 @@ impl TerminalController {
                 return TerminalType::XTerm;
             }
         }
-        
+
         // Check for Windows terminals
         if cfg!(windows) {
             if std::env::var("WT_SESSION").is_ok() {
@@ -866,21 +906,21 @@ impl TerminalController {
                 return TerminalType::ConEmu;
             }
         }
-        
+
         // Check for Linux terminals
         if let Ok(term_program) = std::env::var("GNOME_TERMINAL_SCREEN") {
             if !term_program.is_empty() {
                 return TerminalType::GnomeTerminal;
             }
         }
-        
+
         if std::env::var("KONSOLE_VERSION").is_ok() {
             return TerminalType::Konsole;
         }
-        
+
         TerminalType::Unknown
     }
-    
+
     /// Detect color depth support
     pub fn detect_color_depth() -> ColorDepth {
         // Check for true color support
@@ -889,7 +929,7 @@ impl TerminalController {
                 return ColorDepth::TrueColor;
             }
         }
-        
+
         // Check TERM variable for color support
         if let Ok(term) = std::env::var("TERM") {
             if term.contains("256color") {
@@ -900,11 +940,11 @@ impl TerminalController {
                 return ColorDepth::Monochrome;
             }
         }
-        
+
         // Default to 16 colors for most terminals
         ColorDepth::Color16
     }
-    
+
     /// Validate terminal size
     pub fn is_size_valid(size: (u16, u16)) -> bool {
         let (width, height) = size;
@@ -946,15 +986,13 @@ mod tests {
     fn test_terminal_controller_creation() {
         // This test may fail in CI environments without a proper terminal
         // but should work in development environments
-        
+
         // Use a simple timeout mechanism for CI environments
         let start_time = std::time::Instant::now();
-        
+
         // Try to create controller with timeout protection
-        let result = std::panic::catch_unwind(|| {
-            TerminalController::new()
-        });
-        
+        let result = std::panic::catch_unwind(TerminalController::new);
+
         match result {
             Ok(controller_result) => {
                 match controller_result {
@@ -975,10 +1013,14 @@ mod tests {
                 println!("Terminal controller creation panicked (expected in CI)");
             }
         }
-        
+
         let elapsed = start_time.elapsed();
         // Ensure the test doesn't take too long
-        assert!(elapsed.as_secs() < 5, "Terminal controller creation took too long: {:?}", elapsed);
+        assert!(
+            elapsed.as_secs() < 5,
+            "Terminal controller creation took too long: {:?}",
+            elapsed
+        );
     }
 
     #[test]
@@ -997,10 +1039,18 @@ mod tests {
         let terminal_type = TerminalController::detect_terminal_type();
         // Should return some terminal type (even if Unknown)
         match terminal_type {
-            TerminalType::AppleTerminal | TerminalType::ITerm2 | TerminalType::GnomeTerminal |
-            TerminalType::Konsole | TerminalType::WindowsTerminal | TerminalType::ConEmu |
-            TerminalType::Alacritty | TerminalType::Kitty | TerminalType::Screen |
-            TerminalType::Tmux | TerminalType::XTerm | TerminalType::Unknown => {
+            TerminalType::AppleTerminal
+            | TerminalType::ITerm2
+            | TerminalType::GnomeTerminal
+            | TerminalType::Konsole
+            | TerminalType::WindowsTerminal
+            | TerminalType::ConEmu
+            | TerminalType::Alacritty
+            | TerminalType::Kitty
+            | TerminalType::Screen
+            | TerminalType::Tmux
+            | TerminalType::XTerm
+            | TerminalType::Unknown => {
                 // Valid terminal type detected
             }
         }
@@ -1011,8 +1061,10 @@ mod tests {
         let color_depth = TerminalController::detect_color_depth();
         // Should return some color depth
         match color_depth {
-            ColorDepth::Monochrome | ColorDepth::Color16 | 
-            ColorDepth::Color256 | ColorDepth::TrueColor => {
+            ColorDepth::Monochrome
+            | ColorDepth::Color16
+            | ColorDepth::Color256
+            | ColorDepth::TrueColor => {
                 // Valid color depth detected
             }
         }
@@ -1039,7 +1091,10 @@ mod tests {
             current_state: TerminalState::default(),
             stdout: io::stdout(),
         };
-        assert_eq!(controller.get_size_category(), TerminalSizeCategory::VerySmall);
+        assert_eq!(
+            controller.get_size_category(),
+            TerminalSizeCategory::VerySmall
+        );
 
         // Test small
         caps.terminal_size = (60, 20);
@@ -1075,22 +1130,40 @@ mod tests {
     #[test]
     fn test_ansi_sequence_generation() {
         // Test cursor positioning sequences
-        assert_eq!(TerminalController::cursor_position_sequence(1, 1), "\x1b[1;1H");
-        assert_eq!(TerminalController::cursor_position_sequence(10, 20), "\x1b[10;20H");
-        assert_eq!(TerminalController::cursor_position_sequence(0, 0), "\x1b[0;0H");
-        
+        assert_eq!(
+            TerminalController::cursor_position_sequence(1, 1),
+            "\x1b[1;1H"
+        );
+        assert_eq!(
+            TerminalController::cursor_position_sequence(10, 20),
+            "\x1b[10;20H"
+        );
+        assert_eq!(
+            TerminalController::cursor_position_sequence(0, 0),
+            "\x1b[0;0H"
+        );
+
         // Test screen clearing sequences
         assert_eq!(TerminalController::clear_screen_sequence(), "\x1b[2J");
         assert_eq!(TerminalController::clear_line_sequence(), "\x1b[2K");
-        assert_eq!(TerminalController::clear_to_end_of_line_sequence(), "\x1b[0K");
-        
+        assert_eq!(
+            TerminalController::clear_to_end_of_line_sequence(),
+            "\x1b[0K"
+        );
+
         // Test cursor visibility sequences
         assert_eq!(TerminalController::hide_cursor_sequence(), "\x1b[?25l");
         assert_eq!(TerminalController::show_cursor_sequence(), "\x1b[?25h");
-        
+
         // Test alternate screen sequences
-        assert_eq!(TerminalController::enter_alternate_screen_sequence(), "\x1b[?1049h");
-        assert_eq!(TerminalController::exit_alternate_screen_sequence(), "\x1b[?1049l");
+        assert_eq!(
+            TerminalController::enter_alternate_screen_sequence(),
+            "\x1b[?1049h"
+        );
+        assert_eq!(
+            TerminalController::exit_alternate_screen_sequence(),
+            "\x1b[?1049l"
+        );
     }
 
     #[test]
@@ -1098,26 +1171,38 @@ mod tests {
         // Test ANSI support detection based on environment variables
         std::env::set_var("TERM", "xterm-256color");
         assert!(TerminalController::detect_ansi_support());
-        
+
         std::env::set_var("TERM", "dumb");
         assert!(!TerminalController::detect_ansi_support());
-        
+
         std::env::remove_var("TERM");
-        
+
         // Test color support detection
         std::env::set_var("COLORTERM", "truecolor");
-        assert_eq!(TerminalController::detect_color_depth(), ColorDepth::TrueColor);
-        
+        assert_eq!(
+            TerminalController::detect_color_depth(),
+            ColorDepth::TrueColor
+        );
+
         std::env::set_var("TERM", "xterm-256color");
         std::env::remove_var("COLORTERM");
-        assert_eq!(TerminalController::detect_color_depth(), ColorDepth::Color256);
-        
+        assert_eq!(
+            TerminalController::detect_color_depth(),
+            ColorDepth::Color256
+        );
+
         std::env::set_var("TERM", "xterm");
-        assert_eq!(TerminalController::detect_color_depth(), ColorDepth::Color16);
-        
+        assert_eq!(
+            TerminalController::detect_color_depth(),
+            ColorDepth::Color16
+        );
+
         std::env::set_var("TERM", "dumb");
-        assert_eq!(TerminalController::detect_color_depth(), ColorDepth::Monochrome);
-        
+        assert_eq!(
+            TerminalController::detect_color_depth(),
+            ColorDepth::Monochrome
+        );
+
         // Clean up environment
         std::env::remove_var("TERM");
         std::env::remove_var("COLORTERM");
@@ -1127,22 +1212,37 @@ mod tests {
     fn test_terminal_type_detection_from_env() {
         // Test various terminal type detections
         std::env::set_var("TERM_PROGRAM", "Apple_Terminal");
-        assert_eq!(TerminalController::detect_terminal_type(), TerminalType::AppleTerminal);
-        
+        assert_eq!(
+            TerminalController::detect_terminal_type(),
+            TerminalType::AppleTerminal
+        );
+
         std::env::set_var("TERM_PROGRAM", "iTerm.app");
-        assert_eq!(TerminalController::detect_terminal_type(), TerminalType::ITerm2);
-        
+        assert_eq!(
+            TerminalController::detect_terminal_type(),
+            TerminalType::ITerm2
+        );
+
         std::env::set_var("TERM_PROGRAM", "vscode");
         std::env::remove_var("TERM_PROGRAM");
         std::env::set_var("TERM", "screen");
-        assert_eq!(TerminalController::detect_terminal_type(), TerminalType::Screen);
-        
+        assert_eq!(
+            TerminalController::detect_terminal_type(),
+            TerminalType::Screen
+        );
+
         std::env::set_var("TERM", "tmux-256color");
-        assert_eq!(TerminalController::detect_terminal_type(), TerminalType::Tmux);
-        
+        assert_eq!(
+            TerminalController::detect_terminal_type(),
+            TerminalType::Tmux
+        );
+
         std::env::set_var("TERM", "alacritty");
-        assert_eq!(TerminalController::detect_terminal_type(), TerminalType::Alacritty);
-        
+        assert_eq!(
+            TerminalController::detect_terminal_type(),
+            TerminalType::Alacritty
+        );
+
         // Clean up environment
         std::env::remove_var("TERM_PROGRAM");
         std::env::remove_var("TERM");
@@ -1155,11 +1255,11 @@ mod tests {
         assert_eq!(TerminalController::cursor_down_sequence(3), "\x1b[3B");
         assert_eq!(TerminalController::cursor_right_sequence(10), "\x1b[10C");
         assert_eq!(TerminalController::cursor_left_sequence(2), "\x1b[2D");
-        
+
         // Test cursor save/restore sequences
         assert_eq!(TerminalController::save_cursor_sequence(), "\x1b[s");
         assert_eq!(TerminalController::restore_cursor_sequence(), "\x1b[u");
-        
+
         // Test home position sequence
         assert_eq!(TerminalController::cursor_home_sequence(), "\x1b[H");
     }
@@ -1167,25 +1267,25 @@ mod tests {
     #[test]
     fn test_terminal_state_management() {
         let mut state = TerminalState::default();
-        
+
         // Test initial state
         assert!(state.cursor_visible);
         assert!(!state.raw_mode_enabled);
         assert!(!state.alternate_screen_active);
-        
+
         // Test state modifications
         state.cursor_visible = false;
         state.raw_mode_enabled = true;
         state.alternate_screen_active = true;
-        
+
         assert!(!state.cursor_visible);
         assert!(state.raw_mode_enabled);
         assert!(state.alternate_screen_active);
-        
+
         // Test state restoration
         let original_state = TerminalState::default();
         state.restore_from(&original_state);
-        
+
         assert!(state.cursor_visible);
         assert!(!state.raw_mode_enabled);
         assert!(!state.alternate_screen_active);
@@ -1197,9 +1297,9 @@ mod tests {
         assert!(TerminalController::is_size_valid((80, 24)));
         assert!(TerminalController::is_size_valid((40, 10))); // Minimum size
         assert!(!TerminalController::is_size_valid((39, 10))); // Below minimum width
-        assert!(!TerminalController::is_size_valid((40, 9)));  // Below minimum height
-        assert!(!TerminalController::is_size_valid((0, 0)));   // Invalid size
-        
+        assert!(!TerminalController::is_size_valid((40, 9))); // Below minimum height
+        assert!(!TerminalController::is_size_valid((0, 0))); // Invalid size
+
         // Test maximum reasonable size
         assert!(TerminalController::is_size_valid((200, 100)));
         assert!(TerminalController::is_size_valid((1000, 1000))); // Very large but valid

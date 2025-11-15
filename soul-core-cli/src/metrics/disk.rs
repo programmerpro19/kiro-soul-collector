@@ -14,8 +14,6 @@ use sysinfo::{DiskExt, System, SystemExt};
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
-
-
 /// Disk usage metrics structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DiskMetrics {
@@ -255,12 +253,11 @@ mod tests {
 /// WASM version: Collect disk metrics using browser Storage API where available
 #[cfg(target_arch = "wasm32")]
 pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
-    
     // Try to get storage estimate using Storage API
     match get_storage_estimate() {
         Ok(storage_info) => {
             let mut disk_metrics = vec![];
-            
+
             // Create a disk entry for browser storage
             let disk_metric = DiskMetrics {
                 name: "Browser Storage".to_string(),
@@ -278,7 +275,7 @@ pub fn collect_disk_metrics() -> Result<Vec<DiskMetrics>, SoulCollectorError> {
                 },
                 is_removable: false,
             };
-            
+
             disk_metrics.push(disk_metric);
             Ok(disk_metrics)
         }
@@ -301,27 +298,25 @@ struct StorageInfo {
 /// Get storage estimate using browser Storage API
 #[cfg(target_arch = "wasm32")]
 fn get_storage_estimate() -> Result<StorageInfo, String> {
-
-    
     let window = web_sys::window().ok_or("No window object available")?;
     let navigator = window.navigator();
-    
+
     // Check if Storage API is available
     let storage = js_sys::Reflect::get(&navigator, &"storage".into())
         .map_err(|_| "Storage API not available")?;
-    
+
     if storage.is_undefined() {
         return Err("Storage API not supported in this browser".to_string());
     }
-    
+
     // Try to get storage estimate
     let estimate_method = js_sys::Reflect::get(&storage, &"estimate".into())
         .map_err(|_| "storage.estimate() method not available")?;
-    
+
     if estimate_method.is_undefined() {
         return Err("storage.estimate() method not supported".to_string());
     }
-    
+
     // Since we can't use async in this context, we'll try a synchronous approach
     // or return a reasonable error message
     Err("Storage API requires async access - not available in current context".to_string())
@@ -349,7 +344,7 @@ pub async fn get_disk_metrics_async() -> Result<JsValue, JsValue> {
                 },
                 is_removable: false,
             };
-            
+
             let disk_metrics = vec![disk_metric];
             serde_wasm_bindgen::to_value(&disk_metrics)
                 .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
@@ -368,50 +363,54 @@ pub async fn get_disk_metrics_async() -> Result<JsValue, JsValue> {
 #[cfg(target_arch = "wasm32")]
 async fn get_browser_storage_info() -> Result<StorageInfo, String> {
     use wasm_bindgen_futures::JsFuture;
-    
+
     let window = web_sys::window().ok_or("No window object available")?;
     let navigator = window.navigator();
-    
+
     // Check if Storage API is available
     let storage = js_sys::Reflect::get(&navigator, &"storage".into())
         .map_err(|_| "Storage API not available in this browser")?;
-    
+
     if storage.is_undefined() {
         return Err("Storage API not supported in this browser".to_string());
     }
-    
+
     // Get the estimate method
     let estimate_method = js_sys::Reflect::get(&storage, &"estimate".into())
         .map_err(|_| "storage.estimate() method not available")?;
-    
+
     if estimate_method.is_undefined() {
         return Err("storage.estimate() method not supported".to_string());
     }
-    
+
     // Call the estimate method
-    let estimate_fn = estimate_method.dyn_into::<js_sys::Function>()
+    let estimate_fn = estimate_method
+        .dyn_into::<js_sys::Function>()
         .map_err(|_| "storage.estimate is not a function")?;
-    
-    let promise = estimate_fn.call0(&storage)
+
+    let promise = estimate_fn
+        .call0(&storage)
         .map_err(|_| "Failed to call storage.estimate()")?;
-    
-    let promise = promise.dyn_into::<js_sys::Promise>()
+
+    let promise = promise
+        .dyn_into::<js_sys::Promise>()
         .map_err(|_| "storage.estimate() did not return a Promise")?;
-    
+
     // Await the promise
-    let result = JsFuture::from(promise).await
+    let result = JsFuture::from(promise)
+        .await
         .map_err(|_| "storage.estimate() Promise rejected")?;
-    
+
     // Extract quota and usage from the result
     let quota = js_sys::Reflect::get(&result, &"quota".into())
         .map_err(|_| "No quota property in storage estimate")?
         .as_f64()
         .ok_or("quota is not a number")? as u64;
-    
+
     let usage = js_sys::Reflect::get(&result, &"usage".into())
         .map_err(|_| "No usage property in storage estimate")?
         .as_f64()
         .ok_or("usage is not a number")? as u64;
-    
+
     Ok(StorageInfo { quota, usage })
 }

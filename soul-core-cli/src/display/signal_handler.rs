@@ -6,13 +6,16 @@
 //! - Terminal state restoration on exit
 //! - Cleanup functions for unexpected termination
 
-use std::sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}};
-use signal_hook::{consts::SIGINT, consts::SIGTERM, iterator::Signals};
-use std::thread;
 use super::{
     error::{DisplayError, DisplayResult},
     terminal_controller::TerminalController,
 };
+use signal_hook::{consts::SIGINT, consts::SIGTERM, iterator::Signals};
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Mutex,
+};
+use std::thread;
 
 /// Signal handler for managing graceful cleanup
 pub struct SignalHandler {
@@ -38,17 +41,25 @@ impl SignalHandler {
     }
 
     /// Start signal monitoring with terminal controller
-    pub fn start_monitoring(&mut self, terminal_controller: TerminalController) -> DisplayResult<()> {
+    pub fn start_monitoring(
+        &mut self,
+        terminal_controller: TerminalController,
+    ) -> DisplayResult<()> {
         // Store the terminal controller for cleanup
         {
-            let mut controller_guard = self.terminal_controller.lock()
-                .map_err(|e| DisplayError::SignalHandlingError(format!("Failed to lock terminal controller: {}", e)))?;
+            let mut controller_guard = self.terminal_controller.lock().map_err(|e| {
+                DisplayError::SignalHandlingError(format!(
+                    "Failed to lock terminal controller: {}",
+                    e
+                ))
+            })?;
             *controller_guard = Some(terminal_controller);
         }
 
         // Set up signal handling
-        let mut signals = Signals::new([SIGINT, SIGTERM])
-            .map_err(|e| DisplayError::SignalHandlingError(format!("Failed to register signal handlers: {}", e)))?;
+        let mut signals = Signals::new([SIGINT, SIGTERM]).map_err(|e| {
+            DisplayError::SignalHandlingError(format!("Failed to register signal handlers: {}", e))
+        })?;
 
         let shutdown_flag = Arc::clone(&self.shutdown_requested);
         let terminal_controller_ref = Arc::clone(&self.terminal_controller);
@@ -90,7 +101,10 @@ impl SignalHandler {
         if let Ok(mut controller_guard) = terminal_controller.lock() {
             if let Some(ref mut controller) = *controller_guard {
                 if let Err(e) = controller.restore_terminal_state() {
-                    eprintln!("Warning: Failed to restore terminal state during cleanup: {}", e);
+                    eprintln!(
+                        "Warning: Failed to restore terminal state during cleanup: {}",
+                        e
+                    );
                 } else {
                     eprintln!("Terminal state restored successfully.");
                 }
@@ -110,8 +124,9 @@ impl SignalHandler {
 
         // Wait for signal thread to finish
         if let Some(handle) = self.signal_thread.take() {
-            handle.join()
-                .map_err(|e| DisplayError::SignalHandlingError(format!("Failed to join signal thread: {:?}", e)))?;
+            handle.join().map_err(|e| {
+                DisplayError::SignalHandlingError(format!("Failed to join signal thread: {:?}", e))
+            })?;
         }
 
         Ok(())
@@ -127,7 +142,7 @@ impl Drop for SignalHandler {
     fn drop(&mut self) {
         // Ensure cleanup happens even if stop_monitoring wasn't called
         self.force_cleanup();
-        
+
         // Try to stop monitoring gracefully, but don't panic if it fails
         let _ = self.stop_monitoring();
     }
@@ -155,11 +170,18 @@ impl SimpleSignalHandler {
     }
 
     /// Start monitoring with ctrlc
-    pub fn start_monitoring(&mut self, terminal_controller: TerminalController) -> DisplayResult<()> {
+    pub fn start_monitoring(
+        &mut self,
+        terminal_controller: TerminalController,
+    ) -> DisplayResult<()> {
         // Store the terminal controller
         {
-            let mut controller_guard = self.terminal_controller.lock()
-                .map_err(|e| DisplayError::SignalHandlingError(format!("Failed to lock terminal controller: {}", e)))?;
+            let mut controller_guard = self.terminal_controller.lock().map_err(|e| {
+                DisplayError::SignalHandlingError(format!(
+                    "Failed to lock terminal controller: {}",
+                    e
+                ))
+            })?;
             *controller_guard = Some(terminal_controller);
         }
 
@@ -168,7 +190,7 @@ impl SimpleSignalHandler {
 
         ctrlc::set_handler(move || {
             eprintln!("\nReceived Ctrl+C, cleaning up...");
-            
+
             if let Ok(mut controller_guard) = terminal_controller_ref.lock() {
                 if let Some(ref mut controller) = *controller_guard {
                     if let Err(e) = controller.restore_terminal_state() {
@@ -182,7 +204,9 @@ impl SimpleSignalHandler {
             shutdown_flag.store(true, Ordering::SeqCst);
             std::process::exit(0);
         })
-        .map_err(|e| DisplayError::SignalHandlingError(format!("Failed to set Ctrl+C handler: {}", e)))?;
+        .map_err(|e| {
+            DisplayError::SignalHandlingError(format!("Failed to set Ctrl+C handler: {}", e))
+        })?;
 
         Ok(())
     }
@@ -196,7 +220,7 @@ impl SimpleSignalHandler {
 /// Utility function to install panic hook for terminal cleanup
 pub fn install_panic_hook() {
     let original_hook = std::panic::take_hook();
-    
+
     std::panic::set_hook(Box::new(move |panic_info| {
         // Try to restore terminal state on panic
         let _ = crossterm::terminal::disable_raw_mode();
@@ -205,7 +229,7 @@ pub fn install_panic_hook() {
             crossterm::terminal::LeaveAlternateScreen,
             crossterm::cursor::Show
         );
-        
+
         // Call the original panic hook
         original_hook(panic_info);
     }));
@@ -219,7 +243,7 @@ mod tests {
     fn test_signal_handler_creation() {
         let handler = SignalHandler::new();
         assert!(handler.is_ok());
-        
+
         let handler = handler.unwrap();
         assert!(!handler.should_shutdown());
     }
@@ -234,7 +258,7 @@ mod tests {
     fn test_shutdown_flag() {
         let handler = SignalHandler::new().unwrap();
         assert!(!handler.should_shutdown());
-        
+
         // Simulate shutdown request
         handler.shutdown_requested.store(true, Ordering::SeqCst);
         assert!(handler.should_shutdown());

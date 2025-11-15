@@ -121,7 +121,7 @@ pub fn collect_process_metrics_filtered(
 /// Returns the top 10 processes by CPU, Memory, or combined resource usage
 pub fn collect_top_resource_processes() -> Result<Vec<ProcessMetrics>, SoulCollectorError> {
     let all_processes = monitor::collect_all_processes()?;
-    
+
     // Filter out processes with minimal resource usage
     let significant_processes: Vec<ProcessMetrics> = all_processes
         .into_iter()
@@ -130,13 +130,13 @@ pub fn collect_top_resource_processes() -> Result<Vec<ProcessMetrics>, SoulColle
             // - CPU usage > 0.5% (lowered threshold for better detection)
             // - Memory usage > 50MB
             // - Any disk I/O activity
-            p.cpu_usage > 0.5 
+            p.cpu_usage > 0.5
                 || p.memory_usage > 50_000_000 // 50MB
-                || p.disk_usage.read_bytes > 0 
+                || p.disk_usage.read_bytes > 0
                 || p.disk_usage.write_bytes > 0
         })
         .collect();
-    
+
     // Sort by combined resource score (weighted CPU + Memory + Disk I/O)
     let mut scored_processes: Vec<(ProcessMetrics, f64)> = significant_processes
         .into_iter()
@@ -144,23 +144,24 @@ pub fn collect_top_resource_processes() -> Result<Vec<ProcessMetrics>, SoulColle
             // Calculate a combined resource score
             let cpu_score = p.cpu_usage as f64 * 2.0; // Weight CPU usage heavily
             let memory_score = (p.memory_usage as f64 / 1_000_000.0) * 0.5; // Memory in MB, lighter weight
-            let disk_score = ((p.disk_usage.read_bytes + p.disk_usage.write_bytes) as f64 / 1_000_000.0) * 0.1; // Disk I/O in MB, lightest weight
-            
+            let disk_score =
+                ((p.disk_usage.read_bytes + p.disk_usage.write_bytes) as f64 / 1_000_000.0) * 0.1; // Disk I/O in MB, lightest weight
+
             let total_score = cpu_score + memory_score + disk_score;
             (p, total_score)
         })
         .collect();
-    
+
     // Sort by score in descending order
     scored_processes.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-    
+
     // Take top 10 and extract just the ProcessMetrics
     let top_processes: Vec<ProcessMetrics> = scored_processes
         .into_iter()
         .take(10)
         .map(|(process, _score)| process)
         .collect();
-    
+
     Ok(top_processes)
 }
 

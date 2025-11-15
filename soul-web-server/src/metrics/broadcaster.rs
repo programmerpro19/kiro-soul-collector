@@ -1,16 +1,16 @@
 // WebSocket broadcaster implementation
 // Manages WebSocket connections and broadcasts metrics to all connected clients
 
+use axum::extract::ws::Message;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
+use tokio::sync::mpsc;
 use tokio::sync::RwLock;
 use uuid::Uuid;
-use axum::extract::ws::Message;
-use tokio::sync::mpsc;
-use serde::{Deserialize, Serialize};
 
-use soul_core::metrics::SystemMetrics;
 use crate::error::{Result, ServerError};
+use soul_core::metrics::SystemMetrics;
 
 /// WebSocket sender channel for sending messages to a client
 /// Uses an unbounded channel to avoid blocking the broadcaster
@@ -35,18 +35,11 @@ pub enum WebSocketMessage {
         connection_metadata: ConnectionMetadata,
     },
     /// Error message
-    Error {
-        message: String,
-        code: String,
-    },
+    Error { message: String, code: String },
     /// Ping message for keep-alive
-    Ping {
-        timestamp: u64,
-    },
+    Ping { timestamp: u64 },
     /// Pong response
-    Pong {
-        timestamp: u64,
-    },
+    Pong { timestamp: u64 },
 }
 
 impl WebSocketMessage {
@@ -56,18 +49,18 @@ impl WebSocketMessage {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_millis() as u64;
-        
+
         // Calculate data freshness (time since metrics were collected)
         let data_age = timestamp.saturating_sub(data.timestamp);
-        
+
         let connection_metadata = ConnectionMetadata {
             server_version: env!("CARGO_PKG_VERSION").to_string(),
             data_freshness_ms: data_age,
             collection_time_ms: data.metadata.collection_time_ms,
         };
-        
-        Self::Metrics { 
-            data, 
+
+        Self::Metrics {
+            data,
             timestamp,
             connection_metadata,
         }
@@ -87,7 +80,7 @@ impl WebSocketMessage {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_millis() as u64;
-        
+
         Self::Ping { timestamp }
     }
 
@@ -97,7 +90,7 @@ impl WebSocketMessage {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_millis() as u64;
-        
+
         Self::Pong { timestamp }
     }
 
@@ -109,7 +102,7 @@ impl WebSocketMessage {
 }
 
 /// Manages WebSocket connections and broadcasts metrics
-/// 
+///
 /// The broadcaster maintains a registry of all connected WebSocket clients
 /// and provides methods to broadcast metrics updates to all clients simultaneously.
 /// It uses unbounded channels to avoid blocking when sending to slow clients.
@@ -120,11 +113,11 @@ pub struct MetricsBroadcaster {
 
 impl MetricsBroadcaster {
     /// Create a new broadcaster
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use soul_web_server::metrics::MetricsBroadcaster;
-    /// 
+    ///
     /// let broadcaster = MetricsBroadcaster::new();
     /// ```
     pub fn new() -> Self {
@@ -134,55 +127,51 @@ impl MetricsBroadcaster {
     }
 
     /// Add a new client connection
-    /// 
+    ///
     /// Registers a new WebSocket client with the broadcaster. The client will
     /// receive all future metric broadcasts.
-    /// 
+    ///
     /// # Arguments
     /// * `id` - Unique identifier for the client
     /// * `sender` - Channel sender for sending messages to the client
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use uuid::Uuid;
     /// use tokio::sync::mpsc;
     /// use soul_web_server::metrics::MetricsBroadcaster;
-    /// 
+    ///
     /// # async fn example() {
     /// let broadcaster = MetricsBroadcaster::new();
     /// let (tx, rx) = mpsc::unbounded_channel();
     /// let client_id = Uuid::new_v4();
-    /// 
+    ///
     /// broadcaster.add_client(client_id, tx).await;
     /// # }
     /// ```
     pub async fn add_client(&self, id: Uuid, sender: WebSocketSender) {
         self.clients.write().await.insert(id, sender);
         let client_count = self.clients.read().await.len();
-        tracing::info!(
-            "Client {} connected (total clients: {})",
-            id,
-            client_count
-        );
+        tracing::info!("Client {} connected (total clients: {})", id, client_count);
     }
 
     /// Remove a client connection
-    /// 
+    ///
     /// Unregisters a WebSocket client from the broadcaster. The client will
     /// no longer receive metric broadcasts.
-    /// 
+    ///
     /// # Arguments
     /// * `id` - Unique identifier of the client to remove
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use uuid::Uuid;
     /// use soul_web_server::metrics::MetricsBroadcaster;
-    /// 
+    ///
     /// # async fn example() {
     /// let broadcaster = MetricsBroadcaster::new();
     /// let client_id = Uuid::new_v4();
-    /// 
+    ///
     /// broadcaster.remove_client(&client_id).await;
     /// # }
     /// ```
@@ -197,27 +186,27 @@ impl MetricsBroadcaster {
     }
 
     /// Broadcast metrics to all connected clients
-    /// 
+    ///
     /// Sends the provided metrics to all registered WebSocket clients.
     /// If a client's channel is closed (client disconnected), it will be
     /// automatically removed from the registry.
-    /// 
+    ///
     /// # Arguments
     /// * `metrics` - System metrics to broadcast
-    /// 
+    ///
     /// # Returns
     /// The number of clients that successfully received the broadcast
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use soul_web_server::metrics::{MetricsBroadcaster, MetricsCollector};
     /// use std::time::Duration;
-    /// 
+    ///
     /// # async fn example() {
     /// let broadcaster = MetricsBroadcaster::new();
     /// let collector = MetricsCollector::new(Duration::from_secs(1));
     /// collector.start().await.expect("Failed to start collector");
-    /// 
+    ///
     /// let metrics = collector.get_current().await;
     /// let sent_count = broadcaster.broadcast(&metrics).await;
     /// println!("Broadcast to {} clients", sent_count);
@@ -225,7 +214,7 @@ impl MetricsBroadcaster {
     /// ```
     pub async fn broadcast(&self, metrics: &SystemMetrics) -> usize {
         let message = WebSocketMessage::metrics(metrics.clone());
-        
+
         // Convert to text message once for all clients
         let text_message = match message.to_text_message() {
             Ok(msg) => msg,
@@ -238,7 +227,7 @@ impl MetricsBroadcaster {
         // Get read lock to access clients
         let clients = self.clients.read().await;
         let client_count = clients.len();
-        
+
         if client_count == 0 {
             tracing::debug!("No clients connected, skipping broadcast");
             return 0;
@@ -287,13 +276,13 @@ impl MetricsBroadcaster {
     }
 
     /// Broadcast an error message to all connected clients
-    /// 
+    ///
     /// # Arguments
     /// * `message` - Error message text
     /// * `code` - Error code identifier
     pub async fn broadcast_error(&self, message: impl Into<String>, code: impl Into<String>) {
         let error_msg = WebSocketMessage::error(message, code);
-        
+
         let text_message = match error_msg.to_text_message() {
             Ok(msg) => msg,
             Err(e) => {
@@ -311,19 +300,19 @@ impl MetricsBroadcaster {
     }
 
     /// Send a message to a specific client
-    /// 
+    ///
     /// # Arguments
     /// * `client_id` - ID of the client to send to
     /// * `message` - Message to send
-    /// 
+    ///
     /// # Returns
     /// Ok if the message was sent successfully, Err if the client is not found
     /// or the send failed
     pub async fn send_to_client(&self, client_id: &Uuid, message: WebSocketMessage) -> Result<()> {
         let text_message = message.to_text_message()?;
-        
+
         let clients = self.clients.read().await;
-        
+
         if let Some(sender) = clients.get(client_id) {
             sender
                 .send(text_message)
@@ -338,11 +327,11 @@ impl MetricsBroadcaster {
     }
 
     /// Get the number of connected clients
-    /// 
+    ///
     /// # Example
     /// ```no_run
     /// use soul_web_server::metrics::MetricsBroadcaster;
-    /// 
+    ///
     /// # async fn example() {
     /// let broadcaster = MetricsBroadcaster::new();
     /// let count = broadcaster.client_count().await;
@@ -426,7 +415,7 @@ mod tests {
         let broadcaster = MetricsBroadcaster::new();
         let (tx1, _rx1) = mpsc::unbounded_channel();
         let (tx2, _rx2) = mpsc::unbounded_channel();
-        
+
         let client_id1 = Uuid::new_v4();
         let client_id2 = Uuid::new_v4();
 

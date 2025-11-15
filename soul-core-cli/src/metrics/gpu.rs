@@ -104,7 +104,7 @@ fn detect_apple_gpu() -> Result<GpuMetrics, SoulCollectorError> {
     if std::env::consts::ARCH == "aarch64" {
         let gpu_name = detect_apple_gpu_model();
         let gpu_memory = estimate_apple_gpu_memory();
-        
+
         // Get actual GPU utilization using system commands
         let utilization = get_apple_gpu_utilization().unwrap_or(0.0);
         let memory_used = get_apple_gpu_memory_usage().unwrap_or(0);
@@ -151,44 +151,41 @@ fn get_apple_gpu_utilization() -> Result<f32, SoulCollectorError> {
     get_gpu_usage_from_activity_monitor()
 }
 
-
-
 /// Estimate GPU usage by checking for GPU-intensive processes
 #[cfg(target_os = "macos")]
 fn get_gpu_usage_from_activity_monitor() -> Result<f32, SoulCollectorError> {
     use std::process::Command;
-    
+
     // Look for processes that typically use GPU, with different weights
     let gpu_processes = [
-        ("WindowServer", 1.0),      // Primary graphics server - high correlation with GPU
-        ("kernel_task", 0.1),       // Kernel - low correlation
-        ("Chrome", 0.4),            // Browser - medium correlation
-        ("Safari", 0.4),            // Browser - medium correlation
-        ("Electron", 0.4),          // Electron apps - medium correlation
-        ("Final Cut Pro", 0.8),     // Video editing - high correlation
-        ("Compressor", 0.8),        // Video encoding - high correlation
-        ("Motion", 0.8),            // Motion graphics - high correlation
-        ("Blender", 0.9),           // 3D rendering - very high correlation
-        ("Unity", 0.7),             // Game engine - high correlation
-        ("Unreal", 0.7),            // Game engine - high correlation
+        ("WindowServer", 1.0),  // Primary graphics server - high correlation with GPU
+        ("kernel_task", 0.1),   // Kernel - low correlation
+        ("Chrome", 0.4),        // Browser - medium correlation
+        ("Safari", 0.4),        // Browser - medium correlation
+        ("Electron", 0.4),      // Electron apps - medium correlation
+        ("Final Cut Pro", 0.8), // Video editing - high correlation
+        ("Compressor", 0.8),    // Video encoding - high correlation
+        ("Motion", 0.8),        // Motion graphics - high correlation
+        ("Blender", 0.9),       // 3D rendering - very high correlation
+        ("Unity", 0.7),         // Game engine - high correlation
+        ("Unreal", 0.7),        // Game engine - high correlation
     ];
-    
+
     let mut total_gpu_score = 0.0;
-    
+
     // Check if any GPU-intensive processes are running with high CPU usage
-    let output = Command::new("ps")
-        .args(["-eo", "pid,pcpu,comm"])
-        .output();
-    
+    let output = Command::new("ps").args(["-eo", "pid,pcpu,comm"]).output();
+
     if let Ok(output) = output {
         let output_str = String::from_utf8_lossy(&output.stdout);
-        
-        for line in output_str.lines().skip(1) { // Skip header
+
+        for line in output_str.lines().skip(1) {
+            // Skip header
             let parts: Vec<&str> = line.split_whitespace().collect();
             if parts.len() >= 3 {
                 if let Ok(cpu_usage) = parts[1].parse::<f32>() {
                     let process_name = parts[2];
-                    
+
                     // Check if this is a GPU-intensive process
                     for (gpu_proc, weight) in &gpu_processes {
                         if process_name.contains(gpu_proc) && cpu_usage > 1.0 {
@@ -204,7 +201,7 @@ fn get_gpu_usage_from_activity_monitor() -> Result<f32, SoulCollectorError> {
                                     cpu_usage * 0.3 * weight
                                 }
                             };
-                            
+
                             total_gpu_score += gpu_contribution;
                         }
                     }
@@ -212,13 +209,13 @@ fn get_gpu_usage_from_activity_monitor() -> Result<f32, SoulCollectorError> {
             }
         }
     }
-    
+
     // Apply some baseline GPU usage if we detect any graphics activity
     if total_gpu_score > 0.0 {
         // Add a small baseline since there's always some GPU activity on macOS
         total_gpu_score += 2.0;
     }
-    
+
     // Cap the estimated GPU usage at 100%
     Ok(total_gpu_score.min(100.0))
 }
@@ -227,21 +224,20 @@ fn get_gpu_usage_from_activity_monitor() -> Result<f32, SoulCollectorError> {
 #[cfg(target_os = "macos")]
 fn get_apple_gpu_memory_usage() -> Result<u64, SoulCollectorError> {
     use std::process::Command;
-    
+
     // Try to get memory pressure information
-    let output = Command::new("memory_pressure")
-        .output();
-    
+    let output = Command::new("memory_pressure").output();
+
     match output {
         Ok(output) => {
             let output_str = String::from_utf8_lossy(&output.stdout);
-            
+
             // Look for memory pressure indicators
             if output_str.contains("System-wide memory free percentage") {
                 // Parse memory pressure and estimate GPU memory usage
                 // This is a rough heuristic
                 let total_memory = estimate_apple_gpu_memory();
-                
+
                 // If system is under memory pressure, assume GPU is using more memory
                 if output_str.contains("warn") || output_str.contains("critical") {
                     Ok(total_memory / 4) // Estimate 25% usage under pressure
@@ -450,40 +446,35 @@ struct WebGLGpuInfo {
 fn detect_webgl_gpu() -> Result<GpuMetrics, String> {
     let window = web_sys::window().ok_or("No window object available")?;
     let document = window.document().ok_or("No document object available")?;
-    
+
     // Create a canvas element for WebGL context
     let canvas = document
         .create_element("canvas")
         .map_err(|_| "Failed to create canvas element")?
         .dyn_into::<web_sys::HtmlCanvasElement>()
         .map_err(|_| "Failed to cast to canvas element")?;
-    
+
     // Try WebGL2 first, then WebGL1
     let gl_context = canvas
         .get_context("webgl2")
         .ok()
         .and_then(|ctx| ctx)
-        .or_else(|| {
-            canvas
-                .get_context("webgl")
-                .ok()
-                .and_then(|ctx| ctx)
-        })
+        .or_else(|| canvas.get_context("webgl").ok().and_then(|ctx| ctx))
         .ok_or("WebGL not supported in this browser")?;
-    
+
     let gl = gl_context
         .dyn_into::<web_sys::WebGlRenderingContext>()
         .map_err(|_| "Failed to get WebGL rendering context")?;
-    
+
     // Get GPU information from WebGL
     let gpu_info = extract_webgl_gpu_info(&gl)?;
-    
+
     // Convert to GpuMetrics structure
     Ok(GpuMetrics {
         name: format!("{} ({})", gpu_info.renderer, gpu_info.vendor),
-        memory_used: 0, // Not available through WebGL
-        memory_total: 0, // Not available through WebGL
-        utilization: 0.0, // Not available through WebGL
+        memory_used: 0,    // Not available through WebGL
+        memory_total: 0,   // Not available through WebGL
+        utilization: 0.0,  // Not available through WebGL
         temperature: None, // Not available through WebGL
         power_usage: None, // Not available through WebGL
         clock_speed: None, // Not available through WebGL
@@ -499,26 +490,26 @@ fn extract_webgl_gpu_info(gl: &web_sys::WebGlRenderingContext) -> Result<WebGLGp
         .map_err(|_| "Failed to get renderer info")?
         .as_string()
         .unwrap_or_else(|| "Unknown Renderer".to_string());
-    
+
     let vendor = gl
         .get_parameter(web_sys::WebGlRenderingContext::VENDOR)
         .map_err(|_| "Failed to get vendor info")?
         .as_string()
         .unwrap_or_else(|| "Unknown Vendor".to_string());
-    
+
     let version = gl
         .get_parameter(web_sys::WebGlRenderingContext::VERSION)
         .map_err(|_| "Failed to get WebGL version")?
         .as_string()
         .unwrap_or_else(|| "Unknown Version".to_string());
-    
+
     // Get additional capabilities
     let max_texture_size = gl
         .get_parameter(web_sys::WebGlRenderingContext::MAX_TEXTURE_SIZE)
         .ok()
         .and_then(|v| v.as_f64())
         .map(|v| v as i32);
-    
+
     let max_viewport_dims = gl
         .get_parameter(web_sys::WebGlRenderingContext::MAX_VIEWPORT_DIMS)
         .ok()
@@ -535,7 +526,7 @@ fn extract_webgl_gpu_info(gl: &web_sys::WebGlRenderingContext) -> Result<WebGLGp
                 None
             }
         });
-    
+
     Ok(WebGLGpuInfo {
         renderer,
         vendor,
@@ -563,14 +554,14 @@ pub fn get_webgl_gpu_info() -> Result<JsValue, JsValue> {
                 ],
                 "available_info": [
                     "GPU renderer identification",
-                    "GPU vendor information", 
+                    "GPU vendor information",
                     "WebGL version support",
                     "Maximum texture size",
                     "Maximum viewport dimensions"
                 ],
                 "security_note": "Browser security restrictions limit GPU metrics to basic WebGL identification"
             });
-            
+
             serde_wasm_bindgen::to_value(&detailed_info)
                 .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
         }
@@ -590,7 +581,7 @@ pub fn get_webgl_gpu_info() -> Result<JsValue, JsValue> {
                     "Consider using the CLI version for detailed GPU metrics"
                 ]
             });
-            
+
             serde_wasm_bindgen::to_value(&error_info)
                 .map_err(|e| JsValue::from_str(&format!("Serialization error: {}", e)))
         }
@@ -605,7 +596,8 @@ pub fn is_webgl_gpu_detection_available() -> bool {
         if let Some(document) = window.document() {
             if let Ok(canvas) = document.create_element("canvas") {
                 if let Ok(canvas) = canvas.dyn_into::<web_sys::HtmlCanvasElement>() {
-                    return canvas.get_context("webgl").is_ok() || canvas.get_context("webgl2").is_ok();
+                    return canvas.get_context("webgl").is_ok()
+                        || canvas.get_context("webgl2").is_ok();
                 }
             }
         }

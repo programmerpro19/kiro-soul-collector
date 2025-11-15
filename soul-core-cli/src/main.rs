@@ -8,14 +8,14 @@
 
 use clap::{Parser, Subcommand};
 use soul_core::cli::runner;
-use soul_core::process::ResourceThreshold;
 use soul_core::performance_benchmark::{
-    run_performance_assessment, save_performance_assessment, 
-    load_performance_assessment, compare_performance_assessments
+    compare_performance_assessments, load_performance_assessment, run_performance_assessment,
+    save_performance_assessment,
 };
 use soul_core::performance_optimization::{
-    analyze_performance_optimization, print_optimization_analysis
+    analyze_performance_optimization, print_optimization_analysis,
 };
+use soul_core::process::ResourceThreshold;
 use std::process;
 
 #[derive(Parser)]
@@ -198,30 +198,40 @@ async fn run_benchmark_command(
     analyze: bool,
 ) -> Result<(), soul_core::SoulCollectorError> {
     println!("🚀 Starting performance benchmark assessment...");
-    
+
     // Run the performance assessment
     let assessment = run_performance_assessment(iterations)?;
-    
+
     // Save results if requested
     if let Some(filename) = save_file {
         save_performance_assessment(&assessment, &filename)?;
     }
-    
+
     // Compare with previous results if requested
     if let Some(compare_filename) = compare_file {
         println!("\n📊 Comparing with previous benchmark results...");
         match load_performance_assessment(&compare_filename) {
             Ok(previous_assessment) => {
                 let comparison = compare_performance_assessments(&previous_assessment, &assessment);
-                
+
                 println!("\n🔍 PERFORMANCE COMPARISON RESULTS:");
                 println!("═══════════════════════════════════════");
                 println!("📅 Before: {}", previous_assessment.timestamp);
                 println!("📅 After:  {}", assessment.timestamp);
-                println!("📈 Overall Impact: {:.1}%", comparison.overall_performance_impact);
-                println!("🚨 Regression Detected: {}", if comparison.regression_detected { "YES" } else { "NO" });
+                println!(
+                    "📈 Overall Impact: {:.1}%",
+                    comparison.overall_performance_impact
+                );
+                println!(
+                    "🚨 Regression Detected: {}",
+                    if comparison.regression_detected {
+                        "YES"
+                    } else {
+                        "NO"
+                    }
+                );
                 println!("📝 Summary: {}", comparison.summary);
-                
+
                 println!("\n📊 DETAILED COMPARISONS:");
                 println!("─────────────────────────");
                 for comp in &comparison.comparisons {
@@ -232,8 +242,9 @@ async fn run_benchmark_command(
                         soul_core::performance_benchmark::PerformanceImpact::Regression => "⬇️",
                         soul_core::performance_benchmark::PerformanceImpact::SignificantRegression => "🐌",
                     };
-                    
-                    println!("{} {}: {:.2}ms → {:.2}ms ({:+.1}%)", 
+
+                    println!(
+                        "{} {}: {:.2}ms → {:.2}ms ({:+.1}%)",
                         impact_symbol,
                         comp.test_name,
                         comp.before_avg_ms,
@@ -241,7 +252,7 @@ async fn run_benchmark_command(
                         comp.percent_change
                     );
                 }
-                
+
                 if comparison.regression_detected {
                     println!("\n⚠️  WARNING: Performance regression detected!");
                     println!("   Consider optimizing the affected components.");
@@ -251,12 +262,15 @@ async fn run_benchmark_command(
                 }
             }
             Err(e) => {
-                eprintln!("⚠️  Could not load comparison file '{}': {}", compare_filename, e);
+                eprintln!(
+                    "⚠️  Could not load comparison file '{}': {}",
+                    compare_filename, e
+                );
                 eprintln!("   Continuing with benchmark results only...");
             }
         }
     }
-    
+
     // Perform optimization analysis if requested
     if analyze {
         println!("\n🔍 Analyzing performance for optimization opportunities...");
@@ -269,7 +283,7 @@ async fn run_benchmark_command(
             }
         }
     }
-    
+
     println!("\n🎉 Benchmark assessment completed successfully!");
     Ok(())
 }
@@ -296,14 +310,14 @@ async fn main() {
             min_update_interval,
         } => {
             // Apply environment variable overrides
-            let effective_display_mode = std::env::var("SOUL_COLLECTOR_DISPLAY_MODE")
-                .unwrap_or(display_mode);
-            let effective_disable_colors = disable_colors || 
-                std::env::var("SOUL_COLLECTOR_NO_ANSI").is_ok() ||
-                std::env::var("NO_COLOR").is_ok();
+            let effective_display_mode =
+                std::env::var("SOUL_COLLECTOR_DISPLAY_MODE").unwrap_or(display_mode);
+            let effective_disable_colors = disable_colors
+                || std::env::var("SOUL_COLLECTOR_NO_ANSI").is_ok()
+                || std::env::var("NO_COLOR").is_ok();
             let effective_force_colors = std::env::var("SOUL_COLLECTOR_FORCE_COLORS").is_ok();
-            let effective_compact_mode = compact_mode || 
-                std::env::var("SOUL_COLLECTOR_COMPACT_MODE").is_ok();
+            let effective_compact_mode =
+                compact_mode || std::env::var("SOUL_COLLECTOR_COMPACT_MODE").is_ok();
             let thresholds = ResourceThreshold {
                 cpu_threshold,
                 memory_threshold,
@@ -314,7 +328,7 @@ async fn main() {
                 alert_cooldown_seconds: 60,
                 max_alerts_history: 100,
             };
-            
+
             runner::run_monitoring_loop(
                 interval,
                 &format,
@@ -333,34 +347,33 @@ async fn main() {
             .await
         }
 
-        Commands::Snapshot { format, processes } => {
-            runner::take_snapshot(&format, processes).await
-        }
+        Commands::Snapshot { format, processes } => runner::take_snapshot(&format, processes).await,
 
         Commands::Guide => {
             show_detailed_help();
             Ok(())
         }
 
-        Commands::Debug => {
-            match soul_core::debug_test::run_all_debug_tests() {
-                Ok(()) => Ok(()),
-                Err(e) => {
-                    eprintln!("Debug test error: {}", e);
-                    Err(e)
-                }
+        Commands::Debug => match soul_core::debug_test::run_all_debug_tests() {
+            Ok(()) => Ok(()),
+            Err(e) => {
+                eprintln!("Debug test error: {}", e);
+                Err(e)
             }
-        }
+        },
 
-        Commands::Benchmark { iterations, save, compare, analyze } => {
-            match run_benchmark_command(iterations, save, compare, analyze).await {
-                Ok(()) => Ok(()),
-                Err(e) => {
-                    eprintln!("Benchmark error: {}", e);
-                    Err(e)
-                }
+        Commands::Benchmark {
+            iterations,
+            save,
+            compare,
+            analyze,
+        } => match run_benchmark_command(iterations, save, compare, analyze).await {
+            Ok(()) => Ok(()),
+            Err(e) => {
+                eprintln!("Benchmark error: {}", e);
+                Err(e)
             }
-        }
+        },
     };
 
     if let Err(e) = result {
@@ -371,7 +384,8 @@ async fn main() {
 
 /// Show detailed usage examples and configuration guidance
 fn show_detailed_help() {
-    println!(r#"
+    println!(
+        r#"
 🔮 SOUL COLLECTOR - DETAILED USAGE GUIDE
 ═══════════════════════════════════════════
 
@@ -460,5 +474,6 @@ PERFORMANCE NOTES:
   • Compact mode reduces CPU usage on slower systems
 
 For more information, visit: https://github.com/your-repo/soul-collector
-"#);
+"#
+    );
 }

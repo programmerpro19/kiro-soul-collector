@@ -7,8 +7,6 @@ use crate::process::ProcessMetrics;
 use crate::utils::percentage;
 use crate::SoulCollectorError;
 
-
-
 /// Display system metrics in table format
 pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollectorError> {
     use console::{style, Term};
@@ -28,7 +26,7 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
     term.write_line(&format!("{}", style("System Information:").bold().cyan()))?;
     term.write_line(&format!(
         "  OS: {} {} | Host: {} | Uptime: {} | Arch: {}",
-        metrics.system_info.os_name, 
+        metrics.system_info.os_name,
         metrics.system_info.os_version,
         metrics.system_info.hostname,
         format_uptime(metrics.system_info.uptime),
@@ -39,10 +37,18 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
     // CPU Usage
     term.write_line(&format!("{}", style("CPU Usage:").bold().cyan()))?;
     let overall_cpu = metrics.cpu_usage.iter().sum::<f64>() / metrics.cpu_usage.len() as f64;
-    term.write_line(&format!("  Overall: {}", percentage::format_percentage(overall_cpu)))?;
+    term.write_line(&format!(
+        "  Overall: {}",
+        percentage::format_percentage(overall_cpu)
+    ))?;
     for (i, usage) in metrics.cpu_usage.iter().enumerate() {
         let bar = create_progress_bar(*usage, 20);
-        term.write_line(&format!("  Core {}: {} {}", i, bar, percentage::format_percentage(*usage)))?;
+        term.write_line(&format!(
+            "  Core {}: {} {}",
+            i,
+            bar,
+            percentage::format_percentage(*usage)
+        ))?;
     }
     term.write_line("")?;
 
@@ -52,14 +58,16 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
     let used_gb = metrics.memory.used as f64 / 1_073_741_824.0;
     let available_gb = metrics.memory.available as f64 / 1_073_741_824.0;
     let memory_bar = create_progress_bar(metrics.memory.usage_percentage as f64, 20);
-    
+
     term.write_line(&format!(
-        "  Available: {:.2} GB | Total: {:.2} GB", 
+        "  Available: {:.2} GB | Total: {:.2} GB",
         available_gb, memory_gb
     ))?;
     term.write_line(&format!(
         "  Used: {} {:.2} GB ({})",
-        memory_bar, used_gb, percentage::format_percentage(metrics.memory.usage_percentage as f64)
+        memory_bar,
+        used_gb,
+        percentage::format_percentage(metrics.memory.usage_percentage as f64)
     ))?;
     term.write_line("")?;
 
@@ -72,14 +80,20 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
             let disk_bar = create_progress_bar(disk.usage_percentage as f64, 20);
             term.write_line(&format!(
                 "  {}: {} {} ({:.2}/{:.2} GB)",
-                disk.mount_point, disk_bar, percentage::format_percentage(disk.usage_percentage as f64), used_gb, disk_gb
+                disk.mount_point,
+                disk_bar,
+                percentage::format_percentage(disk.usage_percentage as f64),
+                used_gb,
+                disk_gb
             ))?;
         }
         term.write_line("")?;
     }
 
     // Network Interfaces - show active interfaces with traffic, or fallback to primary interface
-    let mut active_interfaces: Vec<_> = metrics.network.iter()
+    let mut active_interfaces: Vec<_> = metrics
+        .network
+        .iter()
         .filter(|iface| {
             let rx_rate_mb = iface.bytes_received_per_sec as f64 / 1_048_576.0;
             let tx_rate_mb = iface.bytes_transmitted_per_sec as f64 / 1_048_576.0;
@@ -89,8 +103,11 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
 
     // If no active interfaces, fallback to primary interface (en0 or eth0)
     if active_interfaces.is_empty() {
-        if let Some(primary_iface) = metrics.network.iter()
-            .find(|iface| iface.interface_name == "en0" || iface.interface_name == "eth0") {
+        if let Some(primary_iface) = metrics
+            .network
+            .iter()
+            .find(|iface| iface.interface_name == "en0" || iface.interface_name == "eth0")
+        {
             active_interfaces.push(primary_iface);
         }
     }
@@ -119,14 +136,15 @@ pub fn display_metrics_table(metrics: &SystemMetrics) -> Result<(), SoulCollecto
         let gpu_memory_gb = gpu.memory_total as f64 / 1_073_741_824.0;
         let gpu_used_gb = gpu.memory_used as f64 / 1_073_741_824.0;
         let gpu_bar = create_progress_bar(gpu.utilization as f64, 20);
-        
+
         term.write_line(&format!(
             "  Memory: {:.1}/{:.1} GB | Device: {}",
             gpu_used_gb, gpu_memory_gb, gpu.name
         ))?;
         term.write_line(&format!(
             "  Usage: {} {}",
-            gpu_bar, percentage::format_percentage(gpu.utilization as f64)
+            gpu_bar,
+            percentage::format_percentage(gpu.utilization as f64)
         ))?;
         if let Some(temp) = gpu.temperature {
             term.write_line(&format!("  Temperature: {:.1}°C", temp))?;
@@ -267,7 +285,8 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
     let memory_gb = metrics.memory.total as f64 / 1_073_741_824.0;
     let used_gb = metrics.memory.used as f64 / 1_073_741_824.0;
     let available_gb = metrics.memory.available as f64 / 1_073_741_824.0;
-    let memory_color = crate::utils::percentage::get_percentage_color(metrics.memory.usage_percentage as f64);
+    let memory_color =
+        crate::utils::percentage::get_percentage_color(metrics.memory.usage_percentage as f64);
 
     term.write_line(&format!(
         "  {} {} GB | {} {} GB",
@@ -310,7 +329,8 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
             let disk_gb = disk.total_space as f64 / 1_073_741_824.0;
             let used_gb = disk.used_space as f64 / 1_073_741_824.0;
             let mount_point_text = style(format!("{}:", &disk.mount_point)).bold();
-            let percentage_text = percentage::format_percentage_styled(disk.usage_percentage as f64);
+            let percentage_text =
+                percentage::format_percentage_styled(disk.usage_percentage as f64);
             term.write_line(&format!(
                 "  {} {} {} ({:.1}/{:.1} GB)",
                 mount_point_text,
@@ -324,7 +344,9 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
     }
 
     // Network Interfaces - show active interfaces with traffic, or fallback to primary interface
-    let mut active_interfaces: Vec<_> = metrics.network.iter()
+    let mut active_interfaces: Vec<_> = metrics
+        .network
+        .iter()
         .filter(|iface| {
             let rx_rate_mb = iface.bytes_received_per_sec as f64 / 1_048_576.0;
             let tx_rate_mb = iface.bytes_transmitted_per_sec as f64 / 1_048_576.0;
@@ -334,8 +356,11 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
 
     // If no active interfaces, fallback to primary interface (en0 or eth0)
     if active_interfaces.is_empty() {
-        if let Some(primary_iface) = metrics.network.iter()
-            .find(|iface| iface.interface_name == "en0" || iface.interface_name == "eth0") {
+        if let Some(primary_iface) = metrics
+            .network
+            .iter()
+            .find(|iface| iface.interface_name == "en0" || iface.interface_name == "eth0")
+        {
             active_interfaces.push(primary_iface);
         }
     }
@@ -350,7 +375,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
             } else {
                 style("●").red()
             };
-            
+
             // Use yellow satellite for active traffic, dimmed for fallback display
             let activity_indicator = if rx_rate_mb > 0.01 || tx_rate_mb > 0.01 {
                 style("📡").yellow()
@@ -380,7 +405,7 @@ pub fn display_metrics_colored(metrics: &SystemMetrics) -> Result<(), SoulCollec
         term.write_line(&format!("{}", style("🎮 GPU Information").bold().cyan()))?;
         let gpu_memory_gb = gpu.memory_total as f64 / 1_073_741_824.0;
         let gpu_used_gb = gpu.memory_used as f64 / 1_073_741_824.0;
-        
+
         term.write_line(&format!(
             "  {} {:.1} GB / {:.1} GB | {} {}",
             style("Memory:").bold(),
@@ -472,7 +497,7 @@ pub fn create_mini_progress_bar(usage: f64, max_width: usize) -> String {
 }
 
 /// Get color based on usage percentage
-/// 
+///
 /// This function is deprecated. Use `percentage::get_percentage_color()` instead.
 #[deprecated(note = "Use percentage::get_percentage_color() for consistent color coding")]
 pub fn get_usage_color(usage: f64) -> console::Color {

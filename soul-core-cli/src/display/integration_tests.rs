@@ -6,11 +6,11 @@
 //! - Signal handling and cleanup procedures
 
 #[cfg(test)]
-mod integration_tests {
+mod display_integration_tests {
     use super::super::*;
     use crate::metrics::*;
-    use std::time::{Duration, Instant};
     use std::thread;
+    use std::time::{Duration, Instant};
 
     /// Create comprehensive test metrics for integration testing
     fn create_comprehensive_test_metrics() -> SystemMetrics {
@@ -30,12 +30,12 @@ mod integration_tests {
             },
             cpu_usage: vec![25.5, 30.2, 15.8, 45.1, 22.3, 38.7, 12.9, 55.4],
             memory: MemoryMetrics {
-                total: 16 * 1024 * 1024 * 1024, // 16GB
-                used: 8 * 1024 * 1024 * 1024,   // 8GB
-                available: 8 * 1024 * 1024 * 1024, // 8GB
-                free: 7 * 1024 * 1024 * 1024,   // 7GB
+                total: 16 * 1024 * 1024 * 1024,     // 16GB
+                used: 8 * 1024 * 1024 * 1024,       // 8GB
+                available: 8 * 1024 * 1024 * 1024,  // 8GB
+                free: 7 * 1024 * 1024 * 1024,       // 7GB
                 swap_total: 4 * 1024 * 1024 * 1024, // 4GB
-                swap_used: 1 * 1024 * 1024 * 1024,  // 1GB
+                swap_used: 1024 * 1024 * 1024,      // 1GB
                 swap_free: 3 * 1024 * 1024 * 1024,  // 3GB
                 usage_percentage: 50.0,
             },
@@ -63,14 +63,14 @@ mod integration_tests {
                     write_bytes: 1024 * 1024 * 1024,    // 1GB
                     usage_percentage: 40.0,
                     is_removable: false,
-                }
+                },
             ],
             network: vec![
                 NetworkMetrics {
                     interface_name: "eth0".to_string(),
-                    bytes_received: 100 * 1024 * 1024, // 100MB
-                    bytes_transmitted: 50 * 1024 * 1024, // 50MB
-                    bytes_received_per_sec: 1024 * 1024, // 1MB/s
+                    bytes_received: 100 * 1024 * 1024,     // 100MB
+                    bytes_transmitted: 50 * 1024 * 1024,   // 50MB
+                    bytes_received_per_sec: 1024 * 1024,   // 1MB/s
                     bytes_transmitted_per_sec: 512 * 1024, // 512KB/s
                     packets_received: 10000,
                     packets_transmitted: 5000,
@@ -81,9 +81,9 @@ mod integration_tests {
                 },
                 NetworkMetrics {
                     interface_name: "wlan0".to_string(),
-                    bytes_received: 50 * 1024 * 1024, // 50MB
-                    bytes_transmitted: 25 * 1024 * 1024, // 25MB
-                    bytes_received_per_sec: 512 * 1024, // 512KB/s
+                    bytes_received: 50 * 1024 * 1024,      // 50MB
+                    bytes_transmitted: 25 * 1024 * 1024,   // 25MB
+                    bytes_received_per_sec: 512 * 1024,    // 512KB/s
                     bytes_transmitted_per_sec: 256 * 1024, // 256KB/s
                     packets_received: 5000,
                     packets_transmitted: 2500,
@@ -91,13 +91,13 @@ mod integration_tests {
                     errors_transmitted: 0,
                     is_up: true,
                     speed_bps: Some(150_000_000), // 150Mbps
-                }
+                },
             ],
             gpu: Some(GpuMetrics {
                 name: "Test GPU".to_string(),
                 temperature: Some(65.0),
                 utilization: 75.0,
-                memory_used: 4 * 1024 * 1024 * 1024, // 4GB
+                memory_used: 4 * 1024 * 1024 * 1024,  // 4GB
                 memory_total: 8 * 1024 * 1024 * 1024, // 8GB
                 power_usage: Some(200.0),
                 clock_speed: Some(1500),
@@ -111,7 +111,8 @@ mod integration_tests {
                 boot_time: std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
                     .unwrap()
-                    .as_secs() - 86400,
+                    .as_secs()
+                    - 86400,
                 cpu_count: 8,
                 cpu_arch: "x86_64".to_string(),
                 process_count: 250,
@@ -140,18 +141,18 @@ mod integration_tests {
                 match manager.initialize() {
                     Ok(_) => {
                         let metrics = create_comprehensive_test_metrics();
-                        
+
                         // Perform multiple render cycles
                         for i in 0..5 {
                             let mut test_metrics = metrics.clone();
                             test_metrics.timestamp += i as u64;
-                            
+
                             // Modify some values to simulate changing metrics
                             if let Some(cpu_usage) = test_metrics.cpu_usage.get_mut(0) {
                                 *cpu_usage = 25.0 + (i as f64 * 5.0);
                             }
                             test_metrics.memory.usage_percentage = 50.0 + (i as f32 * 2.0);
-                            
+
                             match manager.render(&test_metrics) {
                                 Ok(_) => {
                                     // Successful render
@@ -161,11 +162,11 @@ mod integration_tests {
                                     println!("Render failed (expected in CI): {}", e);
                                 }
                             }
-                            
+
                             // Small delay between renders
                             thread::sleep(Duration::from_millis(50));
                         }
-                        
+
                         // Cleanup
                         let _ = manager.cleanup();
                     }
@@ -200,7 +201,7 @@ mod integration_tests {
                         // Test rendering
                         let metrics = create_comprehensive_test_metrics();
                         let render_result = manager.render(&metrics);
-                        
+
                         match render_result {
                             Ok(_) => {
                                 // Successful render
@@ -214,7 +215,7 @@ mod integration_tests {
                         println!("Initialization failed (expected in CI): {}", e);
                     }
                 }
-                
+
                 let _ = manager.cleanup();
             }
             Err(_) => {
@@ -242,7 +243,7 @@ mod integration_tests {
                         // Either outcome is acceptable for uninitialized manager
                     }
                 }
-                
+
                 // Test cleanup after initialization
                 let _ = manager.initialize();
                 let cleanup_result = manager.cleanup();
@@ -275,11 +276,11 @@ mod integration_tests {
             Ok(mut manager) => {
                 // Test recovery from initialization failure
                 let _ = manager.initialize(); // May succeed or fail
-                
+
                 // Test rendering with invalid metrics
                 let mut invalid_metrics = create_comprehensive_test_metrics();
                 invalid_metrics.cpu_usage.clear(); // Remove CPU data
-                
+
                 let render_result = manager.render(&invalid_metrics);
                 // Should handle invalid data gracefully (either succeed or fail gracefully)
                 match render_result {
@@ -288,15 +289,15 @@ mod integration_tests {
                     }
                     Err(e) => {
                         // Failed gracefully with error message
-                        assert!(e.to_string().len() > 0);
+                        assert!(!e.to_string().is_empty());
                     }
                 }
-                
+
                 // Test multiple cleanup calls (should be idempotent)
                 let _ = manager.cleanup();
                 let _ = manager.cleanup(); // Second cleanup should not panic
                 let _ = manager.cleanup(); // Third cleanup should not panic
-                
+
                 // Test operations after cleanup
                 let post_cleanup_render = manager.render(&invalid_metrics);
                 assert!(post_cleanup_render.is_err()); // Should fail gracefully
@@ -320,11 +321,11 @@ mod integration_tests {
         match DisplayManager::new(config) {
             Ok(mut manager) => {
                 let _ = manager.initialize();
-                
+
                 let start_time = Instant::now();
                 let mut successful_renders = 0;
                 let mut failed_renders = 0;
-                
+
                 // Perform many rapid renders with timeout protection
                 for i in 0..100 {
                     // Add timeout protection - if we've been running too long, break
@@ -332,35 +333,41 @@ mod integration_tests {
                         println!("Performance test timed out after 2 seconds, stopping early");
                         break;
                     }
-                    
+
                     let mut metrics = create_comprehensive_test_metrics();
                     metrics.timestamp += i as u64;
-                    
+
                     // Vary the metrics to simulate real load
                     if let Some(cpu_usage) = metrics.cpu_usage.get_mut(0) {
                         *cpu_usage = i as f64 % 100.0;
                     }
                     metrics.memory.usage_percentage = (i as f32 % 90.0) + 10.0;
-                    
+
                     match manager.render(&metrics) {
                         Ok(_) => successful_renders += 1,
                         Err(_) => failed_renders += 1,
                     }
                 }
-                
+
                 let elapsed = start_time.elapsed();
-                
+
                 // Performance should be reasonable
-                assert!(elapsed.as_millis() < 5000, "Performance test took too long: {:?}", elapsed);
-                
+                assert!(
+                    elapsed.as_millis() < 5000,
+                    "Performance test took too long: {:?}",
+                    elapsed
+                );
+
                 // Should have some successful renders (unless in CI environment)
                 if successful_renders == 0 && failed_renders > 0 {
                     println!("All renders failed (expected in CI environment)");
                 } else if successful_renders > 0 {
-                    println!("Performance test: {} successful, {} failed renders in {:?}", 
-                             successful_renders, failed_renders, elapsed);
+                    println!(
+                        "Performance test: {} successful, {} failed renders in {:?}",
+                        successful_renders, failed_renders, elapsed
+                    );
                 }
-                
+
                 let _ = manager.cleanup();
             }
             Err(_) => {

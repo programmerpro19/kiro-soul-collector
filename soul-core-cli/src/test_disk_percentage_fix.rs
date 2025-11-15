@@ -3,6 +3,8 @@
 //! This module contains tests to verify that disk percentage calculations
 //! are mathematically correct and maintain proper precision.
 
+#![allow(clippy::items_after_test_module)]
+
 use crate::metrics::disk::collect_disk_metrics;
 
 /// Test disk percentage calculation with known values
@@ -14,7 +16,7 @@ mod tests {
     fn test_disk_percentage_calculation_precision() {
         // Test case from requirements: 319.1GB used out of 460.4GB total should be ~69.3%
         let total_space = (460.4 * 1024.0 * 1024.0 * 1024.0) as u64; // 460.4 GB in bytes
-        let used_space = (319.1 * 1024.0 * 1024.0 * 1024.0) as u64;  // 319.1 GB in bytes
+        let used_space = (319.1 * 1024.0 * 1024.0 * 1024.0) as u64; // 319.1 GB in bytes
         let available_space = total_space - used_space;
 
         // Calculate percentage using the same logic as in collect_disk_metrics
@@ -25,9 +27,21 @@ mod tests {
             0.0
         };
 
-        println!("DEBUG: Total space: {} bytes ({:.1} GB)", total_space, total_space as f64 / (1024.0 * 1024.0 * 1024.0));
-        println!("DEBUG: Used space: {} bytes ({:.1} GB)", used_space, used_space as f64 / (1024.0 * 1024.0 * 1024.0));
-        println!("DEBUG: Available space: {} bytes ({:.1} GB)", available_space, available_space as f64 / (1024.0 * 1024.0 * 1024.0));
+        println!(
+            "DEBUG: Total space: {} bytes ({:.1} GB)",
+            total_space,
+            total_space as f64 / (1024.0 * 1024.0 * 1024.0)
+        );
+        println!(
+            "DEBUG: Used space: {} bytes ({:.1} GB)",
+            used_space,
+            used_space as f64 / (1024.0 * 1024.0 * 1024.0)
+        );
+        println!(
+            "DEBUG: Available space: {} bytes ({:.1} GB)",
+            available_space,
+            available_space as f64 / (1024.0 * 1024.0 * 1024.0)
+        );
         println!("DEBUG: Calculated percentage: {:.2}%", usage_percentage);
 
         // Expected: 319.1 / 460.4 * 100 = 69.32%
@@ -84,7 +98,10 @@ mod tests {
         } else {
             0.0
         };
-        assert_eq!(usage_percentage, 0.0, "Zero total space should show 0% usage");
+        assert_eq!(
+            usage_percentage, 0.0,
+            "Zero total space should show 0% usage"
+        );
     }
 
     #[test]
@@ -99,7 +116,10 @@ mod tests {
 
         println!("DEBUG: Large disk test - Total: {} bytes", total_space);
         println!("DEBUG: Large disk test - Used: {} bytes", used_space);
-        println!("DEBUG: Large disk test - f64 calculation: {:.10}%", usage_f64);
+        println!(
+            "DEBUG: Large disk test - f64 calculation: {:.10}%",
+            usage_f64
+        );
         println!("DEBUG: Large disk test - f32 result: {:.10}%", usage_f32);
 
         // Verify the calculation is reasonable
@@ -127,25 +147,32 @@ mod tests {
             Ok(disks) => {
                 for disk in &disks {
                     println!("DEBUG: Disk {} - Mount: {}", disk.name, disk.mount_point);
-                    println!("DEBUG: Total: {} bytes ({:.2} GB)", 
-                        disk.total_space, 
+                    println!(
+                        "DEBUG: Total: {} bytes ({:.2} GB)",
+                        disk.total_space,
                         disk.total_space as f64 / (1024.0 * 1024.0 * 1024.0)
                     );
-                    println!("DEBUG: Used: {} bytes ({:.2} GB)", 
-                        disk.used_space, 
+                    println!(
+                        "DEBUG: Used: {} bytes ({:.2} GB)",
+                        disk.used_space,
                         disk.used_space as f64 / (1024.0 * 1024.0 * 1024.0)
                     );
-                    println!("DEBUG: Available: {} bytes ({:.2} GB)", 
-                        disk.available_space, 
+                    println!(
+                        "DEBUG: Available: {} bytes ({:.2} GB)",
+                        disk.available_space,
                         disk.available_space as f64 / (1024.0 * 1024.0 * 1024.0)
                     );
-                    println!("DEBUG: Calculated percentage: {:.2}%", disk.usage_percentage);
+                    println!(
+                        "DEBUG: Calculated percentage: {:.2}%",
+                        disk.usage_percentage
+                    );
 
                     // Verify the calculation manually
                     if disk.total_space > 0 {
-                        let manual_calculation = (disk.used_space as f64 / disk.total_space as f64) * 100.0;
+                        let manual_calculation =
+                            (disk.used_space as f64 / disk.total_space as f64) * 100.0;
                         println!("DEBUG: Manual calculation: {:.2}%", manual_calculation);
-                        
+
                         // Allow small tolerance for floating point precision
                         let tolerance = 0.1;
                         assert!(
@@ -167,12 +194,8 @@ mod tests {
 
                     // Verify used + available = total (approximately, due to filesystem overhead)
                     let calculated_total = disk.used_space + disk.available_space;
-                    let difference = if calculated_total > disk.total_space {
-                        calculated_total - disk.total_space
-                    } else {
-                        disk.total_space - calculated_total
-                    };
-                    
+                    let difference = calculated_total.abs_diff(disk.total_space);
+
                     // Allow up to 5% difference for filesystem overhead
                     let max_difference = disk.total_space / 20; // 5%
                     assert!(
@@ -197,34 +220,40 @@ mod tests {
 /// Debug function to manually test disk percentage calculation
 pub fn debug_disk_percentage_calculation() {
     println!("=== Disk Percentage Calculation Debug ===");
-    
+
     // Test the problematic case from requirements
     let total_gb = 460.4;
     let used_gb = 319.1;
     let total_bytes = (total_gb * 1024.0 * 1024.0 * 1024.0) as u64;
     let used_bytes = (used_gb * 1024.0 * 1024.0 * 1024.0) as u64;
-    
-    println!("Test case: {:.1} GB used out of {:.1} GB total", used_gb, total_gb);
+
+    println!(
+        "Test case: {:.1} GB used out of {:.1} GB total",
+        used_gb, total_gb
+    );
     println!("Total bytes: {}", total_bytes);
     println!("Used bytes: {}", used_bytes);
-    
+
     // Calculate percentage using current logic
     let usage_f64 = (used_bytes as f64 / total_bytes as f64) * 100.0;
     let usage_f32 = (usage_f64.clamp(0.0, 100.0)) as f32;
-    
+
     println!("f64 calculation: {:.10}%", usage_f64);
     println!("f32 result: {:.2}%", usage_f32);
-    
+
     // Expected result
     let expected = used_gb / total_gb * 100.0;
     println!("Expected: {:.2}%", expected);
-    
+
     if (usage_f32 - expected as f32).abs() < 0.1 {
         println!("✅ Calculation is correct!");
     } else {
-        println!("❌ Calculation is incorrect! Expected ~{:.1}%, got {:.1}%", expected, usage_f32);
+        println!(
+            "❌ Calculation is incorrect! Expected ~{:.1}%, got {:.1}%",
+            expected, usage_f32
+        );
     }
-    
+
     // Test actual disk metrics
     println!("\n=== Actual Disk Metrics ===");
     match collect_disk_metrics() {
@@ -232,16 +261,16 @@ pub fn debug_disk_percentage_calculation() {
             for disk in &disks {
                 let total_gb = disk.total_space as f64 / (1024.0 * 1024.0 * 1024.0);
                 let used_gb = disk.used_space as f64 / (1024.0 * 1024.0 * 1024.0);
-                
+
                 println!("Disk: {} ({})", disk.mount_point, disk.name);
                 println!("  Total: {:.2} GB ({} bytes)", total_gb, disk.total_space);
                 println!("  Used: {:.2} GB ({} bytes)", used_gb, disk.used_space);
                 println!("  Percentage: {:.2}%", disk.usage_percentage);
-                
+
                 // Manual verification
                 let manual_calc = (disk.used_space as f64 / disk.total_space as f64) * 100.0;
                 println!("  Manual calc: {:.2}%", manual_calc);
-                
+
                 if (disk.usage_percentage - manual_calc as f32).abs() < 0.1 {
                     println!("  ✅ Calculation matches");
                 } else {
