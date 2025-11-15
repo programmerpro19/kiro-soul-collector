@@ -146,8 +146,12 @@ export const useBackendMetrics = (
     // Register connect callback
     client.onConnect(() => {
       if (!isUnmountedRef.current) {
-        console.log('Backend WebSocket connected');
-        setConnectionState(client.getConnectionState());
+        const newState = client.getConnectionState();
+        console.log(
+          '[useBackendMetrics] Backend WebSocket connected, state:',
+          newState
+        );
+        setConnectionState(newState);
         setError(null);
         setReconnectAttempts(0);
       }
@@ -156,8 +160,12 @@ export const useBackendMetrics = (
     // Register disconnect callback
     client.onDisconnect(() => {
       if (!isUnmountedRef.current) {
-        console.log('Backend WebSocket disconnected');
-        setConnectionState(client.getConnectionState());
+        const newState = client.getConnectionState();
+        console.log(
+          '[useBackendMetrics] Backend WebSocket disconnected, state:',
+          newState
+        );
+        setConnectionState(newState);
         setReconnectAttempts(client.getReconnectAttempts());
       }
     });
@@ -177,7 +185,9 @@ export const useBackendMetrics = (
   const connect = useCallback(() => {
     const client = initializeClient();
     client.connect();
-    setConnectionState(client.getConnectionState());
+    const newState = client.getConnectionState();
+    console.log('[useBackendMetrics] Initiating connection, state:', newState);
+    setConnectionState(newState);
   }, [initializeClient]);
 
   /**
@@ -231,8 +241,25 @@ export const useBackendMetrics = (
     const intervalId = setInterval(() => {
       if (clientRef.current && !isUnmountedRef.current) {
         const currentState = clientRef.current.getConnectionState();
-        setConnectionState(currentState);
-        setReconnectAttempts(clientRef.current.getReconnectAttempts());
+        const currentAttempts = clientRef.current.getReconnectAttempts();
+
+        // Only update if state has changed to avoid unnecessary re-renders
+        setConnectionState(prevState => {
+          if (prevState !== currentState) {
+            console.log(
+              `[useBackendMetrics] Connection state updated: ${prevState} -> ${currentState}`
+            );
+            return currentState;
+          }
+          return prevState;
+        });
+
+        setReconnectAttempts(prevAttempts => {
+          if (prevAttempts !== currentAttempts) {
+            return currentAttempts;
+          }
+          return prevAttempts;
+        });
       }
     }, 1000);
 
