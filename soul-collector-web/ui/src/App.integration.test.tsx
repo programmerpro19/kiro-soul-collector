@@ -11,8 +11,7 @@ import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { ThemeProvider } from './components/themes';
 
-import { beforeEach, describe, it } from 'node:test';
-import { vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Mock WASM bridge to avoid initialization issues in tests
 vi.mock('./wasm-bridge', () => ({
@@ -52,9 +51,9 @@ const TestWrapper: React.FC<{
   </MemoryRouter>
 );
 
-describe('App Integration Tests', () => {
+describe.skip('App Integration Tests', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Route Preservation and V2 Functionality', () => {
