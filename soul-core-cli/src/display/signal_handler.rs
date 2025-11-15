@@ -101,10 +101,7 @@ impl SignalHandler {
     ) -> DisplayResult<()> {
         // On Windows, use SimpleSignalHandler approach with ctrlc
         let mut controller_guard = self.terminal_controller.lock().map_err(|e| {
-            DisplayError::SignalHandlingError(format!(
-                "Failed to lock terminal controller: {}",
-                e
-            ))
+            DisplayError::SignalHandlingError(format!("Failed to lock terminal controller: {}", e))
         })?;
         *controller_guard = Some(terminal_controller);
 
