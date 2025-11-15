@@ -10,6 +10,7 @@ use super::{
     error::{DisplayError, DisplayResult},
     terminal_controller::TerminalController,
 };
+#[cfg(not(windows))]
 use signal_hook::{consts::SIGINT, consts::SIGTERM, iterator::Signals};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
@@ -41,6 +42,7 @@ impl SignalHandler {
     }
 
     /// Start signal monitoring with terminal controller
+    #[cfg(not(windows))]
     pub fn start_monitoring(
         &mut self,
         terminal_controller: TerminalController,
@@ -88,6 +90,36 @@ impl SignalHandler {
         });
 
         self.signal_thread = Some(signal_thread);
+        Ok(())
+    }
+
+    /// Start signal monitoring with terminal controller (Windows fallback)
+    #[cfg(windows)]
+    pub fn start_monitoring(
+        &mut self,
+        terminal_controller: TerminalController,
+    ) -> DisplayResult<()> {
+        // On Windows, use SimpleSignalHandler approach with ctrlc
+        let mut controller_guard = self.terminal_controller.lock().map_err(|e| {
+            DisplayError::SignalHandlingError(format!(
+                "Failed to lock terminal controller: {}",
+                e
+            ))
+        })?;
+        *controller_guard = Some(terminal_controller);
+
+        let shutdown_flag = Arc::clone(&self.shutdown_requested);
+        let terminal_controller_ref = Arc::clone(&self.terminal_controller);
+
+        ctrlc::set_handler(move || {
+            eprintln!("\nReceived Ctrl+C, cleaning up...");
+            Self::perform_cleanup(&terminal_controller_ref);
+            shutdown_flag.store(true, Ordering::SeqCst);
+        })
+        .map_err(|e| {
+            DisplayError::SignalHandlingError(format!("Failed to set Ctrl+C handler: {}", e))
+        })?;
+
         Ok(())
     }
 
