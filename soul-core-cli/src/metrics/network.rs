@@ -387,7 +387,7 @@ fn check_interface_status(interface_name: &str) -> bool {
     {
         // On Windows, use netsh or wmic to check interface status
         match Command::new("netsh")
-            .args(&["interface", "show", "interface", interface_name])
+            .args(["interface", "show", "interface", interface_name])
             .output()
         {
             Ok(output) => {
