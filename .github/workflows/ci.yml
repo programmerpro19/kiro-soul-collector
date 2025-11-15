@@ -130,7 +130,10 @@ jobs:
         run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          npm ci --workspace=wasm-bridge
+          npm ci --workspace=ui
         working-directory: soul-collector-web
 
       - name: Build WASM
