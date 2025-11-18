@@ -19,11 +19,11 @@ pub mod cli;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod logging;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod process;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod performance_benchmark;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod performance_optimization;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod process;
 
 // Shared modules (both native and WASM)
 pub mod display;

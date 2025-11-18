@@ -5,7 +5,6 @@
 
 use soul_core::cli::display;
 use soul_core::utils::percentage;
-use console;
 
 /// Test that reproduces the original percentage display bug
 pub fn test_percentage_display_bug_reproduction() {

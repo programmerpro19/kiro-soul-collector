@@ -229,7 +229,8 @@ mod tests {
         );
 
         // Test color coding
-        let color = soul_core::utils::percentage::get_percentage_color(disk_usage_percentage as f64);
+        let color =
+            soul_core::utils::percentage::get_percentage_color(disk_usage_percentage as f64);
         // 69.3% should be in the yellow/magenta range (60-80%)
         assert!(
             matches!(color, console::Color::Yellow | console::Color::Magenta),

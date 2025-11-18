@@ -351,8 +351,6 @@ async fn main() {
             Ok(())
         }
 
-
-
         Commands::Benchmark {
             iterations,
             save,
