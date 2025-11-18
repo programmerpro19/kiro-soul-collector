@@ -2,7 +2,7 @@
 //!
 //! This module helps debug issues with CSV output formatting
 
-use crate::metrics::collect_system_metrics;
+use soul_core::metrics::collect_system_metrics;
 
 pub fn debug_csv_disk_output() {
     println!("=== Debug CSV Disk Output ===");

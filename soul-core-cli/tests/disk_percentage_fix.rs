@@ -5,7 +5,7 @@
 
 #![allow(clippy::items_after_test_module)]
 
-use crate::metrics::disk::collect_disk_metrics;
+use soul_core::metrics::disk::collect_disk_metrics;
 
 /// Test disk percentage calculation with known values
 #[cfg(test)]

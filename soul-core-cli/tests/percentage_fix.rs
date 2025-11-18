@@ -3,7 +3,8 @@
 //! This test reproduces the original bug where CPU and disk percentages
 //! were displayed incorrectly due to format string issues with styled text.
 
-use crate::cli::display;
+use soul_core::cli::display;
+use soul_core::utils::percentage;
 use console;
 
 /// Test that reproduces the original percentage display bug
@@ -14,7 +15,7 @@ pub fn test_percentage_display_bug_reproduction() {
     println!("=== PERCENTAGE DISPLAY BUG REPRODUCTION TEST ===");
 
     for (i, usage) in test_cpu_values.iter().enumerate() {
-        let color = crate::utils::percentage::get_percentage_color(*usage);
+        let color = percentage::get_percentage_color(*usage);
 
         // This was the problematic format string that caused the bug
         let old_buggy_format = format!(
@@ -73,7 +74,7 @@ pub fn test_disk_percentage_calculation() {
     );
 
     // Test the display formatting
-    let color = crate::utils::percentage::get_percentage_color(calculated_percentage as f64);
+    let color = percentage::get_percentage_color(calculated_percentage as f64);
     let mount_point_text = console::style("/".to_string()).bold();
     let percentage_text = console::style(format!("{:.1}%", calculated_percentage))
         .fg(color)

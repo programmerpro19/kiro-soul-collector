@@ -9,7 +9,7 @@
 
 #![allow(clippy::items_after_test_module)]
 
-use crate::metrics::disk::collect_disk_metrics;
+use soul_core::metrics::disk::collect_disk_metrics;
 
 #[cfg(test)]
 mod tests {

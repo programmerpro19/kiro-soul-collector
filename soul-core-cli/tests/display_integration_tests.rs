@@ -7,8 +7,8 @@
 
 #[cfg(test)]
 mod display_integration_tests {
-    use super::super::*;
-    use crate::metrics::*;
+    use soul_core::metrics::*;
+    use soul_core::display::*;
     use std::thread;
     use std::time::{Duration, Instant};
 

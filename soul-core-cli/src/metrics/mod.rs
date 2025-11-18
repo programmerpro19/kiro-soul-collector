@@ -171,6 +171,7 @@ pub fn collect_system_metrics_with_processes() -> Result<SystemMetrics, crate::S
 }
 
 /// Create test metrics for testing purposes
+/// Available in both unit tests and integration tests
 #[cfg(test)]
 pub fn create_test_metrics() -> SystemMetrics {
     let timestamp = get_current_timestamp().unwrap_or(0);

@@ -4,10 +4,10 @@
 
 #[cfg(test)]
 mod tests {
-    use crate::cli::output::{format_metrics, format_processes, OutputFormat};
-    use crate::metrics::{create_test_metrics, DiskMetrics, SystemMetrics};
-    use crate::process::{DiskUsage, ProcessMetrics, ProcessStatus};
-    use crate::utils::percentage;
+    use soul_core::cli::output::{format_metrics, format_processes, OutputFormat};
+    use soul_core::metrics::{DiskMetrics, MemoryMetrics, MetricsMetadata, SystemMetrics};
+    use soul_core::process::{DiskUsage, ProcessMetrics, ProcessStatus};
+    use soul_core::utils::percentage;
 
     /// Test that percentage values are consistent across all output formats
     #[test]
@@ -253,27 +253,63 @@ mod tests {
     // Helper functions to create test data
 
     fn create_test_system_metrics() -> SystemMetrics {
-        let mut metrics = create_test_metrics();
+        let timestamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
 
-        // Set realistic percentage values for testing
-        metrics.cpu_usage = vec![45.5, 67.2, 23.8, 89.1];
-        metrics.memory.usage_percentage = 72.3;
-
-        // Create test disk with known percentage
-        metrics.disk = vec![DiskMetrics {
-            name: "/dev/sda1".to_string(),
-            mount_point: "/".to_string(),
-            total_space: 1_000_000_000_000,   // 1TB
-            available_space: 300_000_000_000, // 300GB available
-            used_space: 700_000_000_000,      // 700GB used
-            file_system: "ext4".to_string(),
-            read_bytes: 0,
-            write_bytes: 0,
-            usage_percentage: 70.0, // 700GB / 1TB = 70%
-            is_removable: false,
-        }];
-
-        metrics
+        SystemMetrics {
+            timestamp,
+            metadata: MetricsMetadata {
+                collection_time_ms: 10.0,
+                metrics_count: 5,
+                library_version: "0.1.0".to_string(),
+                platform: "test".to_string(),
+                collection_interval_ms: None,
+                server_version: None,
+                data_freshness_ms: None,
+            },
+            cpu_usage: vec![45.5, 67.2, 23.8, 89.1],
+            memory: MemoryMetrics {
+                total: 8 * 1024 * 1024 * 1024,
+                used: 5_788_262_400,
+                available: 2_211_737_600,
+                free: 2_211_737_600,
+                swap_total: 2 * 1024 * 1024 * 1024,
+                swap_used: 0,
+                swap_free: 2 * 1024 * 1024 * 1024,
+                usage_percentage: 72.3,
+            },
+            disk: vec![DiskMetrics {
+                name: "/dev/sda1".to_string(),
+                mount_point: "/".to_string(),
+                total_space: 1_000_000_000_000,
+                available_space: 300_000_000_000,
+                used_space: 700_000_000_000,
+                file_system: "ext4".to_string(),
+                read_bytes: 0,
+                write_bytes: 0,
+                usage_percentage: 70.0,
+                is_removable: false,
+            }],
+            network: vec![],
+            gpu: None,
+            system_info: soul_core::metrics::SystemInfo {
+                os_name: "Test OS".to_string(),
+                os_version: "1.0".to_string(),
+                kernel_version: "1.0.0".to_string(),
+                hostname: "test-host".to_string(),
+                uptime: 3600,
+                boot_time: 0,
+                cpu_count: 4,
+                cpu_arch: "x86_64".to_string(),
+                process_count: 0,
+                load_average: None,
+                battery_level: None,
+                temperature: None,
+            },
+            processes: None,
+        }
     }
 
     fn create_test_processes() -> Vec<ProcessMetrics> {

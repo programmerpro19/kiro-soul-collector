@@ -4,7 +4,7 @@
 
 #[cfg(test)]
 mod display_tests {
-    use crate::display::{
+    use soul_core::display::{
         DisplayConfig, DisplayError, DisplayManager, DisplayMode, DisplayRenderer, InPlaceRenderer,
         ScreenBuffer, ScreenBufferManager, TerminalCapabilities, TerminalControl,
         TerminalController,

@@ -17,19 +17,13 @@ use std::sync::{
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cli;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod debug_cpu_investigation;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod debug_csv_output;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod debug_test;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod logging;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod process;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod performance_benchmark;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod performance_optimization;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod process;
 
 // Shared modules (both native and WASM)
 pub mod display;
@@ -41,23 +35,7 @@ pub mod utils;
 #[cfg(target_arch = "wasm32")]
 use metrics::{cpu, disk, gpu, memory, network};
 
-// Test modules - only included during testing and for non-WASM targets
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_cpu_percentage_unit;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_csv_generation;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_disk_percentage_fix;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_disk_percentage_unit;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_display_consistency;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_display_integration;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_output_format_consistency;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-pub mod test_percentage_fix;
+// Test modules are now in the tests/ directory following Rust best practices
 
 // Re-export core types for library users
 pub use error::SoulCollectorError;

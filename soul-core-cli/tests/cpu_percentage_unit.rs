@@ -13,7 +13,7 @@
 #![allow(clippy::expect_fun_call)]
 #![allow(clippy::unnecessary_cast)]
 
-use crate::metrics::cpu::{calculate_overall_cpu_usage, collect_cpu_usage};
+use soul_core::metrics::cpu::{calculate_overall_cpu_usage, collect_cpu_usage};
 
 #[cfg(test)]
 mod tests {

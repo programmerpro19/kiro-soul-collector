@@ -3,7 +3,7 @@
 //! This module contains debug code to investigate the sysinfo CPU usage API
 //! return values and identify the root cause of percentage display issues.
 
-use crate::SoulCollectorError;
+use soul_core::SoulCollectorError;
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::thread;
@@ -114,7 +114,7 @@ pub fn debug_current_implementation() -> Result<(), SoulCollectorError> {
         .collect();
 
     // Test our current implementation (which creates its own system instance)
-    let cpu_usage = crate::metrics::cpu::collect_cpu_usage()?;
+    let cpu_usage = soul_core::metrics::cpu::collect_cpu_usage()?;
 
     println!("Current collect_cpu_usage() results:");
     for (i, usage) in cpu_usage.iter().enumerate() {

@@ -55,10 +55,4 @@ pub use in_place_renderer::{InPlaceConfig, InPlaceRenderer, InPlaceStats};
 // Always export these types from WASM stubs for consistency
 pub use wasm_stubs::{DisplayConfig, DisplayMode, DisplayState};
 
-// Tests for conditional compilation
-#[cfg(test)]
-mod tests;
-
-// Integration tests for display system
-#[cfg(test)]
-mod integration_tests;
+// Tests are now in the tests/ directory following Rust best practices

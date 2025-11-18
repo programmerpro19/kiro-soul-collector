@@ -3,11 +3,12 @@
 //! This module contains minimal tests to reproduce the percentage display issues
 //! where CPU cores show ~9% instead of ~90% and disk usage shows 6% instead of ~69%.
 
-use crate::cli::display;
-use crate::metrics::{cpu, disk};
+use soul_core::cli::display;
+use soul_core::metrics::{cpu, disk};
+use soul_core::SoulCollectorError;
 
 /// Test to reproduce CPU percentage display bug
-pub fn test_cpu_percentage_bug() -> Result<(), crate::SoulCollectorError> {
+pub fn test_cpu_percentage_bug() -> Result<(), SoulCollectorError> {
     println!("=== CPU PERCENTAGE DEBUG TEST ===");
 
     // Collect CPU usage with debug logging
@@ -29,7 +30,7 @@ pub fn test_cpu_percentage_bug() -> Result<(), crate::SoulCollectorError> {
         );
 
         // Test the exact format string used in display
-        let color = crate::utils::percentage::get_percentage_color(*usage);
+        let color = soul_core::utils::percentage::get_percentage_color(*usage);
 
         // Test different formatting approaches
         let simple_format = format!("{:.1}%", usage);
@@ -66,7 +67,7 @@ pub fn test_cpu_percentage_bug() -> Result<(), crate::SoulCollectorError> {
 }
 
 /// Test to reproduce disk percentage display bug
-pub fn test_disk_percentage_bug() -> Result<(), crate::SoulCollectorError> {
+pub fn test_disk_percentage_bug() -> Result<(), SoulCollectorError> {
     println!("\n=== DISK PERCENTAGE DEBUG TEST ===");
 
     // Collect disk metrics with debug logging
@@ -161,7 +162,7 @@ pub fn test_known_problematic_values() {
 }
 
 /// Run all debug tests
-pub fn run_all_debug_tests() -> Result<(), crate::SoulCollectorError> {
+pub fn run_all_debug_tests() -> Result<(), SoulCollectorError> {
     println!("🔍 Starting percentage calculation debug tests...\n");
 
     test_known_problematic_values();

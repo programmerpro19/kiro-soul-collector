@@ -3,7 +3,7 @@
 //! This module verifies that progress bar fill levels match the displayed
 //! percentage values for disk usage and other metrics.
 
-use crate::cli::display::{
+use soul_core::cli::display::{
     create_colored_progress_bar, create_mini_progress_bar, create_progress_bar,
 };
 

@@ -19,7 +19,7 @@ import {
   transformAndFilterWasmNetworkData,
   type NetworkFilterConfig,
   type NetworkInterface,
-} from './networkFiltering';
+} from '../utils/networkFiltering';
 
 describe('Network Filtering Utilities', () => {
   const mockEthernetInterface: NetworkInterface = {

@@ -128,3 +128,10 @@ Cargo.lock
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Validation and test reports
+*VALIDATION*.md
+*COMPREHENSIVE*.md
+*MANUAL_TEST*.md
+gemini_report*.md
+BUILD_VALIDATION*.md

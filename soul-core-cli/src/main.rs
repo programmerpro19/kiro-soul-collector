@@ -157,9 +157,6 @@ EXAMPLES:
         processes: bool,
     },
 
-    /// Run debug tests for percentage calculations
-    Debug,
-
     /// Show detailed usage examples and configuration guide
     #[command(long_about = r#"
 Display comprehensive usage examples and configuration guidance.
@@ -354,13 +351,7 @@ async fn main() {
             Ok(())
         }
 
-        Commands::Debug => match soul_core::debug_test::run_all_debug_tests() {
-            Ok(()) => Ok(()),
-            Err(e) => {
-                eprintln!("Debug test error: {}", e);
-                Err(e)
-            }
-        },
+
 
         Commands::Benchmark {
             iterations,

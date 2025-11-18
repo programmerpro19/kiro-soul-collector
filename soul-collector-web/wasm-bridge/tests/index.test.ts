@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import * as WasmBridge from "./index";
+import * as WasmBridge from "../src/index";
 
 describe("WASM Bridge Module Structure", () => {
   it("should export main bridge functions", () => {

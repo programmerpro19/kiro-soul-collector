@@ -9,14 +9,14 @@
 
 #![allow(clippy::items_after_test_module)]
 
-use crate::cli::display::{
+use soul_core::cli::display::{
     create_colored_progress_bar, create_mini_progress_bar, create_progress_bar,
 };
-use crate::cli::output::{format_metrics, format_processes, OutputFormat};
-use crate::metrics::disk::DiskMetrics;
-use crate::metrics::network::NetworkMetrics;
-use crate::metrics::{MemoryMetrics, MetricsMetadata, SystemInfo, SystemMetrics};
-use crate::process::{ProcessMetrics, ProcessStatus};
+use soul_core::cli::output::{format_metrics, format_processes, OutputFormat};
+use soul_core::metrics::disk::DiskMetrics;
+use soul_core::metrics::network::NetworkMetrics;
+use soul_core::metrics::{MemoryMetrics, MetricsMetadata, SystemInfo, SystemMetrics};
+use soul_core::process::{ProcessMetrics, ProcessStatus};
 
 #[cfg(test)]
 mod tests {
@@ -91,7 +91,7 @@ mod tests {
     }
 
     fn create_test_process_metrics() -> Vec<ProcessMetrics> {
-        use crate::process::DiskUsage;
+        use soul_core::process::DiskUsage;
 
         vec![
             ProcessMetrics {
@@ -229,7 +229,7 @@ mod tests {
         );
 
         // Test color coding
-        let color = crate::utils::percentage::get_percentage_color(disk_usage_percentage as f64);
+        let color = soul_core::utils::percentage::get_percentage_color(disk_usage_percentage as f64);
         // 69.3% should be in the yellow/magenta range (60-80%)
         assert!(
             matches!(color, console::Color::Yellow | console::Color::Magenta),
@@ -447,7 +447,7 @@ mod tests {
         ];
 
         for (percentage, expected_range) in color_test_cases {
-            let color = crate::utils::percentage::get_percentage_color(percentage);
+            let color = soul_core::utils::percentage::get_percentage_color(percentage);
 
             match percentage {
                 p if p < 30.0 => {
@@ -494,8 +494,8 @@ mod tests {
     fn test_integration_with_actual_metrics() {
         // Integration test with actual system metrics (if available)
 
-        use crate::metrics::cpu::collect_cpu_usage;
-        use crate::metrics::disk::collect_disk_metrics;
+        use soul_core::metrics::cpu::collect_cpu_usage;
+        use soul_core::metrics::disk::collect_disk_metrics;
 
         // Test CPU metrics integration
         if let Ok(cpu_usage) = collect_cpu_usage() {
@@ -642,7 +642,7 @@ pub fn debug_display_integration() {
     // Test color coding
     println!("\nColor Coding Test:");
     for percentage in &test_percentages {
-        let color = crate::utils::percentage::get_percentage_color(*percentage);
+        let color = soul_core::utils::percentage::get_percentage_color(*percentage);
         println!("  {:.1}%: {:?}", percentage, color);
     }
 }

@@ -2,8 +2,8 @@
 
 #![allow(clippy::manual_range_contains)]
 
-use crate::cli::output::{format_metrics, OutputFormat};
-use crate::metrics::collect_system_metrics;
+use soul_core::cli::output::{format_metrics, OutputFormat};
+use soul_core::metrics::collect_system_metrics;
 
 #[cfg(test)]
 mod tests {
