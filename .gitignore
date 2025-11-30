@@ -129,6 +129,9 @@ Cargo.lock
 ehthumbs.db
 Thumbs.db
 
+# Git history backup (should not be tracked)
+.git_history/
+
 # Validation and test reports
 *VALIDATION*.md
 *COMPREHENSIVE*.md
