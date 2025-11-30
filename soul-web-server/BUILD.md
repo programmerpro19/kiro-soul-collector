@@ -40,7 +40,7 @@ npm run build:server
 
 This command does the following:
 
-1. Builds the Rust WASM module from `soul-core-cli` (108KB optimized)
+1. Builds the Rust WASM module from `soul-core-cli` (239KB optimized)
 2. Builds the TypeScript WASM bridge
 3. Builds the React UI with Vite
 4. Copies all built files to `soul-web-server/static/`
