@@ -27,9 +27,10 @@ pub fn collect_cpu_usage() -> Result<Vec<f64>, SoulCollectorError> {
     system.refresh_cpu();
 
     // Sleep briefly to allow for CPU usage calculation
-    // Using 50ms interval for reliable CPU usage measurement
-    // This balances accuracy with performance (4x faster than previous 200ms)
-    thread::sleep(Duration::from_millis(50));
+    // Using 200ms interval for reliable CPU usage measurement on Linux
+    // The 50ms was too short for accurate readings on some Linux systems
+    // This ensures proper CPU usage detection across different platforms
+    thread::sleep(Duration::from_millis(200));
 
     // Second refresh to get actual CPU usage
     system.refresh_cpu();
